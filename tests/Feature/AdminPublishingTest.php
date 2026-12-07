@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Services\Pages\CreateService;
-use App\Models\Product;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -44,25 +42,6 @@ class AdminPublishingTest extends TestCase
         }
 
         $this->assertSame([], $failures);
-    }
-
-    public function test_admin_created_product_shows_on_the_products_page(): void
-    {
-        $name = 'Sản phẩm thử '.Str::lower(Str::random(6));
-
-        Livewire::actingAs($this->admin(), 'admin')->test(CreateProduct::class)
-            ->fillForm([
-                'name' => $name,
-                'group' => 'website',
-                'summary' => 'Mô tả ngắn của sản phẩm thử.',
-                'tags' => ['Website', 'Booking'],
-                'is_featured' => true,
-                'is_active' => true,
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertTrue(Product::query()->where('name', $name)->exists());
     }
 
     public function test_admin_created_services_work_as_simple_page_and_as_landing(): void

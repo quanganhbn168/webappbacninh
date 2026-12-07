@@ -24,7 +24,6 @@ class DatabaseSeeder extends Seeder
             TechnologySeeder::class,
             ProjectSeeder::class,
             PostSeeder::class,
-            ProductSeeder::class,
             PricingPlanSeeder::class,
             TestimonialSeeder::class,
             MiniAppSeeder::class,

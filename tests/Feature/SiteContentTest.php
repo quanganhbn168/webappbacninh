@@ -7,7 +7,6 @@ use App\Models\AdBanner;
 use App\Models\MiniApp;
 use App\Models\PricingGroup;
 use App\Models\PricingPlan;
-use App\Models\Product;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\Icons;
@@ -19,14 +18,12 @@ class SiteContentTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_home_reads_plans_and_testimonials_from_the_admin_and_no_longer_lists_products(): void
+    public function test_home_reads_plans_and_testimonials_from_the_admin(): void
     {
-        Product::query()->create(['name' => 'Sản phẩm kiểm thử', 'group' => 'crm', 'is_featured' => true, 'order' => 0, 'is_active' => true]);
         PricingPlan::query()->create(['pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'name' => 'Gói kiểm thử', 'price' => '1.234.000đ', 'order' => 0, 'is_active' => true]);
         Testimonial::query()->create(['name' => 'Khách kiểm thử', 'quote' => 'Nhận xét kiểm thử', 'order' => 0, 'is_active' => true]);
 
         $this->get('/')->assertOk()
-            ->assertDontSee('Sản phẩm kiểm thử')
             ->assertSee('Gói kiểm thử')
             ->assertSee('1.234.000đ')
             ->assertSee('Nhận xét kiểm thử');
@@ -34,10 +31,9 @@ class SiteContentTest extends TestCase
 
     public function test_hidden_records_do_not_appear(): void
     {
-        Product::query()->create(['name' => 'Sản phẩm ẩn', 'group' => 'crm', 'is_featured' => true, 'is_active' => false]);
         PricingPlan::query()->create(['pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'name' => 'Gói ẩn', 'price' => '1đ', 'order' => 0, 'is_active' => false]);
 
-        $this->get('/')->assertDontSee('Sản phẩm ẩn')->assertDontSee('Gói ẩn');
+        $this->get('/')->assertDontSee('Gói ẩn');
         $this->get(route('pricing'))->assertDontSee('Gói ẩn');
     }
 
@@ -102,10 +98,10 @@ class SiteContentTest extends TestCase
     {
         $admin = User::query()->whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->firstOrFail();
 
-        foreach (['products', 'pricing-plans', 'testimonials', 'mini-apps', 'ad-banners', 'pages'] as $resource) {
+        foreach (['pricing-plans', 'testimonials', 'mini-apps', 'ad-banners', 'pages'] as $resource) {
             $this->actingAs($admin, 'admin')->get('/admin/'.$resource)->assertOk();
         }
-        foreach (['products', 'pricing-plans', 'testimonials', 'mini-apps', 'ad-banners'] as $resource) {
+        foreach (['pricing-plans', 'testimonials', 'mini-apps', 'ad-banners'] as $resource) {
             $this->actingAs($admin, 'admin')->get('/admin/'.$resource.'/create')->assertOk();
         }
     }

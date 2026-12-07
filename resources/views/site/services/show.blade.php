@@ -16,7 +16,7 @@
 @section('content')
     <x-hero :eyebrow="$service->eyebrow_label" :title="$service->title" :lead="$service->description" :image="$service->cover" :image-alt="$service->title">
         <a class="btn btn-primary" href="#lien-he-dich-vu">{{ $service->cta_label }} <x-icon name="arrow-right" /></a>
-        @if ($service->section === \App\Enums\ServiceSection::Website)
+        @if ($service->group?->shows_themes)
             <a class="btn btn-outline-dark" href="{{ route('themes.index') }}">Xem kho giao diện</a>
         @else
             <a class="btn btn-outline-dark" href="{{ route('pricing') }}">Xem bảng giá</a>

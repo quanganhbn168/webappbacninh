@@ -16,6 +16,7 @@ class OperationService extends Model
     protected $fillable = [
         'title',
         'slug',
+        'service_group_id',
         'menu_key',
         'eyebrow',
         'highlight',
@@ -45,6 +46,11 @@ class OperationService extends Model
         'process' => 'array',
         'faqs' => 'array',
     ];
+
+    public function defaultGroupSlug(): string
+    {
+        return 'van-hanh-ha-tang';
+    }
 
     protected function url(): Attribute
     {

@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Enums\ServiceSection;
-use App\Models\OperationService;
 use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Project;
-use App\Models\Service;
+use App\Models\ServiceGroup;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -18,9 +16,10 @@ class PageController extends FrontendController
     public function services(): View
     {
         return $this->sitePage('services', 'site.services.index', [
-            'websiteServices' => Service::query()->active()->with(['plans', 'image'])->where('section', ServiceSection::Website)->ordered()->get(),
-            'otherServices' => Service::query()->active()->with(['plans', 'image'])->where('section', ServiceSection::General)->ordered()->get(),
-            'operationServices' => OperationService::query()->active()->with(['plans', 'image'])->ordered()->get(),
+            'groups' => ServiceGroup::query()->active()->with([
+                'services' => fn ($query) => $query->active()->ordered()->with(['plans', 'image']),
+                'operationServices' => fn ($query) => $query->active()->ordered()->with(['plans', 'image']),
+            ])->get()->filter(fn (ServiceGroup $group): bool => $group->with_hosting_card || $group->cards()->isNotEmpty())->values(),
             'projects' => Project::query()->forCatalog()->where('is_featured', true)->take(3)->get(),
             'plans' => PricingPlan::query()->inGroup('website')->take(4)->get(),
             'schemaType' => 'Service',

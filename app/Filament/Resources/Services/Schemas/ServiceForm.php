@@ -3,14 +3,13 @@
 namespace App\Filament\Resources\Services\Schemas;
 
 use App\Filament\Forms\SeoTitleInput;
-use App\Enums\ServiceSection;
+use App\Filament\Forms\ServiceGroupSelect;
 use App\Filament\Forms\IconPicker;
 use App\Filament\Forms\ServiceContentFields;
 use App\Filament\Forms\ServicePrices;
 use App\Rules\UniqueServicePath;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -42,10 +41,7 @@ class ServiceForm
                                 Toggle::make('is_landing')->label('Có trang landing riêng')->live()
                                     ->helperText('Bật: trang thiết kế sẵn với gói giá, FAQ… Tắt: trang nội dung đơn giản. Cả hai đều ở /dich-vu/đường-dẫn.')
                                     ->columnSpanFull(),
-                                Select::make('section')->label('Nhóm ở trang Dịch vụ')->options(ServiceSection::class)
-                                    ->default(ServiceSection::Website)->required()->native(false)->visible($isLanding)
-                                    ->helperText('Chỉ quyết định dịch vụ nằm ở nhóm nào trên trang Dịch vụ, không đổi địa chỉ.')
-                                    ->columnSpanFull(),
+                                ServiceGroupSelect::make('thiet-ke-website')->columnSpanFull(),
                                 TextInput::make('menu_key')->label('Mã menu')->maxLength(100),
                                 TextInput::make('eyebrow')->label('Nhãn phụ')->maxLength(255)->placeholder('WEBSITE DOANH NGHIỆP'),
                                 IconPicker::make('icon'),

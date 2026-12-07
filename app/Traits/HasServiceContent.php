@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Domain\Media\Actions\BuildResponsiveImage;
 use App\Models\PricingPlan;
 use App\Models\Project;
+use App\Models\ServiceGroup;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,6 +24,17 @@ trait HasServiceContent
         // The plans stay in the price table: other services may use them.
         static::deleted(fn (self $service) => $service->pricingPlans()->detach());
         static::deleted(fn (self $service) => $service->projects()->detach());
+        static::creating(function (self $service): void {
+            if (blank($service->service_group_id) && ($id = ServiceGroup::defaultIdFor($service->defaultGroupSlug()))) {
+                $service->service_group_id = $id;
+            }
+        });
+    }
+
+    /** The heading of the services page this service sits under. */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(ServiceGroup::class, 'service_group_id');
     }
 
     /** The projects marked in the admin as examples of this service. */

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ServiceSection;
 use App\Traits\HasCoverImage;
 use App\Traits\HasFaqs;
 use App\Traits\HasServiceContent;
@@ -22,7 +21,7 @@ class Service extends Model
         'title',
         'slug',
         'is_landing',
-        'section',
+        'service_group_id',
         'menu_key',
         'eyebrow',
         'highlight',
@@ -49,12 +48,10 @@ class Service extends Model
 
     protected $attributes = [
         'is_landing' => false,
-        'section' => 'website',
     ];
 
     protected $casts = [
         'is_landing' => 'boolean',
-        'section' => ServiceSection::class,
         'is_active' => 'boolean',
         'audiences' => 'array',
         'problems' => 'array',
@@ -62,6 +59,11 @@ class Service extends Model
         'features' => 'array',
         'faqs' => 'array',
     ];
+
+    public function defaultGroupSlug(): string
+    {
+        return 'thiet-ke-website';
+    }
 
     /** Every service page is /dich-vu/{slug}, landing or simple. */
     protected function url(): Attribute

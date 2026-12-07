@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Page;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Config\CuratorManager;
 use Awcodes\Curator\Facades\Curator;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Zalo\ZaloExtendSocialite;
@@ -34,5 +36,26 @@ class AppServiceProvider extends ServiceProvider
         // Uploads keep their file name (without accents), which search engines read as a hint
         // about the picture; a random code says nothing.
         Curator::preserveFilenames(true);
+        $this->letSuperAdminDoEverything();
+    }
+
+    /**
+     * The super admin needs no permission rows, so a new admin section works right after a deploy.
+     * The exception is what PagePolicy refuses to everyone, because the pages are fixed in code.
+     * Registered here instead of by Shield (define_via_gate), whose gate has no exceptions.
+     */
+    private function letSuperAdminDoEverything(): void
+    {
+        Gate::before(function (object $user, string $ability, array $arguments = []): ?bool {
+            if (! method_exists($user, 'hasRole') || ! $user->hasRole(config('filament-shield.super_admin.name'))) {
+                return null;
+            }
+
+            $subject = $arguments[0] ?? null;
+            $fixedPage = ($subject === Page::class || $subject instanceof Page)
+                && in_array($ability, ['create', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'replicate'], true);
+
+            return $fixedPage ? null : true;
+        });
     }
 }

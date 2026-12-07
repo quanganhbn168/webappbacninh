@@ -433,7 +433,6 @@ class ServiceSeeder extends Seeder
             ],
             [
                 'slug' => 'phan-mem',
-                'section' => 'general',
                 'title' => 'Phần mềm doanh nghiệp theo quy trình riêng của bạn',
                 'menu_key' => 'software',
                 'eyebrow' => 'PHẦN MỀM THEO YÊU CẦU',
@@ -485,7 +484,6 @@ class ServiceSeeder extends Seeder
             ],
             [
                 'slug' => 'crm-booking',
-                'section' => 'general',
                 'title' => 'CRM & Booking giúp quản lý khách hàng và đặt lịch tự động',
                 'menu_key' => 'crm',
                 'eyebrow' => 'CRM & BOOKING',
@@ -535,7 +533,6 @@ class ServiceSeeder extends Seeder
             ],
             [
                 'slug' => 'seo-quang-cao',
-                'section' => 'general',
                 'title' => 'SEO, quảng cáo và đo lường để tăng trưởng bền vững',
                 'menu_key' => 'marketing',
                 'eyebrow' => 'SEO, QUẢNG CÁO & TRACKING',
@@ -585,7 +582,6 @@ class ServiceSeeder extends Seeder
             ],
             [
                 'slug' => 'thue-website-tron-goi',
-                'section' => 'general',
                 'title' => 'Thuê website trọn gói: có website chạy ngay, trả theo tháng',
                 'menu_key' => 'waas',
                 'eyebrow' => 'THUÊ WEBSITE TRỌN GÓI (WAAS)',

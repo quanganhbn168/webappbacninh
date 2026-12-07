@@ -5,6 +5,7 @@ namespace App\Filament\Resources\OperationServices\Schemas;
 use App\Filament\Forms\SeoTitleInput;
 use App\Filament\Forms\IconPicker;
 use App\Filament\Forms\ServiceContentFields;
+use App\Filament\Forms\ServiceGroupSelect;
 use App\Filament\Forms\ServicePrices;
 use App\Rules\UniqueServicePath;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -33,6 +34,7 @@ class OperationServiceForm
                                 TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()
                                     ->prefix(url('/dich-vu').'/')
                                     ->rules(fn (?Model $record): array => [new UniqueServicePath($record)]),
+                                ServiceGroupSelect::make('van-hanh-ha-tang')->columnSpanFull(),
                                 TextInput::make('menu_key')->label('Mã menu')->maxLength(100),
                                 TextInput::make('eyebrow')->label('Nhãn phụ')->maxLength(255),
                                 IconPicker::make('icon'),

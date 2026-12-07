@@ -16,16 +16,12 @@
     </x-hero>
     <x-ad-banners position="after_hero" class="container pt-4" />
 
-    @foreach ([
-        ['thiet-ke-website', 'Thiết kế website', 'Chọn theo việc website cần làm: giới thiệu năng lực, bán hàng, thu lead hay làm lại bản cũ.', $websiteServices],
-        ['phan-mem-tang-truong', 'Phần mềm & tăng trưởng', 'Phần mềm theo quy trình riêng, quản lý khách hàng và đưa khách về website.', $otherServices],
-        ['van-hanh-ha-tang', 'Vận hành & hạ tầng', 'Giữ website chạy ổn định, có nội dung mới và có người chịu trách nhiệm.', $operationServices],
-    ] as [$id, $heading, $lead, $services])
-        <section @class(['section', 'section--soft' => $loop->even]) id="{{ $id }}">
+    @foreach ($groups as $group)
+        <section @class(['section', 'section--soft' => $loop->even]) id="{{ $group->slug }}">
             <div class="container">
-                <x-section-head :title="$heading" :lead="$lead" />
+                <x-section-head :title="$group->name" :lead="$group->description" />
                 <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($services as $service)
+                    @foreach ($group->cards() as $service)
                         @php($name = $service->card_title ?: $service->need_label)
                         <div class="col">
                             {{-- Under the short name: the full service title, or the description when both are the same. --}}
@@ -34,7 +30,7 @@
                                 :price="$service->plans->first()?->priceText()" />
                         </div>
                     @endforeach
-                    @if ($id === 'van-hanh-ha-tang')
+                    @if ($group->with_hosting_card)
                         <div class="col">
                             <x-card.service :image="['src' => asset('images/hero-hosting.webp'), 'srcset' => null]" title="Hosting / Domain / Email" :href="route('hosting')" text="Hạ tầng ổn định, bảo mật cao." />
                         </div>

@@ -186,7 +186,7 @@ class FrontendSiteTest extends TestCase
         $suffix = Str::lower(Str::random(10));
         $service = Service::create([
             'title' => 'Dịch vụ ERP '.$suffix, 'card_title' => 'Thẻ '.$suffix, 'slug' => 'erp-'.$suffix, 'icon' => 'code',
-            'is_landing' => true, 'section' => 'general', 'is_active' => true,
+            'is_landing' => true, 'is_active' => true,
         ]);
 
         // The home page shows three fixed pillars; every active service has its card on the services page.

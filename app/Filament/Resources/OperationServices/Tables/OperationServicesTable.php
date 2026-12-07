@@ -17,6 +17,7 @@ class OperationServicesTable
         return $table
             ->columns([
                 TextColumn::make('title')->label('Dịch vụ')->searchable()->sortable(),
+                TextColumn::make('group.name')->label('Nhóm')->badge(),
                 TextColumn::make('menu_key')->label('Mã menu')->searchable(),
                 TextColumn::make('price_label')->label('Giá từ'),
                 TextColumn::make('order')->label('Thứ tự')->sortable(),

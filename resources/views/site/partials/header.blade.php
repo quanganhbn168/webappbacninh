@@ -11,8 +11,9 @@
                 </div>
                 <div class="offcanvas-body">
                     <ul class="navbar-nav site-nav__list">
+                        @php($activeIndex = \App\Domain\Navigation\Actions\BuildMenuTree::activeIndex($menu))
                         @foreach ($menu as $item)
-                            @php($active = \App\Domain\Navigation\Actions\BuildMenuTree::isActive($item))
+                            @php($active = $loop->index === $activeIndex)
                             @if ($item['children'] !== [])
                                 <li @class(['nav-item dropdown site-nav__dropdown', 'site-nav__dropdown--mega' => $item['mega']])>
                                     <a @class(['nav-link', 'active' => $active]) href="{{ $item['url'] }}" @if ($active) aria-current="page" @endif @if ($item['new_tab']) target="_blank" rel="noopener" @endif><span class="site-nav__text">{{ $item['title'] }}</span>@if ($item['badge'])<em class="nav-badge">{{ $item['badge'] }}</em>@endif</a>

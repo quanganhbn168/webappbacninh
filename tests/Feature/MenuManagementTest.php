@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Navigation\Actions\BuildMenuTree;
 use App\Filament\Resources\Menus\Pages\ManageMenus;
 use App\Models\Menu;
 use App\Models\User;
@@ -39,6 +40,27 @@ class MenuManagementTest extends TestCase
 
         $this->assertMatchesRegularExpression('#class="nav-link active" href="/du-an"\s+aria-current="page"#', $html);
         $this->assertDoesNotMatchRegularExpression('#class="nav-link active" href="/bang-gia"#', $html);
+    }
+
+    /** "Kho giao diện" also links to the B2B service page, but only "Dịch vụ" owns that address. */
+    public function test_only_one_top_level_entry_is_active_when_two_menus_link_to_the_page(): void
+    {
+        $html = $this->get('/dich-vu/website-doanh-nghiep')->assertOk()->getContent();
+
+        preg_match_all('#class="nav-link active" href="([^"]+)"#', $html, $active);
+        $this->assertSame(['/dich-vu'], $active[1]);
+    }
+
+    public function test_the_section_of_the_page_wins_over_an_earlier_menu_that_links_to_it(): void
+    {
+        $menu = [
+            ['url' => '/kho-giao-dien', 'children' => [['url' => '/dich-vu/a', 'children' => []]]],
+            ['url' => '/dich-vu', 'children' => [['url' => '/dich-vu/a', 'children' => []]]],
+        ];
+
+        $this->assertSame(1, BuildMenuTree::activeIndex($menu, '/dich-vu/a'));
+        $this->assertSame(0, BuildMenuTree::activeIndex($menu, '/kho-giao-dien'));
+        $this->assertNull(BuildMenuTree::activeIndex($menu, '/lien-he'));
     }
 
     public function test_menu_edited_in_the_admin_updates_the_site_immediately(): void

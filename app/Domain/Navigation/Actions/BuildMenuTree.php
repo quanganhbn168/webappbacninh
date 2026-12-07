@@ -75,6 +75,38 @@ final class BuildMenuTree
     }
 
     /**
+     * The one top level item to highlight, even when several menus link to the current page:
+     * the item for the page itself, else the section the page sits under, else the first one.
+     *
+     * @param  array<int, array{url: string, children: array<int, mixed>}>  $items
+     */
+    public static function activeIndex(array $items, ?string $currentPath = null): ?int
+    {
+        $currentPath ??= '/'.trim(request()->path(), '/');
+        $best = null;
+        $bestScore = 0;
+
+        foreach ($items as $index => $item) {
+            if (! self::isActive($item, $currentPath)) {
+                continue;
+            }
+
+            $path = '/'.trim((string) parse_url($item['url'], PHP_URL_PATH), '/');
+            $score = match (true) {
+                self::isActive(['url' => $item['url'], 'children' => []], $currentPath) => 3,
+                str_starts_with($currentPath, $path.'/') => 2,
+                default => 1,
+            };
+
+            if ($score > $bestScore) {
+                [$best, $bestScore] = [$index, $score];
+            }
+        }
+
+        return $best;
+    }
+
+    /**
      * @param  Collection<int|string, Collection<int, MenuItem>>  $items
      */
     private function branch($items, ?int $parentId): array

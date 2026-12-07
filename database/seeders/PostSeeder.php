@@ -108,8 +108,8 @@ class PostSeeder extends Seeder
                 'title' => 'Đồng bộ nội dung website và Facebook để tránh làm hai lần',
                 'summary' => 'Cách lên một chủ đề nội dung nhưng khai thác phù hợp cho website, fanpage và hoạt động bán hàng.',
                 'category' => [
-                    'noi-dung',
-                    'Nội dung số',
+                    'phan-mem-webapp',
+                    'Phần mềm & WebApp',
                 ],
                 'published_at' => '2026-06-25',
                 'is_featured' => true,

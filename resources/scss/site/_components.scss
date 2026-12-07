@@ -575,6 +575,8 @@
         padding: .55rem;
         border-radius: 50%;
         background: rgba(#fff, .15);
+        // The round background sits on the svg itself; without this it also cuts the drawing's corners.
+        overflow: visible;
     }
 }
 .lead-panel__form { padding: clamp(1.5rem, 4vw, 2.5rem); }

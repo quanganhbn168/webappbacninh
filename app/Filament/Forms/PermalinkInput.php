@@ -11,7 +11,6 @@ class PermalinkInput extends TextInput
     protected function setUp(): void
     {
         parent::setUp();
-        $this->label('Đường dẫn')->maxLength(255)->live(onBlur: true)
-            ->helperText('Tự tạo từ tiêu đề. Đường dẫn trùng sẽ được thêm số khi lưu.');
+        $this->label('Đường dẫn')->maxLength(255)->live(onBlur: true);
     }
 }

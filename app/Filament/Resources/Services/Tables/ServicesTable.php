@@ -21,7 +21,6 @@ class ServicesTable
                 TextColumn::make('title')->label('Dịch vụ')->searchable()->sortable(),
                 TextColumn::make('section')->label('Mục')->badge()
                     ->formatStateUsing(fn (ServiceSection $state, Service $record): string => $record->is_landing ? ($state === ServiceSection::Website ? 'Thiết kế website' : 'Dịch vụ') : 'Trang đơn giản'),
-                TextColumn::make('category.name')->label('Danh mục')->searchable(),
                 TextColumn::make('menu_key')->label('Mã menu')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('order')->label('Thứ tự')->sortable(),
                 IconColumn::make('is_active')->label('Hiển thị')->boolean(),
@@ -30,7 +29,6 @@ class ServicesTable
             ])
             ->filters([
                 TernaryFilter::make('is_active')->label('Hiển thị'),
-                TernaryFilter::make('service_category_id')->label('Có danh mục'),
             ])
             ->recordActions([
                 EditAction::make(),

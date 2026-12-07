@@ -48,7 +48,7 @@ class OperationService extends Model
 
     protected function url(): Attribute
     {
-        return Attribute::get(fn (): string => route('operations.show', $this->slug));
+        return Attribute::get(fn (): string => route('services.detail', $this->slug));
     }
 
     protected function cadenceLabel(): Attribute

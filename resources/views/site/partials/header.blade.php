@@ -40,13 +40,13 @@
                         @endforeach
                     </ul>
                     <div class="site-nav__actions d-xl-none">
-                        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận tư vấn</button>
+                        <a class="btn btn-primary" href="{{ route('home') }}#soi-loi-web">Kiểm tra web miễn phí</a>
                     </div>
                 </div>
             </div>
 
             <div class="site-header__actions">
-                <button class="btn btn-primary d-none d-sm-inline-flex" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận tư vấn</button>
+                <a class="btn btn-primary d-none d-sm-inline-flex" href="{{ route('home') }}#soi-loi-web">Kiểm tra web miễn phí</a>
                 <button class="btn btn-icon d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#site-nav" aria-controls="site-nav" aria-label="Mở menu">
                     <x-icon name="menu" />
                 </button>

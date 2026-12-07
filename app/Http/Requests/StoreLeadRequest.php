@@ -4,9 +4,13 @@ namespace App\Http\Requests;
 
 use App\Models\Lead;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreLeadRequest extends FormRequest
 {
+    /** Value of the `kind` field sent by the free website check form. */
+    public const AUDIT = 'audit';
+
     protected function prepareForValidation(): void
     {
         if (! $this->filled('need') && $this->filled('service')) {
@@ -35,7 +39,10 @@ class StoreLeadRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:150'],
+            // The free website check asks only for the address, the phone and the need, so it has no name.
+            'name' => [Rule::requiredIf(fn (): bool => $this->input('kind') !== self::AUDIT), 'nullable', 'string', 'max:150'],
+            'kind' => ['nullable', 'in:'.self::AUDIT],
+            'audit_url' => ['nullable', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 .()\-]{8,22}$/'],
             'email' => ['nullable', 'email', 'not_regex:/[\r\n]/', 'max:190'],
             'company' => ['nullable', 'string', 'max:190'],

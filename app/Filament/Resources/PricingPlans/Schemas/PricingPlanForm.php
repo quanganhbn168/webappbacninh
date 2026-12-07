@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PricingPlans\Schemas;
 
-use App\Enums\PricingGroup;
 use App\Filament\Forms\IconPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -44,10 +43,15 @@ class PricingPlanForm
                             ->relationship('operationServices', 'title')->multiple()->preload(),
                         Text::make('Một gói dùng được cho nhiều dịch vụ. Cũng có thể chọn gói ngay trong form dịch vụ.'),
                         Toggle::make('show_in_table')->label('Hiện ở bảng giá chung')->default(true)->live(),
-                        Select::make('group')->label('Nhóm trong bảng giá')->options(PricingGroup::options())->native(false)
+                        Select::make('pricing_group_id')->label('Nhóm trong bảng giá')
+                            ->relationship('group', 'name', fn ($query) => $query->active())->native(false)->preload()
+                            ->createOptionForm([
+                                TextInput::make('name')->label('Tên nhóm')->required()->maxLength(255),
+                                TextInput::make('slug')->label('Mã nhóm')->required()->maxLength(30)->alphaDash()->unique('pricing_groups', 'slug'),
+                            ])
                             ->required(fn (Get $get): bool => (bool) $get('show_in_table'))
                             ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->helperText('Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Chăm sóc ở trang Dịch vụ vận hành.'),
+                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Hạ tầng & Bảo trì ở trang Dịch vụ vận hành.'),
                     ]),
                     Section::make('Hiển thị')->schema([
                         Toggle::make('is_featured')->label('Gói nổi bật'),

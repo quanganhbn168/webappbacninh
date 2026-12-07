@@ -36,7 +36,7 @@
                         <li>Chuẩn SEO, tốc độ tải nhanh</li>
                         <li>Hỗ trợ nội dung và hình ảnh</li>
                     </ul>
-                    <div class="btn-row"><a class="btn btn-outline-primary" href="{{ route('services.index') }}">Xem dịch vụ thiết kế website</a></div>
+                    <div class="btn-row"><a class="btn btn-outline-primary" href="{{ route('themes.index') }}">Xem kho giao diện</a></div>
                 </x-feature-row>
                 @foreach ($generalServices as $service)
                     <x-feature-row :id="$service->slug" :reversed="$loop->odd" :image="$service->cover" :title="$service->title" :text="$service->description" :note="$service->highlight">

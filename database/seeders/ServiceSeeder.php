@@ -583,6 +583,53 @@ class ServiceSeeder extends Seeder
                     ['q' => 'Có cam kết thứ hạng không?', 'a' => 'Không ai kiểm soát hoàn toàn thuật toán tìm kiếm. WebApp Bắc Ninh cam kết quy trình, báo cáo minh bạch và mục tiêu đo lường được.'],
                 ],
             ],
+            [
+                'slug' => 'thue-website-tron-goi',
+                'section' => 'general',
+                'title' => 'Thuê website trọn gói: có website chạy ngay, trả theo tháng',
+                'menu_key' => 'waas',
+                'eyebrow' => 'THUÊ WEBSITE TRỌN GÓI (WAAS)',
+                'highlight' => 'Bộ khung chuẩn ngành, triển khai nhanh, đã gồm hạ tầng và vận hành.',
+                'description' => 'Doanh nghiệp không cần bỏ khoản đầu tư lớn ban đầu: chọn bộ khung theo ngành, gửi logo và nội dung, website chạy trên hạ tầng do chúng tôi quản trị và bảo trì hằng tháng. Cần chạy quảng cáo thì dựng thêm Landing Page tối ưu chuyển đổi.',
+                'icon' => 'cloud',
+                'timeline' => '1 - 2 tuần',
+                'cta' => 'Nhận tư vấn thuê website',
+                'need_value' => 'Thuê website trọn gói (WaaS)',
+                'meta_title' => 'Thuê website trọn gói (WaaS) cho doanh nghiệp tại Bắc Ninh',
+                'meta_description' => 'Thuê website trọn gói theo tháng: bộ khung chuẩn ngành, triển khai nhanh, gồm hạ tầng, bảo trì và hỗ trợ chỉnh sửa nội dung. Có thể dựng thêm Landing Page chạy quảng cáo.',
+                'order' => 13,
+                'image' => 'service-website.webp',
+                'secondary_image' => 'hero-services.webp',
+                'audiences' => [
+                    'Doanh nghiệp mới cần có website nhanh với chi phí ban đầu thấp',
+                    'Đơn vị muốn có một đầu mối lo cả website, hạ tầng và bảo trì',
+                    'Doanh nghiệp chạy quảng cáo cần Landing Page triển khai gấp',
+                ],
+                'problems' => [
+                    ['icon' => 'wallet', 'title' => 'Chi phí đầu tư ban đầu lớn', 'text' => 'Làm website riêng đòi hỏi một khoản chi lớn trước khi biết website có mang lại khách hay không.'],
+                    ['icon' => 'timer', 'title' => 'Cần có website sớm', 'text' => 'Thiết kế từ đầu mất nhiều tuần, trong khi doanh nghiệp cần có mặt trên mạng ngay.'],
+                    ['icon' => 'wrench', 'title' => 'Không có người vận hành', 'text' => 'Làm xong rồi không ai lo hosting, sao lưu và xử lý lỗi khi website gặp sự cố.'],
+                ],
+                'pages' => [
+                    'Chọn bộ khung theo ngành trong kho giao diện',
+                    'Thay logo, màu sắc, nội dung và hình ảnh',
+                    'Cài đặt trên hạ tầng do chúng tôi quản trị',
+                    'Sao lưu, theo dõi và bảo trì hằng tháng',
+                    'Hỗ trợ chỉnh sửa nội dung theo yêu cầu',
+                    'Dựng Landing Page khi cần chạy quảng cáo',
+                ],
+                'features' => [
+                    ['icon' => 'layout-template', 'title' => 'Bộ khung chuẩn ngành', 'text' => 'Bố cục đã được thiết kế cho từng lĩnh vực, chỉ cần thay nội dung của doanh nghiệp.'],
+                    ['icon' => 'server', 'title' => 'Đã gồm hạ tầng', 'text' => 'Hosting, tên miền, SSL và sao lưu nằm trong phí thuê hằng tháng.'],
+                    ['icon' => 'headset', 'title' => 'Có người vận hành', 'text' => 'Một đầu mối xử lý lỗi kỹ thuật và hỗ trợ chỉnh sửa nội dung.'],
+                    ['icon' => 'rocket', 'title' => 'Triển khai nhanh', 'text' => 'Từ lúc chốt mẫu đến lúc chạy thường chỉ trong một đến hai tuần.'],
+                ],
+                'faqs' => [
+                    ['q' => 'Ngừng thuê thì website thuộc về ai?', 'a' => 'Điều khoản về dữ liệu, tên miền và quyền sử dụng được ghi rõ trong hợp đồng trước khi triển khai. Doanh nghiệp luôn được lấy lại nội dung và dữ liệu của mình.'],
+                    ['q' => 'Phí thuê hằng tháng gồm những gì?', 'a' => 'Gồm hạ tầng, sao lưu, bảo trì kỹ thuật và hỗ trợ chỉnh sửa nội dung theo gói đã chọn. Chi tiết nằm ở bảng giá.'],
+                    ['q' => 'Có làm thêm Landing Page để chạy quảng cáo được không?', 'a' => 'Có. Landing Page được dựng theo mục tiêu chuyển đổi của chiến dịch và tính phí theo bảng giá Landing Page.'],
+                ],
+            ],
         ];
     }
 }

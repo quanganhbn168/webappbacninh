@@ -8,7 +8,6 @@ use App\Domain\Settings\Rules\SquareRasterImage;
 use App\Domain\Settings\Rules\ValidSocialLink;
 use App\Filament\NavigationGroup;
 use App\Filament\Resources\OperationServices\OperationServiceResource;
-use App\Filament\Resources\ServiceCategories\ServiceCategoryResource;
 use App\Filament\Resources\Services\ServiceResource;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use BackedEnum;
@@ -323,10 +322,6 @@ class ManageSettings extends Page
                                                 ->label('Dịch vụ vận hành')
                                                 ->icon(Heroicon::OutlinedChartBarSquare)
                                                 ->url(OperationServiceResource::getUrl('index')),
-                                            Action::make('manageServiceCategories')
-                                                ->label('Danh mục dịch vụ')
-                                                ->icon(Heroicon::OutlinedRectangleStack)
-                                                ->url(ServiceCategoryResource::getUrl('index')),
                                         ]),
                                     ]),
                             ]),

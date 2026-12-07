@@ -2,31 +2,15 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Enums\PricingGroup;
 use App\Models\OperationService;
-use App\Models\PricingPlan;
 use Illuminate\Contracts\View\View;
 
+/** The page of one operation service; it is reached through /dich-vu/{slug}. */
 class OperationServiceController extends FrontendController
 {
-    public function index(): View
+    public function show(OperationService $service): View
     {
-        $services = OperationService::query()->active()->ordered()->get();
-
-        return $this->sitePage('operations', 'site.operations.index', [
-            'operationServices' => $services,
-            'plans' => PricingPlan::query()->inGroup(PricingGroup::Care)->get(),
-            'schemaType' => 'CollectionPage',
-            'schemaItems' => $services->map(fn (OperationService $service): array => [
-                'name' => $service->title,
-                'url' => $service->url,
-            ])->all(),
-        ]);
-    }
-
-    public function detail(string $slug): View
-    {
-        $service = OperationService::query()->active()->with(['image', 'secondaryImage'])->where('slug', $slug)->firstOrFail();
+        $service->loadMissing(['image', 'secondaryImage']);
 
         return $this->page('site.operations.show', [
             'service' => $service,
@@ -38,7 +22,7 @@ class OperationServiceController extends FrontendController
             'schemaFaqs' => $service->faqItems(),
             'breadcrumbs' => [
                 ['name' => 'Trang chủ', 'url' => route('home')],
-                ['name' => 'Dịch vụ vận hành', 'url' => route('operations.index')],
+                ['name' => 'Dịch vụ', 'url' => route('services.overview')],
                 ['name' => $service->title, 'url' => $service->url],
             ],
         ]);

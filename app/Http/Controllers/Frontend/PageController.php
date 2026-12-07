@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Enums\PricingGroup;
-use App\Enums\ProductGroup;
 use App\Enums\ServiceSection;
 use App\Models\OperationService;
+use App\Models\PricingGroup;
 use App\Models\PricingPlan;
-use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
@@ -24,7 +22,7 @@ class PageController extends FrontendController
             'landingServices' => Service::query()->active()->with('plans')->where('is_landing', true)->where('section', ServiceSection::Website)->ordered()->get(),
             'generalServices' => Service::query()->active()->where('is_landing', true)->where('section', ServiceSection::General)->ordered()->get(),
             'operationServices' => OperationService::query()->active()->with('plans')->ordered()->get(),
-            'plans' => PricingPlan::query()->inGroup(PricingGroup::Website)->take(4)->get(),
+            'plans' => PricingPlan::query()->inGroup('website')->take(4)->get(),
             'schemaType' => 'Service',
         ]);
     }
@@ -32,38 +30,19 @@ class PageController extends FrontendController
     public function hosting(): View
     {
         return $this->sitePage('hosting', 'site.pages.hosting', [
-            'plans' => PricingPlan::query()->inGroup(PricingGroup::Hosting)->get(),
-            'addons' => PricingPlan::query()->inGroup(PricingGroup::HostingAddon)->get(),
+            'plans' => PricingPlan::query()->inGroup('hosting')->get(),
+            'addons' => PricingPlan::query()->inGroup('hosting_addon')->get(),
             'schemaType' => 'Service',
-        ]);
-    }
-
-    public function solutions(): View
-    {
-        return $this->sitePage('solutions', 'site.pages.solutions', [
-            'projects' => Project::query()->forCatalog()->take(3)->get(),
-        ]);
-    }
-
-    public function products(): View
-    {
-        $products = Product::query()->forCatalog()->get();
-
-        return $this->sitePage('products', 'site.pages.products', [
-            'products' => $products,
-            'groups' => collect(ProductGroup::cases())->filter(fn (ProductGroup $group): bool => $products->contains('group', $group))->values(),
-            'schemaType' => 'CollectionPage',
-            'schemaItems' => $products->map(fn (Product $product): array => ['name' => $product->name, 'url' => $product->detail_url ? url($product->detail_url) : route('products')])->all(),
         ]);
     }
 
     public function pricing(): View
     {
-        $plans = PricingPlan::query()->inTable()->get()->groupBy(fn (PricingPlan $plan): string => $plan->group->value);
+        $plans = PricingPlan::query()->inTable()->with('group')->get()->groupBy(fn (PricingPlan $plan): string => $plan->group->slug);
 
         return $this->sitePage('pricing', 'site.pages.pricing', [
             'plans' => $plans,
-            'tabs' => collect(PricingGroup::tabs())->filter(fn (PricingGroup $group): bool => $plans->has($group->value))->values(),
+            'tabs' => PricingGroup::query()->tabs()->get()->filter(fn (PricingGroup $group): bool => $plans->has($group->slug))->values(),
             'schemaType' => 'Service',
             'schemaFaqs' => self::PRICING_FAQS,
         ]);

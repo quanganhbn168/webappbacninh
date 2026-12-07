@@ -36,12 +36,8 @@ class PageSeeder extends Seeder
             'meta_description' => 'Liên hệ WebApp Bắc Ninh để tư vấn thiết kế website, kho giao diện, hosting, bảo trì, SEO, nội dung và hợp tác kỹ thuật.',
         ],
         'home' => [
-            'meta_title' => 'Thiết kế website tại Bắc Ninh',
-            'meta_description' => 'WebApp Bắc Ninh thiết kế website doanh nghiệp, website bán hàng, landing page và đồng hành hosting, bảo trì, đăng bài, SEO, nội dung Facebook sau bàn giao.',
-        ],
-        'operations' => [
-            'meta_title' => 'Dịch vụ vận hành website, SEO và nội dung',
-            'meta_description' => 'Hosting, bảo trì, quản trị website, đăng bài, SEO, nội dung Facebook và nâng cấp chức năng theo nhu cầu doanh nghiệp.',
+            'meta_title' => 'Thiết kế website doanh nghiệp và bảo trì hạ tầng tại Bắc Ninh',
+            'meta_description' => 'WebApp Bắc Ninh thiết kế website doanh nghiệp chuẩn SEO kỹ thuật, quản trị VPS, sao lưu và bảo trì định kỳ. Kiểm tra sức khỏe website miễn phí.',
         ],
         'pricing' => [
             'meta_title' => 'Bảng giá thiết kế website và vận hành',
@@ -55,19 +51,15 @@ class PageSeeder extends Seeder
             'meta_title' => 'Kho giao diện website theo ngành',
             'meta_description' => 'Khám phá kho giao diện website doanh nghiệp, bán hàng, landing page và website theo ngành. Lọc nhanh theo nhu cầu, lĩnh vực và mức đầu tư.',
         ],
-        'website-design' => [
-            'meta_title' => 'Dịch vụ thiết kế website tại Bắc Ninh',
-            'meta_description' => 'Thiết kế website doanh nghiệp, website bán hàng, landing page và website theo ngành tại Bắc Ninh. Giao diện phù hợp, dễ quản trị, SEO nền tảng và hỗ trợ lâu dài.',
-        ],
     ];
 
     /** The heading block at the top of each page; the title and highlight together are its H1. */
     private const BANNERS = [
         'home' => [
-            'banner_eyebrow' => 'Giải pháp số toàn diện cho doanh nghiệp',
-            'banner_title' => 'Thiết kế website tại Bắc Ninh,',
-            'banner_highlight' => 'phần mềm và vận hành số',
-            'banner_subtitle' => 'Chúng tôi thiết kế website, landing page, phát triển phần mềm, CRM, booking và đồng hành vận hành số cùng doanh nghiệp với giải pháp tối ưu, hiện đại và hỗ trợ lâu dài.',
+            'banner_eyebrow' => 'Đối tác Kỹ thuật Website và Hạ tầng Doanh nghiệp tại Bắc Ninh',
+            'banner_title' => 'Thiết kế Website Doanh nghiệp & Vận hành Hạ tầng Trọn gói',
+            'banner_highlight' => null,
+            'banner_subtitle' => 'Không dừng lại ở việc làm xong rồi bàn giao. Chúng tôi xây dựng website chuẩn SEO kỹ thuật, tốc độ tải nhanh và đồng hành quản trị hạ tầng, bảo trì định kỳ để doanh nghiệp yên tâm khai thác khách hàng.',
         ],
         'services' => [
             'banner_eyebrow' => 'Dịch vụ WebApp Bắc Ninh',
@@ -75,32 +67,10 @@ class PageSeeder extends Seeder
             'banner_highlight' => 'cho doanh nghiệp',
             'banner_subtitle' => 'Chúng tôi cung cấp dịch vụ thiết kế website, phát triển phần mềm, CRM, booking, SEO, quảng cáo và vận hành số, giúp doanh nghiệp tối ưu quy trình, tăng trưởng bền vững với sự đồng hành lâu dài.',
         ],
-        'website-design' => [
-            'banner_eyebrow' => 'Dịch vụ thiết kế website',
-            'banner_title' => 'Thiết kế website tại Bắc Ninh',
-            'banner_highlight' => 'dễ quản trị, hỗ trợ bán hàng',
-            'banner_subtitle' => 'WebApp Bắc Ninh thiết kế website theo mục tiêu thực tế của doanh nghiệp: giới thiệu năng lực, nhận khách hàng, bán sản phẩm, chạy chiến dịch hoặc xây nền tảng nội dung lâu dài.',
-        ],
-        'operations' => [
-            'banner_eyebrow' => 'Sau khi website đi vào hoạt động',
-            'banner_title' => 'Dịch vụ vận hành website, SEO và nội dung',
-            'banner_subtitle' => 'WebApp Bắc Ninh hỗ trợ phần kỹ thuật, nội dung, SEO và cập nhật định kỳ để doanh nghiệp không phải tuyển ngay một đội riêng.',
-            'banner_highlight' => 'tại Bắc Ninh',
-        ],
         'hosting' => [
             'banner_title' => 'Hosting, tên miền và email doanh nghiệp',
             'banner_highlight' => 'tại Bắc Ninh',
             'banner_subtitle' => 'WebApp Bắc Ninh cung cấp giải pháp Hosting, Domain, Email doanh nghiệp và cấu hình kỹ thuật đồng bộ, giúp website của bạn hoạt động ổn định, nhanh chóng và an toàn.',
-        ],
-        'solutions' => [
-            'banner_title' => 'Giải pháp số phù hợp',
-            'banner_highlight' => 'với từng doanh nghiệp',
-            'banner_subtitle' => 'Chúng tôi kết nối website, phần mềm và vận hành thành giải pháp tổng thể, phù hợp với đặc thù từng ngành nghề, giúp doanh nghiệp tăng trưởng bền vững trong kỷ nguyên số.',
-        ],
-        'products' => [
-            'banner_title' => 'Sản phẩm & Giải pháp đóng gói',
-            'banner_highlight' => 'Sẵn sàng cho doanh nghiệp bạn',
-            'banner_subtitle' => 'Các mẫu website theo ngành và phần mềm quản lý được dựng sẵn, dễ dàng tùy biến theo nhu cầu thực tế của doanh nghiệp, giúp bạn triển khai nhanh chóng, tiết kiệm chi phí và vận hành hiệu quả.',
         ],
         'themes' => [
             'banner_eyebrow' => 'Kho giao diện website',

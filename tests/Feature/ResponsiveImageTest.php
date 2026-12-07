@@ -77,7 +77,7 @@ class ResponsiveImageTest extends TestCase
 
     public function test_the_heading_of_a_fixed_page_is_edited_in_the_admin(): void
     {
-        $this->get('/')->assertSee('<h1>Thiết kế website tại Bắc Ninh, <span class="page-hero__highlight">phần mềm và vận hành số</span></h1>', false);
+        $this->get('/')->assertSee('<h1>Thiết kế Website Doanh nghiệp &amp; Vận hành Hạ tầng Trọn gói</h1>', false);
 
         $page = Page::query()->where('key', 'home')->firstOrFail();
         $page->update(['banner_title' => 'Tiêu đề từ admin', 'banner_highlight' => null]);

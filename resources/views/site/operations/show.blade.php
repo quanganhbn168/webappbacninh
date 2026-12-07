@@ -3,7 +3,7 @@
 @section('content')
     <x-hero :eyebrow="$service->eyebrow_label" :title="$service->title" :lead="$service->description" :image="$service->cover" :image-alt="$service->title">
         <a class="btn btn-primary" href="#lien-he-dich-vu">{{ $service->cta_label }} <x-icon name="arrow-right" /></a>
-        <a class="btn btn-outline-dark" href="{{ route('operations.index') }}">Dịch vụ vận hành khác</a>
+        <a class="btn btn-outline-dark" href="{{ route('services.overview') }}">Các dịch vụ khác</a>
         <x-slot:meta>
             @if ($service->highlight)
                 <p class="fw-semibold text-primary-emphasis mt-3 mb-0">{{ $service->highlight }}</p>

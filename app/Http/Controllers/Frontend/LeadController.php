@@ -27,6 +27,11 @@ class LeadController extends Controller
         $data = $request->validated();
         $data['company'] ??= $data['business'] ?? null;
         unset($data['business']);
+        if (($data['kind'] ?? null) === StoreLeadRequest::AUDIT) {
+            $data['name'] ??= 'Khách xin soi lỗi website';
+            $data['message'] = filled($data['audit_url'] ?? null) ? 'Website cần kiểm tra: '.$data['audit_url'] : 'Chưa có website';
+        }
+        unset($data['kind'], $data['audit_url']);
         $data['source'] ??= $request->headers->get('referer');
         if (preg_match('#^/landing/([A-Za-z0-9_-]+)#', (string) $data['source'], $match)) {
             $data['landing_page_id'] = LandingPage::query()->where('slug', $match[1])->value('id');

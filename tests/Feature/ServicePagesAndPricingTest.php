@@ -2,16 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PricingGroup;
+use App\Filament\Resources\PricingGroups\Pages\ManagePricingGroups;
+use App\Filament\Resources\OperationServices\Pages\CreateOperationService;
 use App\Filament\Resources\PricingPlans\Pages\CreatePricingPlan;
 use App\Filament\Resources\PricingPlans\Pages\EditPricingPlan;
 use App\Filament\Resources\PricingPlans\Pages\ListPricingPlans;
 use App\Filament\Resources\Services\Pages\EditService;
+use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\PricingPlanSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -31,22 +34,39 @@ class ServicePagesAndPricingTest extends TestCase
         }
     }
 
-    public function test_a_page_requested_under_the_wrong_prefix_is_not_found(): void
+    public function test_the_old_prefixes_are_gone_and_an_unknown_slug_is_not_found(): void
     {
-        $this->get('/thiet-ke-website/phan-mem')->assertNotFound();
-        $this->get('/dich-vu/website-doanh-nghiep')->assertNotFound();
+        $this->get('/thiet-ke-website')->assertNotFound();
+        $this->get('/thiet-ke-website/website-doanh-nghiep')->assertNotFound();
+        $this->get('/dich-vu-van-hanh')->assertNotFound();
+        $this->get('/dich-vu/website-doanh-nghiep')->assertOk();
         $this->get('/dich-vu/khong-ton-tai')->assertNotFound();
     }
 
-    public function test_the_overview_links_to_the_pages_and_the_design_page_lists_only_website_services(): void
+    public function test_hosting_lives_under_dich_vu_and_the_solution_and_product_pages_are_gone(): void
     {
-        $this->get(route('services.overview'))->assertOk()->assertSee(url('/dich-vu/crm-booking'), false);
-        $this->get(route('services.index'))->assertOk()->assertDontSee(url('/dich-vu/phan-mem'), false);
+        $this->get('/dich-vu/hosting-domain-email')->assertOk()->assertSee('Hosting');
+        foreach (['/hosting-domain-email', '/giai-phap', '/san-pham'] as $gone) {
+            $this->get($gone)->assertNotFound();
+        }
+
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateOperationService::class)
+            ->fillForm(['title' => 'Giữ chỗ', 'slug' => 'hosting-domain-email', 'is_active' => true])
+            ->call('create')
+            ->assertHasFormErrors(['slug']);
+    }
+
+    public function test_the_overview_links_to_every_kind_of_service_page(): void
+    {
+        $this->get(route('services.overview'))->assertOk()
+            ->assertSee(url('/dich-vu/crm-booking'), false)
+            ->assertSee(url('/dich-vu/website-doanh-nghiep'), false)
+            ->assertSee(url('/dich-vu/hosting-bao-tri-website'), false);
     }
 
     public function test_hosting_add_ons_come_from_the_price_plans(): void
     {
-        $plan = PricingPlan::query()->where('group', PricingGroup::HostingAddon)->where('name', 'SSL cao cấp')->firstOrFail();
+        $plan = PricingPlan::query()->inGroup('hosting_addon')->where('name', 'SSL cao cấp')->firstOrFail();
         $plan->update(['price' => '123.000đ']);
 
         $this->get(route('hosting'))->assertOk()->assertSee('SSL cao cấp')->assertSee('123.000đ');
@@ -54,7 +74,7 @@ class ServicePagesAndPricingTest extends TestCase
 
     public function test_prices_edit_in_the_list_and_features_in_one_text_box(): void
     {
-        $plan = PricingPlan::query()->where('group', PricingGroup::Website)->firstOrFail();
+        $plan = PricingPlan::query()->inGroup('website')->firstOrFail();
 
         Livewire::actingAs($this->admin(), 'admin')->test(ListPricingPlans::class)
             ->assertCanSeeTableRecords([$plan])
@@ -69,9 +89,37 @@ class ServicePagesAndPricingTest extends TestCase
         $this->assertSame(['Hạng mục một', 'Hạng mục hai'], $plan->fresh()->features);
     }
 
+    public function test_price_groups_are_rows_the_admin_edits_and_the_pricing_tabs_follow_them(): void
+    {
+        $admin = $this->admin();
+
+        Livewire::actingAs($admin, 'admin')->test(ManagePricingGroups::class)
+            ->callAction('create', ['name' => 'Nhóm kiểm thử', 'slug' => 'nhom_kiem_thu', 'is_tab' => true, 'is_active' => true, 'order' => 99])
+            ->assertHasNoActionErrors();
+
+        $group = PricingGroup::query()->where('slug', 'nhom_kiem_thu')->firstOrFail();
+        PricingPlan::query()->create(['pricing_group_id' => $group->id, 'name' => 'Gói trong nhóm mới', 'price' => '7đ', 'order' => 0, 'is_active' => true]);
+
+        $this->get(route('pricing'))->assertSee('Nhóm kiểm thử')->assertSee('Gói trong nhóm mới');
+
+        $group->update(['name' => 'Tên đã đổi']);
+        $this->get(route('pricing'))->assertSee('Tên đã đổi')->assertDontSee('Nhóm kiểm thử');
+
+        $group->update(['is_tab' => false]);
+        $this->get(route('pricing'))->assertDontSee('Tên đã đổi');
+    }
+
+    public function test_a_price_group_that_still_has_plans_cannot_be_deleted(): void
+    {
+        $group = PricingGroup::query()->where('slug', 'website')->firstOrFail();
+
+        $this->expectException(QueryException::class);
+        $group->delete();
+    }
+
     public function test_a_plan_can_be_duplicated_hidden_from_the_list(): void
     {
-        $plan = PricingPlan::query()->where('group', PricingGroup::Website)->firstOrFail();
+        $plan = PricingPlan::query()->inGroup('website')->firstOrFail();
 
         Livewire::actingAs($this->admin(), 'admin')->test(ListPricingPlans::class)
             ->callTableAction('replicate', $plan);
@@ -109,7 +157,7 @@ class ServicePagesAndPricingTest extends TestCase
         }
         $this->get(route('pricing'))->assertDontSee($name);
 
-        $plan->update(['show_in_table' => true, 'group' => 'website', 'price' => '2.222.000đ', 'order' => 0]);
+        $plan->update(['show_in_table' => true, 'pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'price' => '2.222.000đ', 'order' => 0]);
         foreach ([$first->url, $second->url, route('pricing'), route('home')] as $url) {
             $this->get($url)->assertSee($name)->assertSee('2.222.000đ')->assertDontSee('1.111.000đ');
         }
@@ -141,7 +189,7 @@ class ServicePagesAndPricingTest extends TestCase
         (new PricingPlanSeeder)->linkServices();
 
         $this->assertSame(['Landing Page', 'Landing cơ bản', 'Landing quảng cáo'], $landing->plans()->pluck('name')->all());
-        $this->assertSame(['Website Cơ bản', 'Website Nâng cao', 'Website Cao cấp / WebApp'], $business->plans()->pluck('name')->all());
+        $this->assertSame(['Website Doanh nghiệp B2B', 'Website Cao cấp / Hệ thống'], $business->plans()->pluck('name')->all());
         $this->get($landing->url)->assertSee('Từ 6.000.000đ')->assertSee('Từ 9.000.000đ');
     }
 

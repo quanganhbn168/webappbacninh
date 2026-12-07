@@ -7,7 +7,6 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
-use App\Models\ServiceCategory;
 use App\Models\Template;
 use App\Settings\ContactSettings;
 use App\Settings\SeoSettings;
@@ -29,7 +28,7 @@ class FrontendSiteTest extends TestCase
 
     public function test_all_static_and_listing_pages_render(): void
     {
-        foreach (['/', '/dich-vu', '/hosting-domain-email', '/giai-phap', '/san-pham', '/gioi-thieu', '/lien-he', '/bang-gia', '/hop-tac-agency', '/thiet-ke-website', '/kho-giao-dien', '/du-an', '/kien-thuc', '/dich-vu-van-hanh', '/cong-cu', '/chinh-sach-bao-mat', '/dieu-khoan-su-dung', '/chinh-sach-bao-hanh', '/quy-trinh-thanh-toan'] as $uri) {
+        foreach (['/', '/dich-vu', '/dich-vu/hosting-domain-email', '/gioi-thieu', '/lien-he', '/bang-gia', '/hop-tac-agency', '/kho-giao-dien', '/du-an', '/kien-thuc', '/cong-cu', '/chinh-sach-bao-mat', '/dieu-khoan-su-dung', '/chinh-sach-bao-hanh', '/quy-trinh-thanh-toan'] as $uri) {
             $this->get($uri)->assertOk()->assertSee(site_config('name'));
         }
 
@@ -141,13 +140,13 @@ class FrontendSiteTest extends TestCase
             $this->get('/'.$slug)->assertOk();
         }
         foreach (OperationService::query()->active()->pluck('slug') as $slug) {
-            $this->get('/dich-vu-van-hanh/'.$slug)->assertOk();
+            $this->get('/dich-vu/'.$slug)->assertOk();
         }
         foreach (Page::query()->get() as $page) {
             $this->get($page->url)->assertOk();
         }
 
-        $this->get(route('services.show', 'website-doanh-nghiep'))
+        $this->get(route('services.detail', 'website-doanh-nghiep'))
             ->assertSee('"@type":"Service"', false)
             ->assertSee('"@type":"FAQPage"', false);
     }
@@ -186,22 +185,22 @@ class FrontendSiteTest extends TestCase
     {
         $suffix = Str::lower(Str::random(10));
         $service = Service::create([
-            'title' => 'Dịch vụ ERP '.$suffix, 'card_title' => 'ERP '.$suffix, 'slug' => 'erp-'.$suffix, 'icon' => 'code',
+            'title' => 'Dịch vụ ERP '.$suffix, 'card_title' => 'Thẻ '.$suffix, 'slug' => 'erp-'.$suffix, 'icon' => 'code',
             'is_landing' => true, 'section' => 'general', 'show_in_grid' => true, 'is_active' => true,
         ]);
 
-        foreach (['/', '/dich-vu'] as $uri) {
-            $this->get($uri)->assertOk()->assertSee('ERP '.$suffix)->assertSee('href="'.$service->url.'"', false);
-        }
+        // The home page shows three fixed pillars, not the grid, so the grid lives on the services page.
+        $this->get('/')->assertOk()->assertDontSee('Thẻ '.$suffix);
+        $this->get('/dich-vu')->assertOk()->assertSee('Thẻ '.$suffix)->assertSee('href="'.$service->url.'"', false);
 
         $service->update(['slug' => 'erp-moi-'.$suffix]);
-        $this->get('/')->assertSee('href="'.url('/dich-vu/erp-moi-'.$suffix).'"', false);
+        $this->get('/dich-vu')->assertSee('href="'.url('/dich-vu/erp-moi-'.$suffix).'"', false);
 
         $service->update(['show_in_grid' => false]);
-        $this->get('/')->assertDontSee('ERP '.$suffix);
+        $this->get('/dich-vu')->assertDontSee('Thẻ '.$suffix);
 
         $service->update(['show_in_grid' => true, 'is_active' => false]);
-        $this->get('/')->assertDontSee('ERP '.$suffix);
+        $this->get('/dich-vu')->assertDontSee('Thẻ '.$suffix);
     }
 
     public function test_a_simple_service_without_a_category_sits_under_the_services_page(): void
@@ -234,7 +233,7 @@ class FrontendSiteTest extends TestCase
     public function test_navigation_connects_the_approved_pages(): void
     {
         $response = $this->get('/')->assertOk();
-        foreach (['/dich-vu', '/giai-phap', '/san-pham', '/du-an', '/bang-gia', '/kien-thuc', '/lien-he'] as $path) {
+        foreach (['/dich-vu', '/kho-giao-dien', '/du-an', '/bang-gia', '/kien-thuc', '/lien-he', '/cong-cu'] as $path) {
             $response->assertSee('href="'.$path.'"', false);
         }
         $response->assertSee('aria-label="Mở danh sách dịch vụ"', false)
@@ -242,17 +241,10 @@ class FrontendSiteTest extends TestCase
             ->assertDontSee('cdn.tailwindcss.com', false);
     }
 
-    public function test_service_categories_and_non_landing_services_resolve_through_the_slug_registry(): void
+    public function test_a_simple_service_is_served_under_dich_vu_and_holds_no_root_slug(): void
     {
         $suffix = Str::lower((string) Str::uuid());
-        $category = ServiceCategory::create([
-            'name' => 'Nhóm kiểm thử '.$suffix,
-            'slug' => 'nhom-kiem-thu-'.$suffix,
-            'description' => 'Danh sách dịch vụ kiểm thử theo category.',
-            'is_active' => true,
-        ]);
         $service = Service::create([
-            'service_category_id' => $category->id,
             'title' => 'Dịch vụ kiểm thử '.$suffix,
             'slug' => 'dich-vu-kiem-thu-'.$suffix,
             'icon' => 'code',
@@ -261,18 +253,13 @@ class FrontendSiteTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->assertDatabaseHas('slugs', ['key' => $category->slug, 'reference_type' => ServiceCategory::class, 'reference_id' => $category->id]);
-        $this->assertDatabaseHas('slugs', ['key' => $service->slug, 'reference_type' => Service::class, 'reference_id' => $service->id]);
+        $this->assertDatabaseMissing('slugs', ['key' => $service->slug, 'reference_type' => Service::class]);
 
-        $this->get('/'.$category->slug)
-            ->assertOk()
-            ->assertSee($category->name)
-            ->assertSee($service->title);
-
-        $this->get('/'.$service->slug)
+        $this->get('/dich-vu/'.$service->slug)
             ->assertOk()
             ->assertSee($service->title)
             ->assertSee('Nội dung dịch vụ kiểm thử.', false);
+        $this->get('/'.$service->slug)->assertNotFound();
     }
 
     public function test_known_service_landing_is_not_registered_as_a_root_slug(): void
@@ -297,7 +284,7 @@ class FrontendSiteTest extends TestCase
         $this->get('/website-doanh-nghiep')
             ->assertNotFound();
 
-        $this->get(route('services.show', 'website-doanh-nghiep'))
+        $this->get(route('services.detail', 'website-doanh-nghiep'))
             ->assertOk();
     }
 
@@ -331,12 +318,12 @@ class FrontendSiteTest extends TestCase
 
         $operation = OperationService::query()->where('is_active', true)->firstOrFail();
         $operation->update(['title' => 'Vận hành quản trị '.$suffix]);
-        $this->get('/dich-vu-van-hanh')->assertOk()->assertSee($operation->title);
-        $this->get('/dich-vu-van-hanh/'.$operation->slug)->assertOk()->assertSee($operation->title);
+        $this->get('/dich-vu')->assertOk()->assertSee($operation->title);
+        $this->get('/dich-vu/'.$operation->slug)->assertOk()->assertSee($operation->title);
 
         $landing = Service::active()->firstOrFail();
         $landing->update(['title' => 'Dịch vụ quản trị '.$suffix]);
-        $this->get('/thiet-ke-website/'.$landing->slug)->assertOk()->assertSee($landing->title);
+        $this->get('/dich-vu/'.$landing->slug)->assertOk()->assertSee($landing->title);
     }
 
     public function test_public_seo_endpoints_use_current_named_routes(): void
@@ -352,7 +339,8 @@ class FrontendSiteTest extends TestCase
             ->assertSee('<urlset', false)
             ->assertSee(route('articles.index'), false)
             ->assertSee(route('themes.index'), false)
-            ->assertSee(route('services.index'), false)
+            ->assertSee(route('services.detail', 'website-doanh-nghiep'), false)
+            ->assertSee(route('services.detail', 'hosting-bao-tri-website'), false)
             ->assertDontSee('/templates', false);
     }
 }

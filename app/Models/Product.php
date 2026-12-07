@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Packaged products shown on /san-pham and the home page.
+ * Packaged products edited in the admin. No public page lists them any more.
  */
 class Product extends Model
 {

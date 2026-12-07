@@ -63,8 +63,6 @@ class AdminPublishingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertTrue(Product::query()->where('name', $name)->exists());
-        $this->get(route('products'))->assertOk()->assertSee($name)->assertSee('Mô tả ngắn của sản phẩm thử.');
-        $this->get('/')->assertOk()->assertSee($name);
     }
 
     public function test_admin_created_services_work_as_simple_page_and_as_landing(): void
@@ -95,8 +93,9 @@ class AdminPublishingTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->get(route('slug.handle', $simple))->assertOk()->assertSee('Nội dung trang giản đơn', false);
-        $this->get(route('services.show', $landing))->assertOk()
+        $this->get(route('services.detail', $simple))->assertOk()->assertSee('Nội dung trang giản đơn', false);
+        $this->get(route('slug.handle', $simple))->assertNotFound();
+        $this->get(route('services.detail', $landing))->assertOk()
             ->assertSee('Dịch vụ landing '.$suffix)
             ->assertSee('Trang giới thiệu thử');
     }

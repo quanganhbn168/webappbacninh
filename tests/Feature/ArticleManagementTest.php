@@ -154,9 +154,9 @@ class ArticleManagementTest extends TestCase
 
     public function test_a_category_named_like_a_fixed_page_gets_its_own_path(): void
     {
-        $category = PostCategory::create(['name' => 'Thiết kế website', 'is_active' => true]);
+        $category = PostCategory::create(['name' => 'Bảng giá', 'is_active' => true]);
 
-        $this->assertSame('thiet-ke-website-2', $category->slug);
+        $this->assertSame('bang-gia-2', $category->slug);
     }
 
     public function test_a_post_or_category_cannot_take_the_path_of_a_fixed_page(): void

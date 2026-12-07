@@ -20,14 +20,14 @@
                 <x-section-head title="Chi phí dịch vụ" lead="Lựa chọn gói phù hợp với nhu cầu và định hướng phát triển của bạn." />
                 <div class="chip-list mb-4 nav" role="tablist">
                     @foreach ($tabs as $group)
-                        <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="tab-{{ $group->value }}" data-bs-toggle="tab" data-bs-target="#plans-{{ $group->value }}" aria-controls="plans-{{ $group->value }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $group->label() }}</button>
+                        <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="tab-{{ $group->slug }}" data-bs-toggle="tab" data-bs-target="#plans-{{ $group->slug }}" aria-controls="plans-{{ $group->slug }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $group->name }}</button>
                     @endforeach
                 </div>
                 <div class="tab-content">
                     @foreach ($tabs as $group)
-                        <div @class(['tab-pane', 'fade', 'show active' => $loop->first]) id="plans-{{ $group->value }}" role="tabpanel" aria-labelledby="tab-{{ $group->value }}" tabindex="0">
+                        <div @class(['tab-pane', 'fade', 'show active' => $loop->first]) id="plans-{{ $group->slug }}" role="tabpanel" aria-labelledby="tab-{{ $group->slug }}" tabindex="0">
                             <div class="row g-4 pt-2 row-cols-1 row-cols-sm-2 row-cols-xl-4 justify-content-center">
-                                @foreach ($plans[$group->value] as $plan)
+                                @foreach ($plans[$group->slug] as $plan)
                                     <div class="col"><x-card.price :plan="$plan" /></div>
                                 @endforeach
                             </div>

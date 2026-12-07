@@ -7,7 +7,6 @@ use App\Http\Controllers\Frontend\ArticleController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\LandingPageController;
 use App\Http\Controllers\Frontend\LeadController;
-use App\Http\Controllers\Frontend\OperationServiceController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\ProjectController;
 use App\Http\Controllers\Frontend\ServiceController;
@@ -32,9 +31,8 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::controller(PageController::class)->group(function (): void {
     Route::get('/dich-vu', 'services')->name('services.overview');
-    Route::get('/hosting-domain-email', 'hosting')->name('hosting');
-    Route::get('/giai-phap', 'solutions')->name('solutions');
-    Route::get('/san-pham', 'products')->name('products');
+    // Declared before /dich-vu/{slug}, so it wins; UniqueServicePath keeps services off this slug.
+    Route::get('/dich-vu/hosting-domain-email', 'hosting')->name('hosting');
     Route::get('/bang-gia', 'pricing')->name('pricing');
     Route::get('/lien-he', 'contact')->name('contact');
     Route::get('/gioi-thieu', 'about')->name('about');
@@ -53,9 +51,8 @@ Route::get('/du-an', [ProjectController::class, 'index'])->name('projects.index'
 Route::get('/kien-thuc', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/cong-cu', [ToolController::class, 'index'])->name('tools.index');
 
-Route::get('/thiet-ke-website', [ServiceController::class, 'index'])->name('services.index');
-Route::get('/thiet-ke-website/{slug}', [ServiceController::class, 'detail'])->name('services.show');
-Route::get('/dich-vu/{slug}', [ServiceController::class, 'general'])->name('services.detail');
+// Every service page, whatever its kind, is /dich-vu/{slug}.
+Route::get('/dich-vu/{slug}', [ServiceController::class, 'show'])->name('services.detail');
 
 Route::get('/kho-giao-dien', [ThemeController::class, 'index'])->name('themes.index');
 Route::get('/kho-giao-dien/{slug}', [ThemeController::class, 'detail'])->name('themes.show');
@@ -66,8 +63,6 @@ Route::get('/kho-giao-dien/{slug}/demo/xem', [ThemeController::class, 'demoFrame
 
 Route::get('/du-an/{slug}', [ProjectController::class, 'detail'])->name('projects.show');
 
-Route::get('/dich-vu-van-hanh', [OperationServiceController::class, 'index'])->name('operations.index');
-Route::get('/dich-vu-van-hanh/{slug}', [OperationServiceController::class, 'detail'])->name('operations.show');
 Route::post('/lien-he', [LeadController::class, 'store'])->middleware('throttle:6,1')->name('leads.store');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');

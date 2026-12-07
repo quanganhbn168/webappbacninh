@@ -21,7 +21,8 @@ class SlugObserver
 
     public function saved(Model $model)
     {
-        if ($this->isDedicatedServiceLanding($model)) {
+        // Services are /dich-vu/{slug}, so they hold no place in the root registry.
+        if ($model instanceof Service) {
             $this->deleteSlugEntry($model);
 
             return;
@@ -46,15 +47,6 @@ class SlugObserver
     public function deleted(Model $model)
     {
         $this->deleteSlugEntry($model);
-    }
-
-    private function isDedicatedServiceLanding(Model $model): bool
-    {
-        if (! $model instanceof Service) {
-            return false;
-        }
-
-        return (bool) $model->is_landing;
     }
 
     private function deleteSlugEntry(Model $model): void

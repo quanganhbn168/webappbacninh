@@ -18,33 +18,23 @@ final class DefaultMenus
     {
         return [
             Menu::HEADER => ['name' => 'Menu chính', 'items' => [
-                ['title' => 'Trang chủ', 'url' => '/'],
                 ['title' => 'Dịch vụ', 'url' => '/dich-vu', 'is_mega' => true, 'children' => [
-                    ['title' => 'Thiết kế Website', 'url' => '/thiet-ke-website', 'icon' => 'monitor'],
-                    ['title' => 'Phần mềm doanh nghiệp', 'url' => '/dich-vu/phan-mem', 'icon' => 'brain'],
-                    ['title' => 'CRM & Booking', 'url' => '/dich-vu/crm-booking', 'icon' => 'calendar-check'],
-                    ['title' => 'Landing Page', 'url' => '/thiet-ke-website/landing-page', 'icon' => 'app-window'],
-                    ['title' => 'SEO & Nội dung', 'url' => '/dich-vu/seo-quang-cao', 'icon' => 'rocket'],
-                    ['title' => 'Quảng cáo & Tracking', 'url' => '/dich-vu/seo-quang-cao', 'icon' => 'megaphone'],
-                    ['title' => 'Hosting / Domain / Email', 'url' => '/hosting-domain-email', 'icon' => 'server'],
-                    ['title' => 'Chăm sóc & Vận hành Website', 'url' => '/dich-vu-van-hanh', 'icon' => 'settings'],
+                    ['title' => 'Hạ tầng & Bảo trì Website', 'url' => '/dich-vu/hosting-bao-tri-website', 'icon' => 'server'],
+                    ['title' => 'Thiết kế Website Doanh nghiệp B2B', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'building-2'],
+                    ['title' => 'Thuê Website trọn gói (WaaS)', 'url' => '/dich-vu/thue-website-tron-goi', 'icon' => 'cloud'],
                 ]],
-                ['title' => 'Giải pháp', 'url' => '/giai-phap'],
-                ['title' => 'Sản phẩm', 'url' => '/san-pham'],
                 ['title' => 'Kho giao diện', 'url' => '/kho-giao-dien', 'is_mega' => true, 'children' => [...self::designWays(), ...self::industries()]],
                 ['title' => 'Dự án', 'url' => '/du-an'],
                 ['title' => 'Bảng giá', 'url' => '/bang-gia'],
-                ['title' => 'Công cụ', 'url' => '/cong-cu'],
                 ['title' => 'Kiến thức', 'url' => '/kien-thuc'],
-                ['title' => 'Liên hệ', 'url' => '/lien-he'],
             ]],
             Menu::FOOTER_SERVICES => ['name' => 'Dịch vụ', 'items' => [
-                ['title' => 'Thiết kế Website', 'url' => '/thiet-ke-website'],
+                ['title' => 'Thiết kế Website', 'url' => '/dich-vu/website-doanh-nghiep'],
                 ['title' => 'Phần mềm doanh nghiệp', 'url' => '/dich-vu/phan-mem'],
                 ['title' => 'CRM & Booking', 'url' => '/dich-vu/crm-booking'],
                 ['title' => 'SEO & Nội dung', 'url' => '/dich-vu/seo-quang-cao'],
                 ['title' => 'Quảng cáo & Tracking', 'url' => '/dich-vu/seo-quang-cao'],
-                ['title' => 'Chăm sóc & Vận hành', 'url' => '/dich-vu-van-hanh'],
+                ['title' => 'Chăm sóc & Vận hành', 'url' => '/dich-vu/hosting-bao-tri-website'],
             ]],
             Menu::FOOTER_PRODUCTS => ['name' => 'Sản phẩm', 'items' => [
                 ['title' => 'Website Spa', 'url' => '/mau-website/spa'],
@@ -53,7 +43,6 @@ final class DefaultMenus
                 ['title' => 'Website Nhà hàng', 'url' => '/mau-website/nha-hang'],
                 ['title' => 'CRM & Booking', 'url' => '/dich-vu/crm-booking'],
                 ['title' => 'Mini ERP', 'url' => '/dich-vu/phan-mem'],
-                ['title' => 'Tất cả sản phẩm', 'url' => '/san-pham'],
             ]],
             Menu::FOOTER_ABOUT => ['name' => 'Về chúng tôi', 'items' => [
                 ['title' => 'Giới thiệu', 'url' => '/gioi-thieu'],
@@ -61,6 +50,7 @@ final class DefaultMenus
                 ['title' => 'Bảng giá', 'url' => '/bang-gia'],
                 ['title' => 'Kiến thức', 'url' => '/kien-thuc'],
                 ['title' => 'Hợp tác Agency', 'url' => '/hop-tac-agency'],
+                ['title' => 'Công cụ miễn phí', 'url' => '/cong-cu'],
                 ['title' => 'Liên hệ', 'url' => '/lien-he'],
             ]],
         ];
@@ -72,7 +62,7 @@ final class DefaultMenus
         return array_map(fn (array $way): array => $way + ['column_title' => 'Hình thức thiết kế'], [
             ['title' => 'Thiết kế theo mẫu có sẵn', 'url' => '/kho-giao-dien', 'icon' => 'layout-grid', 'description' => 'Chọn mẫu theo ngành, gửi logo và nội dung.', 'badge' => 'Nhanh nhất'],
             ['title' => 'Thiết kế theo mẫu bạn thích', 'url' => '/lien-he', 'icon' => 'link', 'description' => 'Gửi link website tham khảo, chúng tôi làm theo thương hiệu của bạn.'],
-            ['title' => 'Thiết kế theo yêu cầu', 'url' => '/thiet-ke-website', 'icon' => 'pen-tool', 'description' => 'Giao diện riêng, chức năng theo quy trình vận hành.'],
+            ['title' => 'Thiết kế theo yêu cầu', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'pen-tool', 'description' => 'Giao diện riêng, chức năng theo quy trình vận hành.'],
         ]);
     }
 

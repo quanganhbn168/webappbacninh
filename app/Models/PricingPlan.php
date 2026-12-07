@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\PricingGroup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 class PricingPlan extends Model
 {
     protected $fillable = [
-        'group',
+        'pricing_group_id',
         'show_in_table',
         'name',
         'icon',
@@ -31,13 +31,17 @@ class PricingPlan extends Model
     ];
 
     protected $casts = [
-        'group' => PricingGroup::class,
         'features' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
         'show_in_table' => 'boolean',
         'order' => 'integer',
     ];
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(PricingGroup::class, 'pricing_group_id');
+    }
 
     public function services(): MorphToMany
     {
@@ -57,12 +61,14 @@ class PricingPlan extends Model
     /** Plans of the shared price table. */
     public function scopeInTable(Builder $query): Builder
     {
-        return $query->active()->where('show_in_table', true)->whereNotNull('group');
+        return $query->active()->where('show_in_table', true)
+            ->whereHas('group', fn (Builder $group) => $group->where('is_active', true));
     }
 
-    public function scopeInGroup(Builder $query, PricingGroup $group): Builder
+    /** Plans of one group, by the group's slug. */
+    public function scopeInGroup(Builder $query, string $slug): Builder
     {
-        return $query->inTable()->where('group', $group);
+        return $query->inTable()->whereHas('group', fn (Builder $group) => $group->where('slug', $slug));
     }
 
     public function priceText(): string

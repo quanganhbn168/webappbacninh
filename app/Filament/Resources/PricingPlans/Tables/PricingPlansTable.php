@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PricingPlans\Tables;
 
-use App\Enums\PricingGroup;
 use App\Models\PricingPlan;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -28,14 +27,14 @@ class PricingPlansTable
         return $table
             ->defaultSort('order')
             ->reorderable('order')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'operationServices']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'operationServices', 'group']))
             ->columns([
                 TextInputColumn::make('name')->label('Gói')->searchable()->rules(['required', 'max:255']),
                 TextColumn::make('used_by')->label('Dịch vụ dùng')->wrap()->placeholder('—')
                     ->state(fn (PricingPlan $record): array => $record->services->concat($record->operationServices)->pluck('title')->all())
                     ->listWithLineBreaks()->limitList(2),
-                TextColumn::make('group')->label('Bảng giá chung')->badge()->placeholder('Không hiện')
-                    ->state(fn (PricingPlan $record): ?string => $record->show_in_table ? $record->group?->label() : null),
+                TextColumn::make('group.name')->label('Bảng giá chung')->badge()->placeholder('Không hiện')
+                    ->state(fn (PricingPlan $record): ?string => $record->show_in_table ? $record->group?->name : null),
                 TextInputColumn::make('price_prefix')->label('Trước giá')->rules(['nullable', 'max:30']),
                 TextInputColumn::make('price')->label('Giá')->rules(['required', 'max:60']),
                 TextInputColumn::make('price_suffix')->label('Sau giá')->rules(['nullable', 'max:30']),
@@ -43,7 +42,7 @@ class PricingPlansTable
                 ToggleColumn::make('is_active')->label('Hiển thị'),
             ])
             ->filters([
-                SelectFilter::make('group')->label('Nhóm')->options(PricingGroup::options()),
+                SelectFilter::make('pricing_group_id')->label('Nhóm')->relationship('group', 'name'),
             ])
             ->recordActions([
                 ReplicateAction::make()->label('Nhân bản')

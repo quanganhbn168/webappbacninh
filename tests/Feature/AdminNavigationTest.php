@@ -40,9 +40,9 @@ class AdminNavigationTest extends TestCase
 
     public function test_breadcrumbs_keep_vietnamese_labels_as_written(): void
     {
-        $this->actingAs($this->admin(), 'admin')->get('/admin/service-categories/create')->assertOk()
-            ->assertSee('Danh mục dịch vụ')
-            ->assertDontSee('Danh Mục Dịch Vụ');
+        $this->actingAs($this->admin(), 'admin')->get('/admin/pricing-plans/create')->assertOk()
+            ->assertSee('Bảng giá')
+            ->assertDontSee('Bảng Giá');
     }
 
     /** @return list<string> */

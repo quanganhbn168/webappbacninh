@@ -17,9 +17,20 @@ class MenuManagementTest extends TestCase
     {
         $this->get(route('about'))->assertOk()
             ->assertSee('id="site-nav"', false)
-            ->assertSee('Giải pháp')
             ->assertSee('<h2>Về chúng tôi</h2>', false)
             ->assertSee('href="/hop-tac-agency"', false);
+    }
+
+    public function test_the_header_has_five_entries_and_the_tools_sit_in_the_footer(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+        $header = substr($html, (int) strpos($html, '<header class="site-header">'), (int) strpos($html, '</header>'));
+
+        preg_match_all('#<span class="site-nav__text">([^<]+)</span>#', $header, $entries);
+        $this->assertSame(['Dịch vụ', 'Kho giao diện', 'Dự án', 'Bảng giá', 'Kiến thức'], $entries[1]);
+        $this->assertStringContainsString('Kiểm tra web miễn phí', $header);
+        $this->assertStringNotContainsString('href="/cong-cu"', $header);
+        $this->assertStringContainsString('href="/cong-cu"', substr($html, (int) strpos($html, '<footer')));
     }
 
     public function test_current_page_and_its_parent_are_marked_active(): void

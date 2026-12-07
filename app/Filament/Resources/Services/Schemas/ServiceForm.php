@@ -7,6 +7,7 @@ use App\Enums\ServiceSection;
 use App\Filament\Forms\IconPicker;
 use App\Filament\Forms\ServiceContentFields;
 use App\Filament\Forms\ServicePrices;
+use App\Rules\UniqueServicePath;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -18,6 +19,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 
 class ServiceForm
 {
@@ -34,16 +36,16 @@ class ServiceForm
                         Tab::make('Thông tin chung')->schema([
                             Section::make('Thông tin dịch vụ')->schema([
                                 TextInput::make('title')->label('Tên dịch vụ')->required()->maxLength(255),
-                                TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()->unique(ignoreRecord: true),
+                                TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()
+                                    ->prefix(url('/dich-vu').'/')
+                                    ->rules(fn (?Model $record): array => [new UniqueServicePath($record)]),
                                 Toggle::make('is_landing')->label('Có trang landing riêng')->live()
-                                    ->helperText('Bật: trang thiết kế sẵn với gói giá, FAQ… (địa chỉ theo mục bên dưới). Tắt: trang nội dung đơn giản tại /đường-dẫn.')
+                                    ->helperText('Bật: trang thiết kế sẵn với gói giá, FAQ… Tắt: trang nội dung đơn giản. Cả hai đều ở /dich-vu/đường-dẫn.')
                                     ->columnSpanFull(),
-                                Select::make('section')->label('Mục hiển thị')->options(ServiceSection::class)
+                                Select::make('section')->label('Nhóm ở trang Dịch vụ')->options(ServiceSection::class)
                                     ->default(ServiceSection::Website)->required()->native(false)->visible($isLanding)
-                                    ->helperText('Thiết kế website: /thiet-ke-website/đường-dẫn. Dịch vụ khác (phần mềm, CRM, SEO…): /dich-vu/đường-dẫn và hiện ở trang Dịch vụ.')
+                                    ->helperText('Chỉ quyết định dịch vụ nằm ở nhóm nào trên trang Dịch vụ, không đổi địa chỉ.')
                                     ->columnSpanFull(),
-                                Select::make('service_category_id')->label('Danh mục')->relationship('category', 'name')
-                                    ->searchable()->preload(),
                                 TextInput::make('menu_key')->label('Mã menu')->maxLength(100),
                                 TextInput::make('eyebrow')->label('Nhãn phụ')->maxLength(255)->placeholder('WEBSITE DOANH NGHIỆP'),
                                 IconPicker::make('icon'),

@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class Service extends Model
@@ -22,7 +21,6 @@ class Service extends Model
     use HasSlug;
 
     protected $fillable = [
-        'service_category_id',
         'title',
         'slug',
         'is_landing',
@@ -69,20 +67,10 @@ class Service extends Model
         'faqs' => 'array',
     ];
 
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(ServiceCategory::class, 'service_category_id');
-    }
-
-    /**
-     * Landing services have a designed page under /thiet-ke-website or /dich-vu
-     * (by section); the others are simple pages served from the site root.
-     */
+    /** Every service page is /dich-vu/{slug}, landing or simple. */
     protected function url(): Attribute
     {
-        return Attribute::get(fn (): string => $this->is_landing
-            ? route($this->section->routeName(), $this->slug)
-            : route('slug.handle', $this->slug));
+        return Attribute::get(fn (): string => route('services.detail', $this->slug));
     }
 
     /** Services shown as cards on the home and services pages. */

@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\OperationServices\Pages\CreateOperationService;
+use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
+use App\Models\OperationService;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -31,15 +33,38 @@ class ServiceManagementTest extends TestCase
             ->assertSee('"@type":"FAQPage"', false);
     }
 
-    public function test_a_service_without_landing_is_served_from_the_root_and_landing_ones_redirect(): void
+    public function test_every_service_is_one_flat_path_under_dich_vu(): void
     {
         $landing = Service::query()->where('is_landing', true)->firstOrFail();
         $simple = Service::query()->create(['title' => 'Dịch vụ đơn giản', 'slug' => 'dich-vu-don-gian-'.Str::lower(Str::random(6)), 'content' => '<p>Nội dung đơn giản</p>', 'is_active' => true]);
+        $operation = OperationService::query()->where('is_active', true)->firstOrFail();
 
-        $this->assertSame(route('slug.handle', $simple->slug), $simple->url);
-        $this->get($simple->url)->assertOk()->assertSee('Nội dung đơn giản', false);
-        $this->get(route('services.show', $simple->slug))->assertNotFound();
-        $this->assertSame(route('services.show', $landing->slug), $landing->url);
+        foreach ([$landing, $simple, $operation] as $service) {
+            $this->assertSame(url('/dich-vu/'.$service->slug), $service->url);
+            $this->get($service->url)->assertOk();
+        }
+        $this->get($simple->url)->assertSee('Nội dung đơn giản', false);
+
+        // The old prefixes and the site root no longer serve a service.
+        $this->get('/thiet-ke-website/'.$landing->slug)->assertNotFound();
+        $this->get('/dich-vu-van-hanh/'.$operation->slug)->assertNotFound();
+        $this->get('/'.$simple->slug)->assertNotFound();
+    }
+
+    public function test_a_service_slug_cannot_be_taken_by_a_service_or_an_operation_service(): void
+    {
+        $taken = Service::query()->firstOrFail();
+        $operation = OperationService::query()->firstOrFail();
+
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateOperationService::class)
+            ->fillForm(['title' => 'Trùng đường dẫn', 'slug' => $taken->slug, 'is_active' => true])
+            ->call('create')
+            ->assertHasFormErrors(['slug']);
+
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)
+            ->fillForm(['title' => 'Trùng đường dẫn', 'slug' => $operation->slug, 'is_active' => true])
+            ->call('create')
+            ->assertHasFormErrors(['slug']);
     }
 
     public function test_admin_created_operation_service_has_a_public_page(): void
@@ -57,11 +82,11 @@ class ServiceManagementTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->get(route('operations.show', $slug))->assertOk()
+        $this->get(route('services.detail', $slug))->assertOk()
             ->assertSee('Vận hành thử')
             ->assertSee('Kiểm tra định kỳ')
             ->assertSee('Khảo sát');
-        $this->get(route('operations.index'))->assertOk()->assertSee('Vận hành thử');
+        $this->get(route('services.overview'))->assertOk()->assertSee('Vận hành thử');
     }
 
     private function admin(): User

@@ -1,6 +1,6 @@
 {{-- Dark call-to-action band. Pass :secondary-href="false" to hide the second button. --}}
-@props(['title', 'text' => null, 'need' => 'Tư vấn dự án', 'button' => 'Nhận tư vấn miễn phí', 'secondaryHref' => null, 'secondaryLabel' => 'Xem Demo'])
-@php($secondaryHref ??= route('products'))
+@props(['title', 'text' => null, 'need' => 'Tư vấn dự án', 'button' => 'Nhận tư vấn miễn phí', 'secondaryHref' => null, 'secondaryLabel' => 'Xem kho giao diện'])
+@php($secondaryHref ??= route('themes.index'))
 <section {{ $attributes->merge(['class' => 'section cta-section']) }}>
     <div class="container">
         <div class="cta-banner">

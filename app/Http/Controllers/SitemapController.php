@@ -9,7 +9,6 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Project;
 use App\Models\Service;
-use App\Models\ServiceCategory;
 use App\Models\Template;
 use App\Models\TemplateCategory;
 use Illuminate\Http\Response;
@@ -45,10 +44,7 @@ class SitemapController extends Controller
 
             Service::active()->get()->each(fn (Service $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
 
-            OperationService::where('is_active', true)->get()->each(fn (OperationService $service) => $sitemap->add($this->url(
-                route('operations.show', ['slug' => $service->slug]),
-                $service->updated_at,
-            )));
+            OperationService::where('is_active', true)->get()->each(fn (OperationService $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
 
             Project::where('is_active', true)->get()->each(fn (Project $project) => $sitemap->add($this->url(
                 route('projects.show', ['slug' => $project->slug]),
@@ -63,11 +59,6 @@ class SitemapController extends Controller
             // Industry pages that are ready for search.
             TemplateCategory::query()->indexable()->get()
                 ->each(fn (TemplateCategory $industry) => $sitemap->add($this->url($industry->url, $industry->updated_at)));
-
-            ServiceCategory::where('is_active', true)->get()->each(fn (ServiceCategory $category) => $sitemap->add($this->url(
-                route('slug.handle', ['slug' => $category->slug]),
-                $category->updated_at,
-            )));
 
             MiniApp::active()->get()->each(function (MiniApp $app) use ($sitemap): void {
                 $link = trim((string) $app->link);

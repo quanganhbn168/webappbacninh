@@ -16,11 +16,7 @@ final class SitePages
     public const PAGES = [
         'home' => ['home', 'Trang chủ', 'WebApp Bắc Ninh thiết kế website, landing page, phát triển phần mềm, CRM, booking và đồng hành vận hành số cùng doanh nghiệp.'],
         'services' => ['services.overview', 'Dịch vụ', 'Dịch vụ thiết kế website, phần mềm doanh nghiệp, CRM & booking, SEO, quảng cáo, hosting và chăm sóc website tại Bắc Ninh.'],
-        'website-design' => ['services.index', 'Thiết kế website', 'Thiết kế website doanh nghiệp, website bán hàng, landing page và website theo ngành. Giao diện phù hợp, dễ quản trị, SEO nền tảng và hỗ trợ lâu dài.'],
-        'operations' => ['operations.index', 'Dịch vụ vận hành', 'Hosting, bảo trì, quản trị website, đăng bài, SEO, nội dung Facebook và nâng cấp chức năng theo nhu cầu doanh nghiệp.'],
         'hosting' => ['hosting', 'Hosting, tên miền và email', 'Hosting tốc độ cao, tên miền .vn/.com và email theo tên miền doanh nghiệp, cài đặt và hỗ trợ kỹ thuật trọn gói.'],
-        'solutions' => ['solutions', 'Giải pháp', 'Giải pháp số theo ngành và theo bài toán: website, bán hàng, CRM, booking, quản lý nội bộ cho doanh nghiệp vừa và nhỏ.'],
-        'products' => ['products', 'Sản phẩm', 'Website theo ngành, CRM, booking system và mini ERP đóng gói sẵn, triển khai nhanh và tùy biến theo doanh nghiệp.'],
         'themes' => ['themes.index', 'Kho giao diện', 'Kho giao diện website doanh nghiệp, bán hàng, landing page và website theo ngành. Lọc nhanh theo nhu cầu, lĩnh vực và mức đầu tư.'],
         'projects' => ['projects.index', 'Dự án', 'Các dự án website và phần mềm WebApp Bắc Ninh đã triển khai cho doanh nghiệp sản xuất, thương mại, giáo dục, du lịch.'],
         'pricing' => ['pricing', 'Bảng giá', 'Bảng giá thiết kế website, phần mềm, hosting và chăm sóc website minh bạch, tư vấn theo nhu cầu thực tế.'],

@@ -6,6 +6,7 @@ use App\Filament\Forms\SeoTitleInput;
 use App\Filament\Forms\IconPicker;
 use App\Filament\Forms\ServiceContentFields;
 use App\Filament\Forms\ServicePrices;
+use App\Rules\UniqueServicePath;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -14,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 
 class OperationServiceForm
 {
@@ -28,8 +30,9 @@ class OperationServiceForm
                         Tab::make('Thông tin chung')->schema([
                             Section::make('Thông tin dịch vụ vận hành')->schema([
                                 TextInput::make('title')->label('Tên dịch vụ')->required()->maxLength(255),
-                                TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()->unique(ignoreRecord: true)
-                                    ->prefix(url('/dich-vu-van-hanh').'/'),
+                                TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()
+                                    ->prefix(url('/dich-vu').'/')
+                                    ->rules(fn (?Model $record): array => [new UniqueServicePath($record)]),
                                 TextInput::make('menu_key')->label('Mã menu')->maxLength(100),
                                 TextInput::make('eyebrow')->label('Nhãn phụ')->maxLength(255),
                                 IconPicker::make('icon'),

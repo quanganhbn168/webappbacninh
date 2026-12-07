@@ -14,6 +14,7 @@ class OperationServiceController extends FrontendController
 
         return $this->page('site.operations.show', [
             'service' => $service,
+            'showcase' => $service->showcase(),
             'pageTitle' => $service->meta_title ?: $service->title.' | '.site_config('name'),
             'pageDescription' => $service->meta_description ?: (string) $service->description,
             'ogImage' => $service->image_url,

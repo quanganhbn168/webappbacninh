@@ -4,7 +4,7 @@
     <x-hero
         :image="asset('images/hero-services.webp')" image-alt="Giải pháp website và phần mềm quản trị doanh nghiệp trên máy tính">
         <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận tư vấn miễn phí <x-icon name="arrow-right" /></button>
-        <a class="btn btn-outline-dark" href="{{ route('about') }}">Xem hồ sơ năng lực</a>
+        <a class="btn btn-outline-dark" href="#du-an">Xem dự án đã làm</a>
         <x-slot:after>
             <x-trust-row :items="[
                 ['icon' => 'rocket', 'title' => 'Triển khai linh hoạt', 'text' => 'Phù hợp nhu cầu doanh nghiệp'],
@@ -16,56 +16,35 @@
     </x-hero>
     <x-ad-banners position="after_hero" class="container pt-4" />
 
-    <section class="section" id="dich-vu">
-        <div class="container">
-            <x-section-head title="Dịch vụ của chúng tôi" lead="Đa dạng giải pháp, đáp ứng mọi nhu cầu chuyển đổi số của doanh nghiệp." />
-            @include('site.partials.service-grid')
-        </div>
-    </section>
-
-    <section class="section section--soft">
-        <div class="container">
-            <x-section-head title="Dịch vụ nổi bật" lead="Những dịch vụ được nhiều doanh nghiệp lựa chọn nhất tại WebApp Bắc Ninh." />
-            <div class="feature-rows">
-                <x-feature-row id="thiet-ke-website" :image="asset('images/service-website.webp')" title="Thiết kế Website theo ngành"
-                    text="Thiết kế website chuyên nghiệp, phù hợp đặc thù từng ngành nghề, chuẩn SEO và tối ưu trải nghiệm người dùng." note="Website chuyên nghiệp – Tạo lợi thế cạnh tranh!">
-                    <ul class="check-list check-list--gold">
-                        <li>Giao diện hiện đại, chuẩn thương hiệu</li>
-                        <li>Tối ưu hiển thị trên mọi thiết bị</li>
-                        <li>Tích hợp tính năng theo ngành nghề</li>
-                        <li>Chuẩn SEO, tốc độ tải nhanh</li>
-                        <li>Hỗ trợ nội dung và hình ảnh</li>
-                    </ul>
-                    <div class="btn-row"><a class="btn btn-outline-primary" href="{{ route('themes.index') }}">Xem kho giao diện</a></div>
-                </x-feature-row>
-                @foreach ($generalServices as $service)
-                    <x-feature-row :id="$service->slug" :reversed="$loop->odd" :image="$service->cover" :title="$service->title" :text="$service->description" :note="$service->highlight">
-                        @if ($service->features)
-                            <ul class="check-list check-list--gold">
-                                @foreach (array_slice($service->features, 0, 5) as $feature)
-                                    <li>{{ $feature['title'] }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                        <div class="btn-row"><a class="btn btn-outline-primary" href="{{ $service->url }}">Xem chi tiết dịch vụ</a></div>
-                    </x-feature-row>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    @if ($landingServices->isNotEmpty() || $operationServices->isNotEmpty())
-        <section class="section">
+    @foreach ([
+        ['thiet-ke-website', 'Thiết kế website', 'Chọn theo việc website cần làm: giới thiệu năng lực, bán hàng, thu lead hay làm lại bản cũ.', $websiteServices],
+        ['phan-mem-tang-truong', 'Phần mềm & tăng trưởng', 'Phần mềm theo quy trình riêng, quản lý khách hàng và đưa khách về website.', $otherServices],
+        ['van-hanh-ha-tang', 'Vận hành & hạ tầng', 'Giữ website chạy ổn định, có nội dung mới và có người chịu trách nhiệm.', $operationServices],
+    ] as [$id, $heading, $lead, $services])
+        <section @class(['section', 'section--soft' => $loop->even]) id="{{ $id }}">
             <div class="container">
-                <x-section-head title="Gói dịch vụ chi tiết" lead="Xem phạm vi, quy trình và chi phí của từng gói trước khi trao đổi." />
-                <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($landingServices->concat($operationServices) as $service)
-                        <div class="col"><x-feature-card :icon="$service->icon ?: 'layers'" :title="$service->title" :text="$service->price_label" :href="$service->url" /></div>
+                <x-section-head :title="$heading" :lead="$lead" />
+                <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+                    @foreach ($services as $service)
+                        @php($name = $service->card_title ?: $service->need_label)
+                        <div class="col">
+                            {{-- Under the short name: the full service title, or the description when both are the same. --}}
+                            <x-card.service :image="$service->cover" :title="$name" :href="$service->url"
+                                :text="$name === $service->title ? \Illuminate\Support\Str::limit((string) ($service->card_text ?: $service->description), 100) : $service->title"
+                                :price="$service->plans->first()?->priceText()" />
+                        </div>
                     @endforeach
+                    @if ($id === 'van-hanh-ha-tang')
+                        <div class="col">
+                            <x-card.service :image="['src' => asset('images/hero-hosting.webp'), 'srcset' => null]" title="Hosting / Domain / Email" :href="route('hosting')" text="Hạ tầng ổn định, bảo mật cao." />
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>
-    @endif
+    @endforeach
+
+    <x-project-showcase :projects="$projects" class="section--soft" />
 
     @include('site.partials.agency-band', [
         'title' => 'Dành cho Agency / White Label',

@@ -4,9 +4,11 @@ namespace App\Traits;
 
 use App\Domain\Media\Actions\BuildResponsiveImage;
 use App\Models\PricingPlan;
+use App\Models\Project;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
@@ -20,6 +22,27 @@ trait HasServiceContent
     {
         // The plans stay in the price table: other services may use them.
         static::deleted(fn (self $service) => $service->pricingPlans()->detach());
+        static::deleted(fn (self $service) => $service->projects()->detach());
+    }
+
+    /** The projects marked in the admin as examples of this service. */
+    public function projects(): MorphToMany
+    {
+        return $this->morphToMany(Project::class, 'projectable');
+    }
+
+    /**
+     * Projects for the service page: its own ones, or the featured ones while none is marked.
+     *
+     * @return array{linked: bool, projects: Collection<int, Project>}
+     */
+    public function showcase(int $limit = 3): array
+    {
+        $own = $this->projects()->forCatalog()->take($limit)->get();
+
+        return $own->isNotEmpty()
+            ? ['linked' => true, 'projects' => $own]
+            : ['linked' => false, 'projects' => Project::query()->forCatalog()->where('is_featured', true)->take($limit)->get()];
     }
 
     /** The plans of the price table this service picked. */

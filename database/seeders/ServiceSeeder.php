@@ -37,7 +37,7 @@ class ServiceSeeder extends Seeder
             ]);
 
             if (isset(self::CARDS[$row['slug']])) {
-                $service->update(self::CARDS[$row['slug']] + ['show_in_grid' => true]);
+                $service->update(self::CARDS[$row['slug']]);
             }
         }
     }

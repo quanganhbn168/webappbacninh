@@ -18,10 +18,10 @@ class PageController extends FrontendController
     public function services(): View
     {
         return $this->sitePage('services', 'site.services.index', [
-            'gridServices' => Service::query()->inGrid()->get(),
-            'landingServices' => Service::query()->active()->with('plans')->where('is_landing', true)->where('section', ServiceSection::Website)->ordered()->get(),
-            'generalServices' => Service::query()->active()->where('is_landing', true)->where('section', ServiceSection::General)->ordered()->get(),
-            'operationServices' => OperationService::query()->active()->with('plans')->ordered()->get(),
+            'websiteServices' => Service::query()->active()->with(['plans', 'image'])->where('section', ServiceSection::Website)->ordered()->get(),
+            'otherServices' => Service::query()->active()->with(['plans', 'image'])->where('section', ServiceSection::General)->ordered()->get(),
+            'operationServices' => OperationService::query()->active()->with(['plans', 'image'])->ordered()->get(),
+            'projects' => Project::query()->forCatalog()->where('is_featured', true)->take(3)->get(),
             'plans' => PricingPlan::query()->inGroup('website')->take(4)->get(),
             'schemaType' => 'Service',
         ]);

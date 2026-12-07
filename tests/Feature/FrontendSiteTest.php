@@ -186,20 +186,17 @@ class FrontendSiteTest extends TestCase
         $suffix = Str::lower(Str::random(10));
         $service = Service::create([
             'title' => 'Dịch vụ ERP '.$suffix, 'card_title' => 'Thẻ '.$suffix, 'slug' => 'erp-'.$suffix, 'icon' => 'code',
-            'is_landing' => true, 'section' => 'general', 'show_in_grid' => true, 'is_active' => true,
+            'is_landing' => true, 'section' => 'general', 'is_active' => true,
         ]);
 
-        // The home page shows three fixed pillars, not the grid, so the grid lives on the services page.
+        // The home page shows three fixed pillars; every active service has its card on the services page.
         $this->get('/')->assertOk()->assertDontSee('Thẻ '.$suffix);
         $this->get('/dich-vu')->assertOk()->assertSee('Thẻ '.$suffix)->assertSee('href="'.$service->url.'"', false);
 
         $service->update(['slug' => 'erp-moi-'.$suffix]);
         $this->get('/dich-vu')->assertSee('href="'.url('/dich-vu/erp-moi-'.$suffix).'"', false);
 
-        $service->update(['show_in_grid' => false]);
-        $this->get('/dich-vu')->assertDontSee('Thẻ '.$suffix);
-
-        $service->update(['show_in_grid' => true, 'is_active' => false]);
+        $service->update(['is_active' => false]);
         $this->get('/dich-vu')->assertDontSee('Thẻ '.$suffix);
     }
 

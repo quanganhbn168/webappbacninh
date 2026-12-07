@@ -54,16 +54,11 @@ class ServiceForm
                                 Toggle::make('is_active')->label('Đang hiển thị')->default(true),
                             ])->columns(2),
                             ServicePrices::make(),
-                            Section::make('Ô dịch vụ ở trang chủ và trang Dịch vụ')->schema([
-                                Toggle::make('show_in_grid')->label('Hiện ô dịch vụ này')->default(true)->live()
-                                    ->helperText('Các ô xếp theo "Thứ tự". Dịch vụ đang ẩn thì ô cũng ẩn.')
-                                    ->columnSpanFull(),
-                                TextInput::make('card_title')->label('Tên ngắn trên ô')->maxLength(60)
-                                    ->helperText('Để trống sẽ dùng tên dịch vụ.')
-                                    ->visible(fn (Get $get): bool => (bool) $get('show_in_grid')),
-                                TextInput::make('card_text')->label('Mô tả trên ô')->maxLength(120)
-                                    ->helperText('Để trống sẽ cắt từ mô tả ngắn.')
-                                    ->visible(fn (Get $get): bool => (bool) $get('show_in_grid')),
+                            Section::make('Thẻ ở trang Dịch vụ')->schema([
+                                TextInput::make('card_title')->label('Tên ngắn trên thẻ')->maxLength(60)
+                                    ->helperText('Để trống sẽ dùng "Nhu cầu" hoặc tên dịch vụ.'),
+                                TextInput::make('card_text')->label('Mô tả trên thẻ')->maxLength(120)
+                                    ->helperText('Để trống sẽ cắt từ mô tả ngắn.'),
                             ])->columns(2),
                             Section::make('Giới thiệu')->schema([
                                 Textarea::make('highlight')->label('Điểm nhấn')->rows(2),

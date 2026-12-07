@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Collection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
@@ -92,6 +93,16 @@ class Project extends Model
     public function technologies(): BelongsToMany
     {
         return $this->belongsToMany(Technology::class)->orderBy('order')->orderBy('name');
+    }
+
+    public function services(): MorphToMany
+    {
+        return $this->morphedByMany(Service::class, 'projectable')->orderBy('order');
+    }
+
+    public function operationServices(): MorphToMany
+    {
+        return $this->morphedByMany(OperationService::class, 'projectable')->orderBy('order');
     }
 
     public function scopeActive(Builder $query): Builder

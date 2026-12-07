@@ -97,6 +97,8 @@
         </section>
     @endif
 
+    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" class="section--soft" />
+
     @if ($service->faqItems())
         <section class="section">
             <div class="container">

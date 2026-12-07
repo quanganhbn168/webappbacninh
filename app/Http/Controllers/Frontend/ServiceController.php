@@ -30,6 +30,7 @@ class ServiceController extends FrontendController
 
         return $this->page('site.services.show', [
             'service' => $landing,
+            'showcase' => $landing->showcase(),
             'pageTitle' => $landing->meta_title ?: $landing->title.' | '.site_config('name'),
             'pageDescription' => $landing->meta_description ?: (string) $landing->description,
             'ogImage' => $landing->image_url,
@@ -48,6 +49,7 @@ class ServiceController extends FrontendController
     {
         return $this->page('site.services.dynamic', [
             'service' => $service,
+            'showcase' => $service->showcase(),
             'pageTitle' => $service->meta_title ?: $service->title.' | '.site_config('name'),
             'pageDescription' => $service->meta_description ?: ($service->description ?: ''),
             'canonicalUrl' => $service->url,

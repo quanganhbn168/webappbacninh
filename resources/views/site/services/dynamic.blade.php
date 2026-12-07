@@ -20,5 +20,7 @@
         </div>
     </section>
 
-    <x-lead-section id="lien-he-dich-vu" :title="'Trao đổi về '.$service->title" text="Gửi nhu cầu, mục tiêu và thông tin hiện có. WebApp Bắc Ninh sẽ tư vấn phạm vi phù hợp." :need="$service->title" />
+    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" class="section--soft" />
+
+    <x-lead-sectionid="lien-he-dich-vu" :title="'Trao đổi về '.$service->title" text="Gửi nhu cầu, mục tiêu và thông tin hiện có. WebApp Bắc Ninh sẽ tư vấn phạm vi phù hợp." :need="$service->title" />
 @endsection

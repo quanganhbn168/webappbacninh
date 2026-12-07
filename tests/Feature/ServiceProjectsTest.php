@@ -37,6 +37,25 @@ class ServiceProjectsTest extends TestCase
         $this->get($service->url)->assertDontSee('href="'.$project->url.'"', false);
     }
 
+    public function test_every_entry_of_the_page_menu_leads_to_a_block_on_the_page(): void
+    {
+        $pages = [
+            Service::query()->active()->where('slug', 'website-doanh-nghiep')->firstOrFail()->url,
+            OperationService::query()->active()->where('slug', 'hosting-bao-tri-website')->firstOrFail()->url,
+        ];
+
+        foreach ($pages as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('#<nav class="service-aside__nav"[^>]*>(.*?)</nav>#s', $html, $nav), $url);
+            preg_match_all('/href="#([^"]+)"/', $nav[1], $links);
+
+            $this->assertGreaterThanOrEqual(5, count($links[1]), $url);
+            foreach ($links[1] as $id) {
+                $this->assertSame(1, substr_count($html, ' id="'.$id.'"'), $url.' #'.$id);
+            }
+        }
+    }
+
     public function test_the_admin_marks_a_project_for_both_kinds_of_service(): void
     {
         $admin = User::query()->whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->firstOrFail();

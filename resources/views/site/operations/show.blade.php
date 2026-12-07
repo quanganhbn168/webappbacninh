@@ -1,5 +1,17 @@
 @extends('layouts.master')
 
+@php
+    $links = array_filter([
+        'phu-hop' => $service->audiences ? 'Khi nào cần' : null,
+        'hang-muc' => $service->scope ? 'Hạng mục công việc' : null,
+        'gia-tri' => $service->deliverables ? 'Kết quả bàn giao' : null,
+        'quy-trinh' => $service->process ? 'Quy trình' : null,
+        'bang-gia' => $service->plans->isNotEmpty() ? 'Bảng giá' : null,
+        'du-an' => $showcase['projects']->isNotEmpty() ? 'Dự án' : null,
+        'cau-hoi' => $service->faqItems() ? 'Câu hỏi' : null,
+    ]);
+@endphp
+
 @section('content')
     <x-hero :eyebrow="$service->eyebrow_label" :title="$service->title" :lead="$service->description" :image="$service->cover" :image-alt="$service->title">
         <a class="btn btn-primary" href="#lien-he-dich-vu">{{ $service->cta_label }} <x-icon name="arrow-right" /></a>
@@ -8,70 +20,55 @@
             @if ($service->highlight)
                 <p class="fw-semibold text-primary-emphasis mt-3 mb-0">{{ $service->highlight }}</p>
             @endif
-            <div class="page-hero__meta">
-                <span>Chi phí tham khảo <strong>{{ $service->price_label }}</strong></span>
-                <span>Chu kỳ <strong>{{ $service->cadence_label }}</strong></span>
-            </div>
         </x-slot:meta>
     </x-hero>
 
-    @if ($service->audiences)
-        <section class="section">
-            <div class="container">
-                <div class="row g-4 g-lg-5 align-items-center">
-                    <div class="col-lg-5">
-                        <p class="eyebrow">Dịch vụ này phù hợp khi</p>
-                        <h2>Doanh nghiệp đang gặp một trong các tình huống sau</h2>
-                    </div>
-                    <div class="col-lg-7"><ul class="check-list check-list--gold">@foreach ($service->audiences as $audience)<li>{{ $audience }}</li>@endforeach</ul></div>
-                </div>
-            </div>
-        </section>
-    @endif
+    <div class="section">
+        <div class="container service-layout">
+            <x-service.aside :price="$service->price_label" fact-label="Chu kỳ" :fact="$service->cadence_label" :cta="$service->cta_label" :links="$links" />
 
-    @if ($service->scope)
-        <section class="section section--soft">
-            <div class="container">
-                <x-section-head eyebrow="Phạm vi công việc" title="Những hạng mục có thể triển khai" center />
-                <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-3">
-                    @foreach ($service->scope as $item)
-                        <div class="col"><x-feature-card :icon="$item['icon'] ?? 'check'" :title="$item['title']" :text="$item['text'] ?? null" /></div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+            <div class="service-main">
+                @if ($service->audiences)
+                    <section class="service-block service-block--box" id="phu-hop">
+                        <h2>Dịch vụ này phù hợp khi</h2>
+                        <ul class="check-list check-list--gold check-list--2col">@foreach ($service->audiences as $audience)<li>{{ $audience }}</li>@endforeach</ul>
+                    </section>
+                @endif
 
-    @if ($service->deliverables)
-        <section class="section">
-            <div class="container">
-                <div class="media-split">
-                    <div class="media-split__image"><x-img :src="$service->secondary_cover" sizes="(min-width: 992px) 50vw, 100vw" alt="Minh họa {{ $service->title }}" width="720" height="540" loading="lazy" /></div>
-                    <div>
+                @if ($service->scope)
+                    <section class="service-block" id="hang-muc">
+                        <p class="eyebrow">Phạm vi công việc</p>
+                        <h2>Những hạng mục có thể triển khai</h2>
+                        <ul class="info-list info-list--grid">
+                            @foreach ($service->scope as $item)
+                                <li><span class="icon-tile"><x-icon :name="$item['icon'] ?? 'check'" /></span><div><h3>{{ $item['title'] }}</h3><p>{{ $item['text'] ?? '' }}</p></div></li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
+                @if ($service->deliverables)
+                    <section class="service-block" id="gia-tri">
                         <p class="eyebrow">Kết quả bàn giao</p>
-                        <h2 class="mb-4">Không chỉ nói chung chung là “đã làm”</h2>
-                        <ul class="check-list">@foreach ($service->deliverables as $item)<li>{{ $item }}</li>@endforeach</ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-    @endif
+                        <h2>Không chỉ nói chung chung là “đã làm”</h2>
+                        <x-img class="service-block__image" :src="$service->secondary_cover" sizes="(min-width: 992px) 66vw, 100vw" alt="Minh họa {{ $service->title }}" width="960" height="420" loading="lazy" />
+                        <ul class="check-list check-list--2col">@foreach ($service->deliverables as $item)<li>{{ $item }}</li>@endforeach</ul>
+                    </section>
+                @endif
 
-    @if ($service->process)
-        <section class="section section--dark">
-            <div class="container">
-                <x-section-head eyebrow="Quy trình thực hiện" title="Triển khai theo từng bước rõ ràng" center />
-                <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-{{ min(4, count($service->process)) }}">
-                    @foreach ($service->process as $step)
-                        <div class="col"><x-feature-card :number="$step['step'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT)" :title="$step['title']" :text="$step['text'] ?? null" /></div>
-                    @endforeach
-                </div>
+                @if ($service->process)
+                    <section class="service-block" id="quy-trinh">
+                        <p class="eyebrow">Quy trình thực hiện</p>
+                        <h2>Triển khai theo từng bước rõ ràng</h2>
+                        <x-service.timeline :items="array_map(fn (array $step): array => [$step['title'], $step['text'] ?? null], $service->process)" />
+                    </section>
+                @endif
             </div>
-        </section>
-    @endif
+        </div>
+    </div>
 
     @if ($service->plans->isNotEmpty())
-        <section class="section section--cream">
+        <section class="section section--cream" id="bang-gia">
             <div class="container">
                 <x-section-head eyebrow="Mức đầu tư tham khảo" title="Chọn theo khối lượng và mức độ hỗ trợ" center />
                 <div class="row g-4 row-cols-1 row-cols-md-{{ min(3, $service->plans->count()) }} justify-content-center">
@@ -83,10 +80,10 @@
         </section>
     @endif
 
-    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" class="section--soft" />
+    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" />
 
     @if ($service->faqItems())
-        <section class="section">
+        <section class="section section--soft" id="cau-hoi">
             <div class="container">
                 <div class="row g-4 g-lg-5">
                     <div class="col-lg-5">

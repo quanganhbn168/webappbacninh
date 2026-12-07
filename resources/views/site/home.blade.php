@@ -181,6 +181,13 @@
                 <div class="lead-panel__copy">
                     <h2>Website hiện tại của anh/chị đang chậm hoặc ít ra đơn?</h2>
                     <p>Gửi tên miền tại đây. Trong vòng 24 giờ, tôi sẽ kiểm tra trực tiếp tốc độ, hiển thị di động, tình trạng index Google và gửi lại một <strong>video phân tích 3 phút</strong> qua Zalo — hoàn toàn miễn phí, không ràng buộc dịch vụ.</p>
+                    <div class="lead-panel__contacts">
+                        <a href="tel:{{ site_config('phone_href') }}"><x-icon name="phone" /><span><small>Hotline</small><strong>{{ site_config('phone') }}</strong></span></a>
+                        @if (site_config('zalo'))
+                            <a href="{{ site_config('zalo') }}" target="_blank" rel="noopener"><x-icon name="brand-zalo" /><span><small>Zalo</small><strong>Nhắn Zalo</strong></span></a>
+                        @endif
+                        <a href="mailto:{{ site_config('email') }}"><x-icon name="mail" /><span><small>Email</small><strong class="text-break">{{ site_config('email') }}</strong></span></a>
+                    </div>
                 </div>
                 <div class="lead-panel__form">
                     <x-audit-form id="audit-home" />

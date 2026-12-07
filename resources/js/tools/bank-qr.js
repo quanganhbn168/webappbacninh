@@ -1,4 +1,6 @@
 // Tạo QR ngân hàng: ảnh VietQR từ img.vietqr.io theo ngân hàng, số tài khoản, số tiền và nội dung.
+import { toast } from '../site/toast';
+
 const field = id => document.getElementById(id);
 const preview = field('bankQrcode');
 
@@ -27,7 +29,7 @@ function download() {
     const image = field('vietqrInfoImg');
     // Ảnh nằm trên domain khác nên mở tab mới thay vì tải trực tiếp.
     if (image?.src) window.open(image.src, '_blank');
-    else alert('Vui lòng tạo mã QR trước!');
+    else toast('Vui lòng tạo mã QR trước!');
 }
 
 document.querySelectorAll('#bankId, #bankAccount, #bankName, #bankAmount, #bankContent').forEach(input => input.addEventListener('change', generate));

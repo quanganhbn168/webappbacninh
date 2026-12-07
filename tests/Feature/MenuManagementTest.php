@@ -147,6 +147,33 @@ class MenuManagementTest extends TestCase
         $this->assertSame([], $page->get('items')[0]['children']);
     }
 
+    public function test_removing_discarding_and_switching_ask_first_in_a_filament_window(): void
+    {
+        $page = Livewire::actingAs($this->admin(), 'admin')->test(ManageMenus::class)->assertDontSee('wire:confirm', false);
+        $items = $page->get('items');
+        $parent = collect($items)->first(fn (array $item): bool => $item['children'] !== []);
+
+        // Asking alone changes nothing.
+        $page->mountAction('removeItem', ['key' => $parent['key']])
+            ->assertMountedActionModalSee('Xóa mục này cùng '.count($parent['children']).' menu con?')
+            ->assertCount('items', count($items))
+            ->callMountedAction()
+            ->assertCount('items', count($items) - 1)
+            ->assertSet('dirty', true);
+
+        // With unsaved changes another menu opens only after the confirmation.
+        $page->call('openMenu', Menu::FOOTER_ABOUT)
+            ->assertSet('location', Menu::HEADER)
+            ->assertActionMounted('switchMenu')
+            ->unmountAction()
+            ->call('openMenu', Menu::HEADER)
+            ->assertSet('dirty', true);
+
+        $page->mountAction('discard')->callMountedAction()->assertCount('items', count($items))->assertSet('dirty', false)
+            // Nothing to lose: it switches at once.
+            ->call('openMenu', Menu::FOOTER_ABOUT)->assertSet('location', Menu::FOOTER_ABOUT);
+    }
+
     private function admin(): User
     {
         return User::query()->whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->firstOrFail();

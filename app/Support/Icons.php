@@ -51,14 +51,19 @@ final class Icons
     }
 
     /**
-     * Options for admin icon pickers: name => label with a preview.
+     * Every icon drawn, for the admin icon pickers.
      *
-     * @return array<string, string>
+     * @return array<string, string> name => SVG markup
      */
-    public static function options(): array
+    public static function drawings(): array
     {
-        return collect(self::all())
-            ->mapWithKeys(fn (array $icon, string $name): array => [$name => '<span style="display:inline-flex;gap:.5rem;align-items:center">'.str_replace('<svg ', '<svg style="width:1.25rem;height:1.25rem" ', (string) self::svg($name)).'<span>'.e($name).'</span></span>'])
-            ->all();
+        return collect(array_keys(self::all()))
+            ->mapWithKeys(fn (string $name): array => [$name => (string) self::svg($name)])->all();
+    }
+
+    /** Where the pickers load the drawings; the address changes when the icon set does. */
+    public static function drawingsUrl(): string
+    {
+        return route('icons', ['v' => filemtime(resource_path('icons/icons.json'))]);
     }
 }

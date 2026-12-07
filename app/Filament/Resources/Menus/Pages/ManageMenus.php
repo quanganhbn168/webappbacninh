@@ -11,9 +11,11 @@ use App\Models\PostCategory;
 use App\Models\Service;
 use App\Models\TemplateCategory;
 use App\Support\FrontendMenuCache;
-use App\Support\Icons;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Page;
+use Filament\Support\Enums\Size;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -75,6 +77,66 @@ class ManageMenus extends Page
         $this->load();
     }
 
+    /** A tab was clicked: unsaved changes are only dropped after the confirmation window. */
+    public function openMenu(string $location): void
+    {
+        if ($location === $this->location) {
+            return;
+        }
+
+        if ($this->dirty) {
+            $this->mountAction('switchMenu', ['location' => $location]);
+
+            return;
+        }
+
+        $this->switchTo($location);
+    }
+
+    public function switchMenuAction(): Action
+    {
+        return Action::make('switchMenu')
+            ->requiresConfirmation()
+            ->color('warning')
+            ->modalHeading('Chuyển sang menu khác')
+            ->modalDescription('Menu đang có thay đổi chưa lưu. Chuyển sang menu khác sẽ bỏ các thay đổi đó.')
+            ->modalSubmitActionLabel('Bỏ thay đổi và chuyển')
+            ->action(fn (array $arguments) => $this->switchTo($arguments['location']));
+    }
+
+    public function removeItemAction(): Action
+    {
+        return Action::make('removeItem')
+            ->label('Xóa')
+            ->tooltip('Xóa')
+            ->iconButton()
+            ->size(Size::Small)
+            ->icon(Heroicon::Trash)
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalHeading('Xóa mục menu')
+            ->modalDescription(function (array $arguments): string {
+                $item = collect($this->items)->firstWhere('key', $arguments['key'] ?? null);
+                $children = count($item['children'] ?? []);
+
+                return $children ? "Xóa mục này cùng {$children} menu con?" : 'Xóa mục này khỏi menu?';
+            })
+            ->modalSubmitActionLabel('Xóa')
+            ->action(fn (array $arguments) => $this->remove($arguments['key']));
+    }
+
+    public function discardAction(): Action
+    {
+        return Action::make('discard')
+            ->label('Hủy thay đổi')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Hủy thay đổi')
+            ->modalDescription('Bỏ mọi thay đổi chưa lưu?')
+            ->modalSubmitActionLabel('Bỏ thay đổi')
+            ->action(fn () => $this->discard());
+    }
+
     public function updated(string $property): void
     {
         if (str_starts_with($property, 'items') || in_array($property, ['name', 'isActive'], true)) {
@@ -118,13 +180,6 @@ class ManageMenus extends Page
             'articles' => ['label' => 'Danh mục bài viết', 'links' => PostCategory::query()->where('is_active', true)->orderBy('name')->get()
                 ->map(fn (PostCategory $category): array => ['title' => $category->name, 'url' => $path($category->url)])->all()],
         ], fn (array $group): bool => $group['links'] !== []);
-    }
-
-    /** @return array<int, string> */
-    #[Computed]
-    public function iconNames(): array
-    {
-        return array_keys(Icons::all());
     }
 
     public function addPicked(): void

@@ -1,4 +1,6 @@
 // Vòng quay ăn trưa: vẽ bánh xe trên canvas, quay rồi hiện kết quả trong modal.
+import { toast } from '../site/toast';
+
 const modes = {
     rich: [
         { text: 'Pizza', color: '#FF5733', meme: 'https://media.giphy.com/media/STH1UmoVpxTnXqS9E3/giphy.gif' },
@@ -130,8 +132,14 @@ function showResult(item) {
 
 document.querySelectorAll('[data-mode]').forEach(label => label.addEventListener('click', () => setMode(label.dataset.mode)));
 document.querySelectorAll('[data-action="spin"]').forEach(button => button.addEventListener('click', spin));
-document.querySelector('[data-action="share"]').addEventListener('click', () => {
-    alert('Đã copy kết quả vào clipboard! Hãy dán lên Facebook ngay!');
+document.querySelector('[data-action="share"]').addEventListener('click', async () => {
+    const result = `Trưa nay mình ăn ${document.getElementById('resultName').textContent}! Quay thử: ${window.location.href}`;
+    try {
+        await navigator.clipboard.writeText(result);
+        toast('Đã copy kết quả. Hãy dán lên Facebook ngay!');
+    } catch {
+        toast('Trình duyệt không cho copy tự động.');
+    }
 });
 
 draw();

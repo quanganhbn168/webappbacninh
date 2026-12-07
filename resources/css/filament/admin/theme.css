@@ -68,6 +68,58 @@
 .seo-panel__again { justify-self: start; color: var(--primary-600); font-weight: 600; cursor: pointer; }
 .seo-panel__again:disabled { opacity: .6; cursor: wait; }
 
+/* Icon chooser (resources/views/filament/forms/icon-grid.blade.php): drawings in a grid. */
+.icon-picker { display: grid; gap: .5rem; }
+.icon-picker__bar { display: flex; align-items: center; gap: .75rem; }
+.icon-picker__current {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 2.75rem;
+    padding: .375rem .875rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: .5rem;
+    background: #fff;
+    font-size: .875rem;
+    cursor: pointer;
+}
+.dark .icon-picker__current { border-color: rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.05); }
+.icon-picker__current:disabled { opacity: .6; cursor: default; }
+.icon-picker__drawing { display: inline-flex; color: var(--primary-600); }
+.icon-picker__drawing svg { width: 1.75rem; height: 1.75rem; }
+.icon-picker__clear { color: var(--color-gray-500); font-size: .875rem; text-decoration: underline; cursor: pointer; }
+.icon-picker__panel {
+    display: grid;
+    gap: .5rem;
+    padding: .625rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: .5rem;
+    background: #fff;
+}
+.dark .icon-picker__panel { border-color: rgb(255 255 255 / 0.1); background: var(--color-gray-900); }
+.icon-picker__search {
+    width: 100%;
+    border: 1px solid var(--color-gray-300);
+    border-radius: .5rem;
+    background: transparent;
+    padding: .4rem .625rem;
+    font-size: .875rem;
+}
+.dark .icon-picker__search { border-color: rgb(255 255 255 / 0.2); }
+.icon-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    gap: .25rem;
+    max-height: 15rem;
+    overflow-y: auto;
+}
+.icon-picker__grid button { display: grid; place-items: center; aspect-ratio: 1; border-radius: .375rem; cursor: pointer; }
+.icon-picker__grid button:hover, .icon-picker__grid button:focus-visible { background: var(--color-gray-100); }
+.dark .icon-picker__grid button:hover, .dark .icon-picker__grid button:focus-visible { background: rgb(255 255 255 / 0.1); }
+.icon-picker__grid button[aria-pressed="true"] { outline: 2px solid var(--primary-500); background: var(--primary-50); color: var(--primary-700); }
+.icon-picker__grid svg { width: 1.5rem; height: 1.5rem; }
+.icon-picker__empty { color: var(--color-gray-500); font-size: .875rem; }
+
 /* Topbar: the search grows on the left, "Tạo mới", the bell and the user sit on the right. */
 .fi-topbar-end {
     flex: 1 1 auto;

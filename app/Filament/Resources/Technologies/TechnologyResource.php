@@ -6,7 +6,6 @@ use App\Filament\Forms\IconPicker;
 use App\Filament\NavigationGroup;
 use App\Filament\Resources\Technologies\Pages\ManageTechnologies;
 use App\Models\Technology;
-use App\Support\Icons;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -42,10 +41,8 @@ class TechnologyResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label('Tên')->required()->maxLength(255)->unique(ignoreRecord: true),
-            IconPicker::make('icon')->label('Logo có sẵn')
-                // Brand logos first, they are what technologies usually need.
-                ->options(fn (): array => collect(Icons::options())
-                    ->sortBy(fn (string $label, string $name): int => str_starts_with($name, 'brand-') ? 0 : 1)->all()),
+            // Brand logos first, they are what technologies usually need.
+            IconPicker::make('icon')->label('Logo có sẵn')->brandsFirst(),
             ColorPicker::make('color')->label('Màu logo có sẵn')->regex('/^#[0-9a-fA-F]{3,8}$/'),
             CuratorPicker::make('image_id')->label('Logo tải lên')->constrained()
                 ->helperText('Nếu chọn, ảnh này thay cho logo có sẵn.'),

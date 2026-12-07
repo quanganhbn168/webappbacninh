@@ -148,7 +148,7 @@ class ProjectForm
                 .$record->logoHtml('1rem').'<span>'.e($record->name).'</span></span>')
             ->createOptionForm([
                 TextInput::make('name')->label('Tên công nghệ')->required()->maxLength(255),
-                IconPicker::make('icon')->label('Logo có sẵn'),
+                IconPicker::make('icon')->label('Logo có sẵn')->brandsFirst(),
             ])
             ->createOptionUsing(function (array $data): int {
                 $technology = Technology::findOrCreateByName($data['name']);

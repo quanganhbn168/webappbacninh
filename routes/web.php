@@ -14,6 +14,7 @@ use App\Http\Controllers\Frontend\ServiceController;
 use App\Http\Controllers\Frontend\SiteIconController;
 use App\Http\Controllers\Frontend\SiteManifestController;
 use App\Http\Controllers\Frontend\ThemeController;
+use App\Http\Controllers\IconSetController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TaxController;
@@ -71,6 +72,7 @@ Route::post('/lien-he', [LeadController::class, 'store'])->middleware('throttle:
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/site.webmanifest', SiteManifestController::class)->name('site.manifest');
+Route::get('/icons.json', IconSetController::class)->name('icons');
 Route::get('/favicon.ico', [SiteIconController::class, 'favicon'])->name('site.favicon');
 Route::get('/apple-touch-icon.png', [SiteIconController::class, 'appleTouchIcon'])->name('site.apple-touch-icon');
 Route::get('/apple-touch-icon-precomposed.png', [SiteIconController::class, 'appleTouchIcon'])->name('site.apple-touch-icon-precomposed');

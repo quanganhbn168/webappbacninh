@@ -2,8 +2,7 @@
     {{-- Which menu --}}
     <x-filament::tabs label="Chọn menu">
         @foreach (\App\Models\Menu::locations() as $value => $label)
-            <x-filament::tabs.item :active="$location === $value" wire:click="switchTo('{{ $value }}')"
-                :wire:confirm="$dirty && $location !== $value ? 'Menu đang có thay đổi chưa lưu. Chuyển sang menu khác sẽ bỏ các thay đổi đó?' : null">
+            <x-filament::tabs.item :active="$location === $value" wire:click="openMenu('{{ $value }}')">
                 {{ $label }}
             </x-filament::tabs.item>
         @endforeach
@@ -119,7 +118,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <x-filament::button wire:click="save" icon="heroicon-m-check">Lưu menu</x-filament::button>
                         @if ($dirty)
-                            <x-filament::button color="gray" wire:click="discard" wire:confirm="Bỏ mọi thay đổi chưa lưu?">Hủy thay đổi</x-filament::button>
+                            {{ $this->discardAction }}
                         @endif
                         @if ($errors->has('items.*'))
                             <span class="text-sm text-danger-600">Có mục chưa hợp lệ, xem các ô đỏ ở trên.</span>
@@ -129,8 +128,4 @@
             </x-filament::section>
         </div>
     </div>
-
-    <datalist id="menu-icon-names">
-        @foreach ($this->iconNames as $iconName)<option value="{{ $iconName }}"></option>@endforeach
-    </datalist>
 </x-filament-panels::page>

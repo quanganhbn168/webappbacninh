@@ -87,7 +87,7 @@ class SiteContentTest extends TestCase
         $this->assertStringContainsString('<svg class="icon"', (string) Icons::svg('phone'));
         $this->assertStringContainsString('fill="currentColor"', (string) Icons::svg('brand-zalo'));
         $this->assertSame('', (string) Icons::svg('fa-solid fa-phone'));
-        $this->assertArrayHasKey('phone', Icons::options());
+        $this->assertStringContainsString('<svg class="icon"', Icons::drawings()['phone']);
     }
 
     public function test_public_pages_no_longer_load_font_awesome(): void

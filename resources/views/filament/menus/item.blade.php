@@ -42,8 +42,7 @@
             <x-filament::icon-button icon="heroicon-m-chevron-down" color="gray" size="sm" wire:click="move('{{ $item['key'] }}', 1)" label="Xuống" :disabled="$last" />
             <x-filament::icon-button :icon="$item['is_active'] ? 'heroicon-m-eye' : 'heroicon-m-eye-slash'" color="gray" size="sm" wire:click="toggle('{{ $item['key'] }}')" :label="$item['is_active'] ? 'Ẩn mục' : 'Hiện mục'" :tooltip="$item['is_active'] ? 'Ẩn' : 'Hiện'" />
             <x-filament::icon-button icon="heroicon-m-pencil-square" :color="$open ? 'primary' : 'gray'" size="sm" wire:click="edit('{{ $item['key'] }}')" label="Sửa" tooltip="Sửa" />
-            <x-filament::icon-button icon="heroicon-m-trash" color="danger" size="sm" wire:click="remove('{{ $item['key'] }}')"
-                :wire:confirm="($item['children'] ?? []) !== [] ? 'Xóa mục này cùng '.count($item['children']).' menu con?' : 'Xóa mục này khỏi menu?'" label="Xóa" tooltip="Xóa" />
+            {{ ($this->removeItemAction)(['key' => $item['key']]) }}
         </div>
     </div>
 
@@ -66,9 +65,10 @@
             @if ($child && $this->allowsChildren())
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-950 dark:text-white">Icon <span class="font-normal text-gray-500">(hiện trong menu con)</span></label>
-                    <x-filament::input.wrapper>
-                        <x-filament::input type="text" list="menu-icon-names" wire:model.blur="{{ $path }}.icon" placeholder="Gõ để tìm, ví dụ: monitor" />
-                    </x-filament::input.wrapper>
+                    {{-- Keyed by position too: the chooser binds to its path when it starts. --}}
+                    <div wire:key="icon-{{ $item['key'] }}-{{ $path }}">
+                        @include('filament.forms.icon-grid', ['path' => $path.'.icon', 'current' => $item['icon'], 'live' => true, 'brandsFirst' => false, 'disabled' => false])
+                    </div>
                 </div>
                 @foreach ([
                     'column_title' => ['Tên cột', 'trong mega menu', 'Ví dụ: Theo ngành'],

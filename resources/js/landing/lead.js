@@ -31,13 +31,30 @@ function status(form, message, ok) {
     element.hidden = false;
 }
 
+// A short note at the bottom of the screen; the landing pages load no Bootstrap.
+let noticeTimer;
+function notice(message) {
+    let element = document.querySelector('[data-landing-notice]');
+    if (!element) {
+        element = document.createElement('div');
+        element.setAttribute('data-landing-notice', '');
+        element.setAttribute('role', 'status');
+        element.style.cssText = 'position:fixed;left:50%;bottom:7rem;transform:translateX(-50%);z-index:1000;width:max-content;max-width:calc(100% - 2rem);padding:.85rem 1.2rem;border-radius:.6rem;background:#17202bf0;color:#fff;box-shadow:0 6px 25px #0003;text-align:center;font-size:.9rem';
+        document.body.append(element);
+    }
+    element.textContent = message;
+    element.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { element.hidden = true; }, 4000);
+}
+
 // The sample hotline and email of a demo lead nowhere.
 function holdDemoContacts() {
     document.addEventListener('click', (event) => {
         const link = event.target.closest?.('a[href^="tel:"], a[href^="mailto:"]');
         if (!link) return;
         event.preventDefault();
-        window.alert('Đây là trang mẫu, số điện thoại và email chỉ để minh họa.');
+        notice('Đây là trang mẫu, số điện thoại và email chỉ để minh họa.');
     });
 }
 

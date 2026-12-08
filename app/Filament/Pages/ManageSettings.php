@@ -7,7 +7,6 @@ use App\Domain\Settings\Actions\SaveSiteSettings;
 use App\Domain\Settings\Rules\SquareRasterImage;
 use App\Domain\Settings\Rules\ValidSocialLink;
 use App\Filament\NavigationGroup;
-use App\Filament\Resources\OperationServices\OperationServiceResource;
 use App\Filament\Resources\Services\ServiceResource;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use BackedEnum;
@@ -315,13 +314,9 @@ class ManageSettings extends Page
                                     ->schema([
                                         Actions::make([
                                             Action::make('manageServices')
-                                                ->label('Dịch vụ thiết kế website')
+                                                ->label('Quản lý dịch vụ')
                                                 ->icon(Heroicon::OutlinedGlobeAlt)
                                                 ->url(ServiceResource::getUrl('index')),
-                                            Action::make('manageOperationServices')
-                                                ->label('Dịch vụ vận hành')
-                                                ->icon(Heroicon::OutlinedChartBarSquare)
-                                                ->url(OperationServiceResource::getUrl('index')),
                                         ]),
                                     ]),
                             ]),
@@ -413,7 +408,7 @@ class ManageSettings extends Page
 
     private static function logo(string $name, string $label): CuratorPicker
     {
-        return CuratorPicker::make($name)->label($label)->disk('public')->directory('site/branding')
+        return CuratorPicker::make($name)->label($label)->disk('public')
             ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg', 'image/svg+xml'])->constrained();
     }
 

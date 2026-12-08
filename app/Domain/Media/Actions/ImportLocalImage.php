@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  */
 final class ImportLocalImage
 {
-    public function execute(?string $path, string $directory, string $title): ?Media
+    public function execute(?string $path, string $title): ?Media
     {
         $source = $this->localPath($path);
         $image = $source ? @getimagesize($source) : false;
@@ -24,7 +24,7 @@ final class ImportLocalImage
         $extension = image_type_to_extension($image[2], false);
         // The source name keeps the address readable; the short hash stores one file once.
         $name = Str::slug(pathinfo($source, PATHINFO_FILENAME)) ?: 'anh';
-        $target = trim($directory, '/').'/'.$name.'-'.substr(hash_file('sha256', $source), 0, 8).'.'.$extension;
+        $target = $name.'-'.substr(hash_file('sha256', $source), 0, 8).'.'.$extension;
         $disk = Storage::disk('public');
 
         if (! $disk->exists($target)) {
@@ -32,7 +32,6 @@ final class ImportLocalImage
         }
 
         return Media::query()->firstOrCreate(['disk' => 'public', 'path' => $target], [
-            'directory' => trim($directory, '/'),
             'visibility' => 'public',
             'name' => pathinfo($target, PATHINFO_FILENAME),
             'ext' => $extension,

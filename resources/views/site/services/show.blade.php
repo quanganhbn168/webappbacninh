@@ -4,8 +4,8 @@
     $links = array_filter([
         'phu-hop' => $service->audiences ? 'Phù hợp với ai' : null,
         'bai-toan' => $service->problems ? 'Bài toán thường gặp' : null,
-        'hang-muc' => $service->pages ? 'Hạng mục triển khai' : null,
-        'gia-tri' => $service->features ? 'Giá trị bàn giao' : null,
+        'hang-muc' => $service->scope || $service->pages ? 'Hạng mục triển khai' : null,
+        'gia-tri' => $service->features || $service->deliverables ? 'Giá trị bàn giao' : null,
         'quy-trinh' => 'Quy trình',
         'bang-gia' => $service->plans->isNotEmpty() ? 'Bảng giá' : null,
         'du-an' => $showcase['projects']->isNotEmpty() ? 'Dự án' : null,
@@ -30,7 +30,7 @@
 
     <div class="section">
         <div class="container service-layout">
-            <x-service.aside :price="$service->price_label" fact-label="Thời gian dự kiến" :fact="$service->timeline_label" :cta="$service->cta_label" :links="$links" />
+            <x-service.aside :price="$service->price_label" fact-label="Thời gian / chu kỳ" :fact="$service->timeline_label" :cta="$service->cta_label" :links="$links" />
 
             <div class="service-main">
                 @if ($service->audiences)
@@ -53,37 +53,56 @@
                     </section>
                 @endif
 
-                @if ($service->pages)
+                @if ($service->scope || $service->pages)
                     <section class="service-block" id="hang-muc">
                         <p class="eyebrow">Phạm vi triển khai</p>
                         <h2>Hạng mục triển khai cốt lõi</h2>
                         <p class="lead-text">Danh sách được điều chỉnh theo dữ liệu thực tế. Không bắt doanh nghiệp mua những hạng mục không dùng đến.</p>
-                        <ul class="chip-list">@foreach ($service->pages as $page)<li><x-icon name="check" />{{ $page }}</li>@endforeach</ul>
+                        @if ($service->scope)
+                            <ul class="info-list info-list--grid">
+                                @foreach ($service->scope as $item)
+                                    <li><span class="icon-tile"><x-icon :name="$item['icon'] ?? 'check'" /></span><div><h3>{{ $item['title'] }}</h3><p>{{ $item['text'] ?? '' }}</p></div></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($service->pages)
+                            <ul class="chip-list">@foreach ($service->pages as $page)<li><x-icon name="check" />{{ $page }}</li>@endforeach</ul>
+                        @endif
                     </section>
                 @endif
 
-                @if ($service->features)
+                @if ($service->features || $service->deliverables)
                     <section class="service-block" id="gia-tri">
                         <p class="eyebrow">Giá trị bàn giao</p>
-                        <h2>Không chỉ đẹp khi xem bản demo, mà dùng được hằng ngày</h2>
-                        <ul class="info-list info-list--grid">
-                            @foreach ($service->features as $feature)
-                                <li><span class="icon-tile"><x-icon :name="$feature['icon'] ?? 'check'" /></span><div><h3>{{ $feature['title'] }}</h3><p>{{ $feature['text'] ?? '' }}</p></div></li>
-                            @endforeach
-                        </ul>
+                        <h2>Kết quả bạn nhận được và dùng được hằng ngày</h2>
+                        @if (! $service->problems && $service->secondaryImage)
+                            <x-img class="service-block__image" :src="$service->secondary_cover" sizes="(min-width: 992px) 66vw, 100vw" alt="Minh họa {{ $service->eyebrow_label }}" width="960" height="420" loading="lazy" />
+                        @endif
+                        @if ($service->features)
+                            <ul class="info-list info-list--grid">
+                                @foreach ($service->features as $feature)
+                                    <li><span class="icon-tile"><x-icon :name="$feature['icon'] ?? 'check'" /></span><div><h3>{{ $feature['title'] }}</h3><p>{{ $feature['text'] ?? '' }}</p></div></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($service->deliverables)
+                            <ul class="check-list check-list--2col">@foreach ($service->deliverables as $item)<li>{{ $item }}</li>@endforeach</ul>
+                        @endif
                     </section>
                 @endif
 
                 <section class="service-block" id="quy-trinh">
                     <p class="eyebrow">Quy trình</p>
                     <h2>Từng bước rõ ràng trước khi bàn giao</h2>
-                    <x-service.timeline :items="[
-                        ['Khảo sát nhu cầu', 'Mục tiêu, khách hàng, dữ liệu hiện có và vấn đề cần xử lý.'],
-                        ['Chốt cấu trúc', 'Sơ đồ trang, chức năng, nội dung và hướng thiết kế.'],
-                        ['Thiết kế & phát triển', 'Triển khai giao diện, chức năng và dữ liệu mẫu.'],
-                        ['Kiểm thử', 'Responsive, form, tốc độ, SEO và các tình huống sử dụng.'],
-                        ['Bàn giao', 'Đưa lên hosting, hướng dẫn quản trị và thống nhất bảo hành.'],
-                    ]" />
+                    <x-service.timeline :items="$service->process
+                        ? array_map(fn (array $step): array => [$step['title'], $step['text'] ?? null], $service->process)
+                        : [
+                            ['Khảo sát nhu cầu', 'Mục tiêu, khách hàng, dữ liệu hiện có và vấn đề cần xử lý.'],
+                            ['Chốt cấu trúc', 'Sơ đồ trang, chức năng, nội dung và hướng thiết kế.'],
+                            ['Thiết kế & phát triển', 'Triển khai giao diện, chức năng và dữ liệu mẫu.'],
+                            ['Kiểm thử', 'Responsive, form, tốc độ, SEO và các tình huống sử dụng.'],
+                            ['Bàn giao', 'Đưa lên hosting, hướng dẫn quản trị và thống nhất bảo hành.'],
+                        ]" />
                 </section>
             </div>
         </div>

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\PricingGroups\Pages\ManagePricingGroups;
-use App\Filament\Resources\OperationServices\Pages\CreateOperationService;
+use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\PricingPlans\Pages\CreatePricingPlan;
 use App\Filament\Resources\PricingPlans\Pages\EditPricingPlan;
 use App\Filament\Resources\PricingPlans\Pages\ListPricingPlans;
@@ -50,7 +50,7 @@ class ServicePagesAndPricingTest extends TestCase
             $this->get($gone)->assertNotFound();
         }
 
-        Livewire::actingAs($this->admin(), 'admin')->test(CreateOperationService::class)
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)
             ->fillForm(['title' => 'Giữ chỗ', 'slug' => 'hosting-domain-email', 'is_active' => true])
             ->call('create')
             ->assertHasFormErrors(['slug']);

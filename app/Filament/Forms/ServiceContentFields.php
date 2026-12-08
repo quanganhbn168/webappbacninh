@@ -7,8 +7,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
 /**
- * Repeaters for the structured blocks of service landing pages, shared by
- * website services and operation services.
+ * Repeaters for the structured blocks of service landing pages.
  */
 final class ServiceContentFields
 {

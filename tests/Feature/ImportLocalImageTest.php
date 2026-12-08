@@ -37,24 +37,25 @@ class ImportLocalImageTest extends TestCase
         Storage::fake('public');
         $action = app(ImportLocalImage::class);
 
-        $media = $action->execute('/storage/'.basename($this->source), 'tests', 'Ảnh kiểm thử');
-        $again = $action->execute('storage/'.basename($this->source), 'tests', 'Ảnh kiểm thử');
+        $media = $action->execute('/storage/'.basename($this->source), 'Ảnh kiểm thử');
+        $again = $action->execute('storage/'.basename($this->source), 'Ảnh kiểm thử');
 
         $this->assertNotNull($media);
         $this->assertSame($media->id, $again->id);
         $this->assertSame([4, 3, 'image/png'], [$media->width, $media->height, $media->type]);
         Storage::disk('public')->assertExists($media->path);
-        // The address says what the file is.
-        $this->assertMatchesRegularExpression('#^tests/import-test-[a-z0-9]+-[a-f0-9]{8}\.png$#', $media->path);
+        // The address says what the file is, and the library has no folders.
+        $this->assertMatchesRegularExpression('#^import-test-[a-z0-9]+-[a-f0-9]{8}\.png$#', $media->path);
+        $this->assertNull($media->directory);
     }
 
     public function test_missing_or_outside_files_are_ignored(): void
     {
         $action = app(ImportLocalImage::class);
 
-        $this->assertNull($action->execute('frontend/does-not-exist.webp', 'tests', 'x'));
-        $this->assertNull($action->execute('../.env', 'tests', 'x'));
-        $this->assertNull($action->execute('https://example.com/a.png', 'tests', 'x'));
-        $this->assertNull($action->execute(null, 'tests', 'x'));
+        $this->assertNull($action->execute('frontend/does-not-exist.webp', 'x'));
+        $this->assertNull($action->execute('../.env', 'x'));
+        $this->assertNull($action->execute('https://example.com/a.png', 'x'));
+        $this->assertNull($action->execute(null, 'x'));
     }
 }

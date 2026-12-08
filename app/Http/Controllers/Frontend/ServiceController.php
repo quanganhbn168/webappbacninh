@@ -2,26 +2,17 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Models\OperationService;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
 
 class ServiceController extends FrontendController
 {
-    /**
-     * /dich-vu/{slug}: a design service, any other service or an operation service.
-     * Their slugs share this one namespace (the admin forms keep them apart).
-     */
+    /** /dich-vu/{slug}: a service with a landing page or with plain content. */
     public function show(string $slug): View
     {
-        $service = Service::query()->active()->where('slug', $slug)->first();
-        if ($service) {
-            return $service->is_landing ? $this->landingPage($service) : $this->dynamicDetail($service);
-        }
+        $service = Service::query()->active()->where('slug', $slug)->firstOrFail();
 
-        $operation = OperationService::query()->active()->where('slug', $slug)->firstOrFail();
-
-        return app(OperationServiceController::class)->show($operation);
+        return $service->is_landing ? $this->landingPage($service) : $this->dynamicDetail($service);
     }
 
     private function landingPage(Service $landing): View

@@ -100,11 +100,6 @@ class Project extends Model
         return $this->morphedByMany(Service::class, 'projectable')->orderBy('order');
     }
 
-    public function operationServices(): MorphToMany
-    {
-        return $this->morphedByMany(OperationService::class, 'projectable')->orderBy('order');
-    }
-
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

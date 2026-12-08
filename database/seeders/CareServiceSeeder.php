@@ -3,25 +3,29 @@
 namespace Database\Seeders;
 
 use App\Domain\Media\Actions\ImportLocalImage;
-use App\Models\OperationService;
+use App\Models\Service;
+use App\Models\ServiceGroup;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 
-class OperationServiceSeeder extends Seeder
+/** The services that look after a website once it is running. */
+class CareServiceSeeder extends Seeder
 {
     /**
      * Creates the sample services once; services edited in the admin are never overwritten.
      */
     public function run(ImportLocalImage $images): void
     {
-        foreach ($this->operationServices() as $row) {
-            if (OperationService::query()->where('slug', $row['slug'])->exists()) {
+        foreach ($this->services() as $row) {
+            if (Service::query()->where('slug', $row['slug'])->exists()) {
                 continue;
             }
 
-            $image = fn (string $path): ?int => $images->execute('images/'.$path, 'services', $row['title'])?->id;
+            $image = fn (string $path): ?int => $images->execute('images/'.$path, $row['title'])?->id;
 
-            OperationService::query()->create(Arr::except($row, ['image', 'secondary_image']) + [
+            Service::query()->create(Arr::except($row, ['image', 'secondary_image']) + [
+                'is_landing' => true,
+                'service_group_id' => ServiceGroup::defaultIdFor('van-hanh-ha-tang'),
                 'image_id' => $image($row['image']),
                 'secondary_image_id' => $image($row['secondary_image']),
                 'is_active' => true,
@@ -32,7 +36,7 @@ class OperationServiceSeeder extends Seeder
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function operationServices(): array
+    private function services(): array
     {
         return
         [
@@ -44,7 +48,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'Không để doanh nghiệp tự xoay xở khi website chậm, lỗi hoặc hết hạn dịch vụ.',
                 'description' => 'WebApp Bắc Ninh theo dõi hosting, tên miền, SSL, sao lưu dữ liệu và hỗ trợ kỹ thuật định kỳ để website duy trì ổn định sau bàn giao.',
                 'icon' => 'server',
-                'cadence' => 'Theo tháng hoặc năm',
+                'timeline' =>'Theo tháng hoặc năm',
                 'cta' => null,
                 'need_value' => 'Hosting và bảo trì website',
                 'meta_title' => 'Hosting và bảo trì website tại Bắc Ninh',
@@ -142,7 +146,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'Nội dung, sản phẩm, dự án và banner được cập nhật đúng cấu trúc, đúng lịch.',
                 'description' => 'Dịch vụ phù hợp doanh nghiệp có dữ liệu mới nhưng thiếu người chuẩn hóa hình ảnh, trình bày nội dung và kiểm tra hiển thị sau khi đăng.',
                 'icon' => 'file-pen',
-                'cadence' => 'Theo số lượng nội dung',
+                'timeline' =>'Theo số lượng nội dung',
                 'cta' => null,
                 'need_value' => 'Quản trị và đăng bài website',
                 'meta_title' => 'Quản trị và đăng bài website tại Bắc Ninh',
@@ -240,7 +244,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'SEO bắt đầu từ cấu trúc đúng, nội dung đúng nhu cầu và đo lường đều đặn.',
                 'description' => 'WebApp Bắc Ninh triển khai technical SEO, nghiên cứu từ khóa, tối ưu trang dịch vụ, bài viết và liên kết nội bộ theo khả năng đầu tư thực tế của doanh nghiệp.',
                 'icon' => 'search-check',
-                'cadence' => 'Tối thiểu 3 - 6 tháng',
+                'timeline' =>'Tối thiểu 3 - 6 tháng',
                 'cta' => null,
                 'need_value' => 'SEO website',
                 'meta_title' => 'Dịch vụ SEO website tại Bắc Ninh',
@@ -338,7 +342,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'Một chủ đề có thể được triển khai thành bài website, bài Facebook và nội dung tư vấn bán hàng.',
                 'description' => 'Dịch vụ tập trung vào lịch chủ đề, nội dung cơ bản và cách dẫn khách từ mạng xã hội về website khi phù hợp.',
                 'icon' => 'brand-facebook',
-                'cadence' => 'Theo lịch nội dung tháng',
+                'timeline' =>'Theo lịch nội dung tháng',
                 'cta' => null,
                 'need_value' => 'Nội dung Facebook cơ bản',
                 'meta_title' => 'Dịch vụ nội dung Facebook cơ bản',
@@ -436,7 +440,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'Không cần làm lại toàn bộ website nếu nền tảng hiện tại vẫn có thể mở rộng.',
                 'description' => 'WebApp Bắc Ninh khảo sát hệ thống đang dùng, xác định khả năng mở rộng và triển khai landing page, form lead, Zalo OA, thanh toán, API hoặc module quản lý.',
                 'icon' => 'puzzle',
-                'cadence' => 'Theo từng hạng mục',
+                'timeline' =>'Theo từng hạng mục',
                 'cta' => null,
                 'need_value' => 'Nâng cấp và tích hợp website',
                 'meta_title' => 'Nâng cấp và tích hợp website tại Bắc Ninh',
@@ -534,7 +538,7 @@ class OperationServiceSeeder extends Seeder
                 'highlight' => 'Không chỉ xem tổng lượt truy cập; cần đo hành động có giá trị với doanh nghiệp.',
                 'description' => 'WebApp Bắc Ninh cấu hình GA4, Search Console và các sự kiện quan trọng như click gọi điện, Zalo, gửi form hoặc chọn mẫu giao diện.',
                 'icon' => 'chart-line',
-                'cadence' => 'Thiết lập một lần hoặc báo cáo tháng',
+                'timeline' =>'Thiết lập một lần hoặc báo cáo tháng',
                 'cta' => null,
                 'need_value' => 'Đo lường và báo cáo website',
                 'meta_title' => 'Đo lường và báo cáo hiệu quả website',

@@ -7,6 +7,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
@@ -24,6 +25,7 @@ class ServicesTable
                 TextColumn::make('updated_at')->label('Cập nhật')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->filters([
+                SelectFilter::make('service_group_id')->label('Nhóm')->relationship('group', 'name'),
                 TernaryFilter::make('is_active')->label('Hiển thị'),
             ])
             ->recordActions([

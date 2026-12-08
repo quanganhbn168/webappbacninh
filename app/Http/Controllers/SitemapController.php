@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\MiniApp;
-use App\Models\OperationService;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -43,8 +42,6 @@ class SitemapController extends Controller
                 ->each(fn (PostCategory $category) => $sitemap->add($this->url($category->url, $category->updated_at)));
 
             Service::active()->get()->each(fn (Service $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
-
-            OperationService::where('is_active', true)->get()->each(fn (OperationService $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
 
             Project::where('is_active', true)->get()->each(fn (Project $project) => $sitemap->add($this->url(
                 route('projects.show', ['slug' => $project->slug]),

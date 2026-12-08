@@ -59,10 +59,10 @@ class SettingsManagementTest extends TestCase
             ->get('/admin/settings')
             ->assertOk()
             ->assertSee('Tracking &amp; mã nhúng', false)
-            ->assertSee('Dịch vụ thiết kế website');
+            ->assertSee('Quản lý dịch vụ');
 
         $this->actingAs($admin, 'admin')->get('/admin/services')->assertOk();
-        $this->actingAs($admin, 'admin')->get('/admin/operation-services')->assertOk();
+        $this->actingAs($admin, 'admin')->get('/admin/operation-services')->assertNotFound();
     }
 
     public function test_tracking_code_is_rendered_from_tracking_settings_on_public_layouts(): void

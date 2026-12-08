@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\ServiceGroups\Pages\ManageServiceGroups;
-use App\Models\OperationService;
 use App\Models\Service;
 use App\Models\ServiceGroup;
 use App\Models\User;
@@ -30,7 +29,7 @@ class ServiceGroupTest extends TestCase
         return $found ? $match[0] : '';
     }
 
-    public function test_a_group_made_in_the_admin_heads_its_services_of_both_kinds(): void
+    public function test_a_group_made_in_the_admin_heads_its_services(): void
     {
         $suffix = Str::lower(Str::random(8));
 
@@ -43,14 +42,14 @@ class ServiceGroupTest extends TestCase
         $this->assertSame('', $this->block($group->slug));
 
         $service = Service::create(['title' => 'Dịch vụ '.$suffix, 'slug' => 'dv-'.$suffix, 'is_active' => true, 'service_group_id' => $group->id]);
-        $operation = OperationService::query()->active()->firstOrFail();
-        $operation->update(['service_group_id' => $group->id]);
+        $moved = Service::query()->active()->where('slug', 'hosting-bao-tri-website')->firstOrFail();
+        $moved->update(['service_group_id' => $group->id]);
 
         $block = $this->block($group->slug);
         $this->assertStringContainsString('Nhóm thử '.$suffix, $block);
         $this->assertStringContainsString('Mô tả '.$suffix, $block);
         $this->assertStringContainsString('href="'.$service->url.'"', $block);
-        $this->assertStringContainsString('href="'.$operation->url.'"', $block);
+        $this->assertStringContainsString('href="'.$moved->url.'"', $block);
         $this->assertStringNotContainsString('href="'.route('hosting').'"', $block);
 
         $group->update(['with_hosting_card' => true]);

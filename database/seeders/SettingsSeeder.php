@@ -47,7 +47,7 @@ class SettingsSeeder extends Seeder
         $social->save();
 
         $website = app(WebsiteSettings::class)->refresh();
-        $logo = $images->execute('images/brand/logo.png', 'site/branding', 'Logo '.SiteDefaults::get('name'));
+        $logo = $images->execute('images/brand/logo.png', 'Logo '.SiteDefaults::get('name'));
         $website->logo_wide_media_id = $logo?->id;
         $website->logo_square_media_id = $logo?->id;
         $website->site_favicon = $this->publish('favicon.png', 'site/branding/favicon/source.png');

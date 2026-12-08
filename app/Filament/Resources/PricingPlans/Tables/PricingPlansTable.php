@@ -27,11 +27,11 @@ class PricingPlansTable
         return $table
             ->defaultSort('order')
             ->reorderable('order')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'operationServices', 'group']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'group']))
             ->columns([
                 TextInputColumn::make('name')->label('Gói')->searchable()->rules(['required', 'max:255']),
                 TextColumn::make('used_by')->label('Dịch vụ dùng')->wrap()->placeholder('—')
-                    ->state(fn (PricingPlan $record): array => $record->services->concat($record->operationServices)->pluck('title')->all())
+                    ->state(fn (PricingPlan $record): array => $record->services->pluck('title')->all())
                     ->listWithLineBreaks()->limitList(2),
                 TextColumn::make('group.name')->label('Bảng giá chung')->badge()->placeholder('Không hiện')
                     ->state(fn (PricingPlan $record): ?string => $record->show_in_table ? $record->group?->name : null),

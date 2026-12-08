@@ -27,7 +27,7 @@ class ServiceSeeder extends Seeder
                 continue;
             }
 
-            $image = fn (string $path): ?int => $images->execute('images/'.$path, 'services', $row['title'])?->id;
+            $image = fn (string $path): ?int => $images->execute('images/'.$path, $row['title'])?->id;
 
             $service = Service::query()->create(Arr::except($row, ['image', 'secondary_image']) + [
                 'image_id' => $image($row['image']),

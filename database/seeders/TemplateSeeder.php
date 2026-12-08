@@ -39,7 +39,7 @@ class TemplateSeeder extends Seeder
             $draft = $drafts[$industrySlug] ?? [];
             $category = TemplateCategory::query()->firstOrCreate(['slug' => $industrySlug], ['name' => $industryName] + ($draft === [] ? [] : array_merge($draft, ['faqs' => json_decode($draft['faqs'], true)])));
             // A path with a folder is already complete; a bare file name lives in public/images.
-            $image = fn (string $file): ?int => $images->execute(str_contains($file, '/') ? $file : 'images/'.$file, 'showcase', $row['name'])?->id;
+            $image = fn (string $file): ?int => $images->execute(str_contains($file, '/') ? $file : 'images/'.$file, $row['name'])?->id;
 
             $template = Template::query()->create(Arr::except($row, ['industry', 'image', 'gallery', 'features']) + [
                 'template_category_id' => $category->id,

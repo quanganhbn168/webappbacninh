@@ -39,8 +39,6 @@ class PricingPlanForm
                     Section::make('Gói hiện ở đâu')->schema([
                         Select::make('services')->label('Dịch vụ dùng gói này')
                             ->relationship('services', 'title')->multiple()->preload(),
-                        Select::make('operationServices')->label('Dịch vụ vận hành dùng gói này')
-                            ->relationship('operationServices', 'title')->multiple()->preload(),
                         Text::make('Một gói dùng được cho nhiều dịch vụ. Cũng có thể chọn gói ngay trong form dịch vụ.'),
                         Toggle::make('show_in_table')->label('Hiện ở bảng giá chung')->default(true)->live(),
                         Select::make('pricing_group_id')->label('Nhóm trong bảng giá')
@@ -51,7 +49,7 @@ class PricingPlanForm
                             ])
                             ->required(fn (Get $get): bool => (bool) $get('show_in_table'))
                             ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Hạ tầng & Bảo trì ở trang Dịch vụ vận hành.'),
+                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Hạ tầng & Bảo trì ở trang của các dịch vụ chăm sóc website.'),
                     ]),
                     Section::make('Hiển thị')->schema([
                         Toggle::make('is_featured')->label('Gói nổi bật'),

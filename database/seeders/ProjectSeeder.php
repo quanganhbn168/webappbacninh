@@ -25,7 +25,7 @@ class ProjectSeeder extends Seeder
 
             [$categorySlug, $categoryName] = $row['category'];
             $category = ProjectCategory::query()->firstOrCreate(['slug' => $categorySlug], ['name' => $categoryName]);
-            $image = fn (string $path): ?int => $images->execute('images/'.$path, 'projects', $row['title'])?->id;
+            $image = fn (string $path): ?int => $images->execute('images/'.$path, $row['title'])?->id;
 
             $project = Project::query()->create(Arr::except($row, ['category', 'image', 'gallery', 'industry', 'technologies', 'challenge', 'solution']) + [
                 'project_category_id' => $category->id,

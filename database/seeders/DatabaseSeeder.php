@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             MenuSeeder::class,
             ServiceSeeder::class,
-            OperationServiceSeeder::class,
+            CareServiceSeeder::class,
             PageSeeder::class,
             TemplateSeeder::class,
             TechnologySeeder::class,

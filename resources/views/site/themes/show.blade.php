@@ -109,12 +109,12 @@
         </section>
     @endif
 
-    @if ($operationServices->isNotEmpty())
+    @if ($careServices->isNotEmpty())
         <section class="section section--dark">
             <div class="container">
                 <x-section-head eyebrow="Sau khi bàn giao" title="Có thể tiếp tục duy trì và phát triển website theo tháng" lead="Không bắt buộc mua cùng lúc. Doanh nghiệp chọn đúng phần đang thiếu." center />
                 <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($operationServices as $service)
+                    @foreach ($careServices as $service)
                         <div class="col"><x-feature-card :icon="$service->icon ?: 'settings'" :title="$service->title" :text="$service->description" :href="$service->url" /></div>
                     @endforeach
                 </div>

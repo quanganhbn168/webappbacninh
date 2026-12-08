@@ -2,7 +2,8 @@
 
 return [
     'default_disk' => 'public',
-    'default_directory' => 'media',
+    // No folders: the media picker would show one for every directory in the library.
+    'default_directory' => null,
     'default_visibility' => 'public',
 
     // Repeated in full because the package merges its config one level deep only.

@@ -98,7 +98,6 @@ class ProjectForm
                     ])->columns(1),
                     Section::make('Hiện ở trang dịch vụ')->schema([
                         Select::make('services')->label('Dịch vụ')->relationship('services', 'title')->multiple()->preload(),
-                        Select::make('operationServices')->label('Dịch vụ vận hành')->relationship('operationServices', 'title')->multiple()->preload(),
                     ])->columns(1),
                     Section::make('Ảnh đại diện')->schema([
                         CuratorPicker::make('image_id')->hiddenLabel()->constrained(),

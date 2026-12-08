@@ -58,6 +58,13 @@ gzip_types text/css application/javascript image/svg+xml application/json;
 location ^~ /build/ { expires 1y; add_header Cache-Control "public, immutable"; }
 ```
 
+`index.php` must not appear in any public address: left alone, `/index.php/{path}` serves a second, indexable copy of the whole site. Add to the site's `server` block:
+
+```nginx
+# The address the visitor asked for; the internal hand-over to index.php is not affected.
+if ($request_uri ~* "^/index(\.|%2e)php") { return 404; }
+```
+
 During maintenance mode the branded page `resources/views/errors/503.blade.php` is pre-rendered by `php artisan down --render`.
 
 After deployment, verify the homepage, `/admin/settings`, a public form submission and the generated favicon/manifest URLs over HTTPS.

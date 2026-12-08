@@ -48,11 +48,6 @@ class PricingPlan extends Model
         return $this->morphedByMany(Service::class, 'priceable');
     }
 
-    public function operationServices(): MorphToMany
-    {
-        return $this->morphedByMany(OperationService::class, 'priceable');
-    }
-
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('order')->orderBy('id');

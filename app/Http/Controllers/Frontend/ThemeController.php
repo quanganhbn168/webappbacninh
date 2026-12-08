@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Models\OperationService;
+use App\Models\Service;
 use App\Models\Template;
 use App\Models\TemplateCategory;
 use App\Models\ThemeFeature;
@@ -70,7 +70,7 @@ class ThemeController extends FrontendController
             'previousTheme' => $catalog->get($position - 1),
             'nextTheme' => $catalog->get($position + 1),
             'relatedThemes' => $theme->related(),
-            'operationServices' => OperationService::query()->active()->ordered()->take(4)->get(),
+            'careServices' => Service::query()->active()->whereRelation('group', 'slug', 'van-hanh-ha-tang')->ordered()->take(4)->get(),
             'pageTitle' => $theme->meta_title ?: $theme->name.' | '.site_config('name'),
             'pageDescription' => trim($description.' Xem chi tiết phạm vi bàn giao, chức năng, thời gian và chi phí triển khai.'),
             'ogType' => 'product',

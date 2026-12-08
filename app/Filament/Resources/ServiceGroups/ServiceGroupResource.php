@@ -43,7 +43,7 @@ class ServiceGroupResource extends Resource
             TextInput::make('name')->label('Tên nhóm')->required()->maxLength(255),
             Textarea::make('description')->label('Câu mô tả dưới tên nhóm')->rows(2)->maxLength(255),
             Toggle::make('shows_themes')->label('Trang dịch vụ trong nhóm có nút "Xem kho giao diện"')
-                ->helperText('Tắt thì nút đó là "Xem bảng giá". Không áp dụng cho dịch vụ vận hành.'),
+                ->helperText('Tắt thì nút đó là "Xem bảng giá".'),
             Toggle::make('with_hosting_card')->label('Kèm thẻ Hosting / Domain / Email'),
             Toggle::make('is_active')->label('Đang hiển thị')->default(true)
                 ->helperText('Tắt thì cả nhóm biến khỏi trang Dịch vụ; trang của từng dịch vụ vẫn mở được.'),
@@ -63,7 +63,7 @@ class ServiceGroupResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()
-                    ->hidden(fn (ServiceGroup $record): bool => $record->services()->exists() || $record->operationServices()->exists())
+                    ->hidden(fn (ServiceGroup $record): bool => $record->services()->exists())
                     ->tooltip('Chỉ xoá được nhóm chưa có dịch vụ nào.'),
             ]);
     }

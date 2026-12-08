@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Projects\Pages\EditProject;
-use App\Models\OperationService;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
@@ -41,7 +40,7 @@ class ServiceProjectsTest extends TestCase
     {
         $pages = [
             Service::query()->active()->where('slug', 'website-doanh-nghiep')->firstOrFail()->url,
-            OperationService::query()->active()->where('slug', 'hosting-bao-tri-website')->firstOrFail()->url,
+            Service::query()->active()->where('slug', 'hosting-bao-tri-website')->firstOrFail()->url,
         ];
 
         foreach ($pages as $url) {
@@ -56,20 +55,19 @@ class ServiceProjectsTest extends TestCase
         }
     }
 
-    public function test_the_admin_marks_a_project_for_both_kinds_of_service(): void
+    public function test_the_admin_marks_a_project_for_several_services(): void
     {
         $admin = User::query()->whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->firstOrFail();
         $project = Project::query()->firstOrFail();
         $service = Service::query()->active()->firstOrFail();
-        $operation = OperationService::query()->active()->firstOrFail();
+        $care = Service::query()->active()->where('slug', 'hosting-bao-tri-website')->firstOrFail();
 
         Livewire::actingAs($admin, 'admin')->test(EditProject::class, ['record' => $project->getRouteKey()])
-            ->fillForm(['services' => [$service->id], 'operationServices' => [$operation->id]])
+            ->fillForm(['services' => [$service->id, $care->id]])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertSame([$service->id], $project->services()->pluck('services.id')->all());
-        $this->assertSame([$operation->id], $project->operationServices()->pluck('operation_services.id')->all());
-        $this->get($operation->url)->assertSee('href="'.$project->url.'"', false);
+        $this->assertEqualsCanonicalizing([$service->id, $care->id], $project->services()->pluck('services.id')->all());
+        $this->get($care->url)->assertSee('href="'.$project->url.'"', false);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\OperationService;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
@@ -139,7 +138,7 @@ class FrontendSiteTest extends TestCase
         foreach (Post::query()->published()->pluck('slug') as $slug) {
             $this->get('/'.$slug)->assertOk();
         }
-        foreach (OperationService::query()->active()->pluck('slug') as $slug) {
+        foreach (Service::query()->active()->pluck('slug') as $slug) {
             $this->get('/dich-vu/'.$slug)->assertOk();
         }
         foreach (Page::query()->get() as $page) {
@@ -313,10 +312,10 @@ class FrontendSiteTest extends TestCase
         $post->update(['title' => 'Bài viết quản trị '.$suffix]);
         $this->get('/kien-thuc')->assertOk()->assertSee($post->title);
 
-        $operation = OperationService::query()->where('is_active', true)->firstOrFail();
-        $operation->update(['title' => 'Vận hành quản trị '.$suffix]);
-        $this->get('/dich-vu')->assertOk()->assertSee($operation->title);
-        $this->get('/dich-vu/'.$operation->slug)->assertOk()->assertSee($operation->title);
+        $care = Service::active()->where('slug', 'hosting-bao-tri-website')->firstOrFail();
+        $care->update(['title' => 'Vận hành quản trị '.$suffix]);
+        $this->get('/dich-vu')->assertOk()->assertSee($care->title);
+        $this->get('/dich-vu/'.$care->slug)->assertOk()->assertSee($care->title);
 
         $landing = Service::active()->firstOrFail();
         $landing->update(['title' => 'Dịch vụ quản trị '.$suffix]);

@@ -18,8 +18,7 @@ class PageController extends FrontendController
         return $this->sitePage('services', 'site.services.index', [
             'groups' => ServiceGroup::query()->active()->with([
                 'services' => fn ($query) => $query->active()->ordered()->with(['plans', 'image']),
-                'operationServices' => fn ($query) => $query->active()->ordered()->with(['plans', 'image']),
-            ])->get()->filter(fn (ServiceGroup $group): bool => $group->with_hosting_card || $group->cards()->isNotEmpty())->values(),
+            ])->get()->filter(fn (ServiceGroup $group): bool => $group->with_hosting_card || $group->services->isNotEmpty())->values(),
             'projects' => Project::query()->forCatalog()->where('is_featured', true)->take(3)->get(),
             'plans' => PricingPlan::query()->inGroup('website')->take(4)->get(),
             'schemaType' => 'Service',

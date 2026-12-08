@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\OperationServices\Pages\CreateOperationService;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
-use App\Models\OperationService;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -37,9 +35,8 @@ class ServiceManagementTest extends TestCase
     {
         $landing = Service::query()->where('is_landing', true)->firstOrFail();
         $simple = Service::query()->create(['title' => 'Dịch vụ đơn giản', 'slug' => 'dich-vu-don-gian-'.Str::lower(Str::random(6)), 'content' => '<p>Nội dung đơn giản</p>', 'is_active' => true]);
-        $operation = OperationService::query()->where('is_active', true)->firstOrFail();
 
-        foreach ([$landing, $simple, $operation] as $service) {
+        foreach ([$landing, $simple] as $service) {
             $this->assertSame(url('/dich-vu/'.$service->slug), $service->url);
             $this->get($service->url)->assertOk();
         }
@@ -47,36 +44,37 @@ class ServiceManagementTest extends TestCase
 
         // The old prefixes and the site root no longer serve a service.
         $this->get('/thiet-ke-website/'.$landing->slug)->assertNotFound();
-        $this->get('/dich-vu-van-hanh/'.$operation->slug)->assertNotFound();
+        $this->get('/dich-vu-van-hanh/hosting-bao-tri-website')->assertNotFound();
         $this->get('/'.$simple->slug)->assertNotFound();
     }
 
-    public function test_a_service_slug_cannot_be_taken_by_a_service_or_an_operation_service(): void
+    public function test_a_service_slug_cannot_be_taken_twice(): void
     {
         $taken = Service::query()->firstOrFail();
-        $operation = OperationService::query()->firstOrFail();
 
-        Livewire::actingAs($this->admin(), 'admin')->test(CreateOperationService::class)
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)
             ->fillForm(['title' => 'Trùng đường dẫn', 'slug' => $taken->slug, 'is_active' => true])
             ->call('create')
             ->assertHasFormErrors(['slug']);
 
-        Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)
-            ->fillForm(['title' => 'Trùng đường dẫn', 'slug' => $operation->slug, 'is_active' => true])
-            ->call('create')
-            ->assertHasFormErrors(['slug']);
+        // Saving a service keeps its own address.
+        Livewire::actingAs($this->admin(), 'admin')->test(EditService::class, ['record' => $taken->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
     }
 
-    public function test_admin_created_operation_service_has_a_public_page(): void
+    public function test_scope_deliverables_and_process_entered_in_the_admin_show_on_the_page(): void
     {
         $slug = 'van-hanh-thu-'.Str::lower(Str::random(6));
 
-        Livewire::actingAs($this->admin(), 'admin')->test(CreateOperationService::class)
+        Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)
             ->fillForm([
                 'title' => 'Vận hành thử',
                 'slug' => $slug,
+                'is_landing' => true,
                 'scope' => [['icon' => 'check', 'title' => 'Kiểm tra định kỳ', 'text' => 'Mỗi tuần một lần']],
-                'process' => [['step' => '01', 'title' => 'Khảo sát', 'text' => 'Rà soát hiện trạng']],
+                'deliverables' => [['value' => 'Biên bản kiểm thử riêng']],
+                'process' => [['step' => '01', 'title' => 'Rà hiện trạng riêng', 'text' => 'Một lần đầu']],
                 'is_active' => true,
             ])
             ->call('create')
@@ -85,7 +83,10 @@ class ServiceManagementTest extends TestCase
         $this->get(route('services.detail', $slug))->assertOk()
             ->assertSee('Vận hành thử')
             ->assertSee('Kiểm tra định kỳ')
-            ->assertSee('Khảo sát');
+            ->assertSee('Biên bản kiểm thử riêng')
+            ->assertSee('Rà hiện trạng riêng')
+            // Its own steps replace the usual ones.
+            ->assertDontSee('Chốt cấu trúc');
         $this->get(route('services.overview'))->assertOk()->assertSee('Vận hành thử');
     }
 

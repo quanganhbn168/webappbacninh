@@ -21,7 +21,7 @@
             <div class="container">
                 <x-section-head :title="$group->name" :lead="$group->description" />
                 <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($group->cards() as $service)
+                    @foreach ($group->services as $service)
                         @php($name = $service->card_title ?: $service->need_label)
                         <div class="col">
                             {{-- Under the short name: the full service title, or the description when both are the same. --}}

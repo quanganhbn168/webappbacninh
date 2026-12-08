@@ -25,7 +25,7 @@ class PostSeeder extends Seeder
 
             Post::query()->create(Arr::except($row, ['category', 'image']) + [
                 'category_id' => $category->id,
-                'featured_media_id' => $images->execute('images/'.$row['image'], 'kien-thuc', $row['title'])?->id,
+                'featured_media_id' => $images->execute('images/'.$row['image'], $row['title'])?->id,
                 'is_published' => true,
             ]);
         }

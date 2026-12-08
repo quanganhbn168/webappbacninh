@@ -19,7 +19,4 @@
 <link rel="icon" type="{{ $faviconAssets->sourceMime }}" @if($faviconAssets->sourceMime === 'image/svg+xml') sizes="any" @endif href="{{ $faviconAssets->sourceUrl }}">
 <link rel="apple-touch-icon" href="{{ $faviconAssets->sourceUrl }}">
 @endif
-@if($faviconAssets->safariMaskIconUrl !== '')
-<link rel="mask-icon" href="{{ $faviconAssets->safariMaskIconUrl }}" color="{{ $faviconAssets->safariMaskColor }}">
-@endif
 <link rel="manifest" href="{{ route('site.manifest', $faviconAssets->version === '' ? [] : ['v' => $faviconAssets->version]) }}">

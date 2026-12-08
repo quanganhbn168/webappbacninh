@@ -11,6 +11,9 @@ use Illuminate\Support\Str;
 
 final class ResolveFaviconAssets
 {
+    /** Colour of the browser bar around the page. */
+    private const THEME_COLOR = '#0f172a';
+
     public function execute(): FaviconAssetsData
     {
         $general = app(GeneralSettings::class);
@@ -35,11 +38,9 @@ final class ResolveFaviconAssets
             sourceUrl: $sourceUrl,
             sourceMime: $this->mimeFromPath($sourcePath === '' ? 'images/webapp.svg' : $sourcePath),
             applicationName: trim($general->name),
-            shortName: trim($favicon->short_name) ?: Str::limit(trim($general->name), 30, ''),
-            themeColor: $this->normalizeColor($favicon->theme_color, '#0f172a'),
-            backgroundColor: $this->normalizeColor($favicon->background_color, '#ffffff'),
-            safariMaskIconUrl: site_asset_url($favicon->safari_mask_icon),
-            safariMaskColor: $this->normalizeColor($favicon->safari_mask_color, '#0f172a'),
+            shortName: Str::limit(trim($general->name), 30, ''),
+            themeColor: self::THEME_COLOR,
+            backgroundColor: GenerateFaviconAssets::BACKGROUND_COLOR,
         );
     }
 
@@ -52,12 +53,5 @@ final class ResolveFaviconAssets
             'ico' => 'image/x-icon',
             default => 'image/svg+xml',
         };
-    }
-
-    private function normalizeColor(string $color, string $fallback): string
-    {
-        $color = trim($color);
-
-        return preg_match('/^#[0-9a-f]{6}$/i', $color) ? strtolower($color) : $fallback;
     }
 }

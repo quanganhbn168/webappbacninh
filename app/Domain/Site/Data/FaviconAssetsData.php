@@ -14,8 +14,6 @@ final readonly class FaviconAssetsData
         public string $shortName,
         public string $themeColor,
         public string $backgroundColor,
-        public string $safariMaskIconUrl,
-        public string $safariMaskColor,
     ) {}
 
     public function url(string $filename): string

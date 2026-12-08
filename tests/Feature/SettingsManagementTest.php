@@ -155,14 +155,12 @@ class SettingsManagementTest extends TestCase
         Livewire::actingAs($this->superAdmin(), 'admin')
             ->test(ManageSettings::class)
             ->set('data.general.default_language', 'vietnamese')
-            ->set('data.favicon.theme_color', 'navy')
             ->set('data.contact.phone_href', 'call-me')
             ->set('data.social.facebook', 'javascript:alert(1)')
             ->set('data.social.youtube', '')
             ->call('save')
             ->assertHasFormErrors([
                 'general.default_language' => 'regex',
-                'favicon.theme_color' => 'regex',
                 'contact.phone_href' => 'regex',
                 'social.facebook' => ValidSocialLink::class,
             ])

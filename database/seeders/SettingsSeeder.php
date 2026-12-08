@@ -60,7 +60,7 @@ class SettingsSeeder extends Seeder
         $seo->save();
 
         $favicon = app(FaviconSettings::class)->refresh();
-        $favicon->generated_version = $favicons->execute($website->site_favicon, $favicon->maskable_icon, $favicon->background_color, true)->version;
+        $favicon->generated_version = $favicons->execute($website->site_favicon, true)->version;
         $favicon->save();
 
         // Visits on a developer's machine or in tests must not reach the real statistics.

@@ -13,7 +13,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -99,11 +98,11 @@ class ManageSettings extends Page
                                         self::logo('website.logo_square_media_id', 'Logo vuông')->helperText('Gửi cho Google; bỏ trống thì dùng logo ngang.'),
                                     ])
                                     ->columns(3),
-                                Section::make('Bộ favicon đa nền tảng')
-                                    ->description('Khi lưu, hệ thống tự sinh ICO và PNG cho browser, Apple, Windows và PWA; URL có version để tránh cache favicon cũ.')
+                                Section::make('Favicon')
+                                    ->description('Tải một ảnh lên, khi lưu hệ thống tự tạo đủ icon cho trình duyệt và điện thoại.')
                                     ->schema([
                                         FileUpload::make('website.site_favicon')
-                                            ->label('Ảnh favicon nguồn')
+                                            ->label('Ảnh icon')
                                             ->disk('public')
                                             ->directory('site/branding/favicon/sources')
                                             ->visibility('public')
@@ -119,63 +118,8 @@ class ManageSettings extends Page
                                             ->imagePreviewHeight('160')
                                             ->openable()
                                             ->downloadable()
-                                            ->helperText('Bắt buộc ảnh vuông tối thiểu 512x512; tốt nhất 1024x1024 PNG/WebP. Hệ thống sinh 16, 32, 48, 96, 120, 144, 152, 167, 180, 192 và 512 px.'),
-                                        FileUpload::make('favicon.maskable_icon')
-                                            ->label('Maskable icon riêng (không bắt buộc)')
-                                            ->disk('public')
-                                            ->directory('site/branding/favicon/sources')
-                                            ->visibility('public')
-                                            ->image()
-                                            ->imageEditor()
-                                            ->imageEditorAspectRatioOptions(['1:1'])
-                                            ->imageResizeTargetWidth('1024')
-                                            ->imageResizeTargetHeight('1024')
-                                            ->imageResizeUpscale(false)
-                                            ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])
-                                            ->rules([new SquareRasterImage('Maskable icon')])
-                                            ->maxSize(4096)
-                                            ->imagePreviewHeight('160')
-                                            ->openable()
-                                            ->downloadable()
-                                            ->helperText('Dùng khi có thiết kế Android adaptive riêng. Nếu để trống, hệ thống tự tạo bản nền kín với logo nằm an toàn trong vùng 80%.'),
-                                        TextInput::make('favicon.short_name')
-                                            ->label('Tên ngắn khi cài lên màn hình')
-                                            ->maxLength(30)
-                                            ->placeholder('WebApp Bắc Ninh'),
-                                        ColorPicker::make('favicon.theme_color')
-                                            ->label('Màu giao diện trình duyệt')
-                                            ->required()
-                                            ->regex('/^#[0-9A-Fa-f]{6}$/')
-                                            ->validationMessages(['regex' => 'Màu giao diện phải là mã HEX 6 ký tự, ví dụ #0f172a.']),
-                                        ColorPicker::make('favicon.background_color')
-                                            ->label('Màu nền Apple/PWA/maskable')
-                                            ->required()
-                                            ->regex('/^#[0-9A-Fa-f]{6}$/')
-                                            ->validationMessages(['regex' => 'Màu nền phải là mã HEX 6 ký tự, ví dụ #ffffff.']),
-                                        ColorPicker::make('favicon.safari_mask_color')
-                                            ->label('Màu Safari pinned tab')
-                                            ->required()
-                                            ->regex('/^#[0-9A-Fa-f]{6}$/')
-                                            ->validationMessages(['regex' => 'Màu Safari phải là mã HEX 6 ký tự, ví dụ #0f172a.']),
-                                        FileUpload::make('favicon.safari_mask_icon')
-                                            ->label('Safari pinned tab SVG (không bắt buộc)')
-                                            ->disk('public')
-                                            ->directory('site/branding/favicon/sources')
-                                            ->visibility('public')
-                                            ->acceptedFileTypes(['image/svg+xml'])
-                                            ->maxSize(512)
-                                            ->openable()
-                                            ->downloadable()
-                                            ->helperText('SVG đơn sắc dành riêng cho rel="mask-icon" trên Safari macOS.'),
-                                        TextInput::make('favicon.generated_version')
-                                            ->label('Phiên bản favicon đang phát hành')
-                                            ->disabled()
-                                            ->dehydrated(false)
-                                            ->placeholder('Chưa sinh bộ favicon')
-                                            ->helperText('Mã này thay đổi theo nội dung ảnh/màu và được gắn vào URL để phá cache trình duyệt.')
-                                            ->columnSpanFull(),
-                                    ])
-                                    ->columns(2),
+                                            ->helperText('Ảnh vuông PNG, WebP hoặc JPG, tối thiểu 512x512.'),
+                                    ]),
                             ]),
                         Tab::make('SEO')
                             ->icon(Heroicon::OutlinedMagnifyingGlass)

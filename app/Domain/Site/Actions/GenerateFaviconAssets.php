@@ -25,33 +25,21 @@ final class GenerateFaviconAssets
     /** @var array<int, int> */
     private const MASKABLE_SIZES = [192, 512];
 
-    public function execute(
-        string $sourcePath,
-        string $maskableSourcePath = '',
-        string $backgroundColor = '#ffffff',
-        bool $force = false,
-    ): GeneratedFaviconData {
+    /** Behind the icons that may not be transparent: Apple and Android maskable. */
+    public const BACKGROUND_COLOR = '#ffffff';
+
+    public function execute(string $sourcePath, bool $force = false): GeneratedFaviconData
+    {
         if (! extension_loaded('gd') || ! function_exists('imagecreatefromstring')) {
             throw new InvalidFaviconSource('Server cần bật PHP GD để tự động tạo bộ favicon.');
         }
 
         $disk = Storage::disk('public');
         $sourceBytes = $this->readSource($disk, $sourcePath);
-        $maskableBytes = trim($maskableSourcePath) === '' ? '' : $this->readSource($disk, $maskableSourcePath);
-        $backgroundColor = $this->normalizeColor($backgroundColor, '#ffffff');
 
         $this->assertRasterSource($sourceBytes, 'Favicon nguồn');
 
-        if ($maskableBytes !== '') {
-            $this->assertRasterSource($maskableBytes, 'Maskable icon');
-        }
-
-        $version = substr(hash('sha256', implode("\0", [
-            self::GENERATOR_VERSION,
-            $sourceBytes,
-            $maskableBytes,
-            $backgroundColor,
-        ])), 0, 16);
+        $version = substr(hash('sha256', self::GENERATOR_VERSION."\0".$sourceBytes), 0, 16);
         $directory = self::DIRECTORY;
         $result = new GeneratedFaviconData($version, $directory);
 
@@ -60,7 +48,6 @@ final class GenerateFaviconAssets
         }
 
         $source = $this->decode($sourceBytes, 'Favicon nguồn');
-        $maskableSource = $maskableBytes === '' ? null : $this->decode($maskableBytes, 'Maskable icon');
 
         try {
             $this->clearGeneratedDirectory($disk);
@@ -77,17 +64,13 @@ final class GenerateFaviconAssets
             }
 
             foreach (self::APPLE_SIZES as $size) {
-                $png = $this->renderPng($source, $size, $backgroundColor);
+                $png = $this->renderPng($source, $size, self::BACKGROUND_COLOR);
                 $this->putOrFail($disk, $directory."/apple-touch-icon-{$size}x{$size}.png", $png);
             }
 
             foreach (self::MASKABLE_SIZES as $size) {
-                $png = $this->renderPng(
-                    $maskableSource ?? $source,
-                    $size,
-                    $backgroundColor,
-                    $maskableSource === null ? 0.56 : 1.0,
-                );
+                // Small enough to survive Android cutting the icon into a circle.
+                $png = $this->renderPng($source, $size, self::BACKGROUND_COLOR, 0.56);
                 $this->putOrFail($disk, $directory."/maskable-icon-{$size}x{$size}.png", $png);
             }
 
@@ -95,10 +78,6 @@ final class GenerateFaviconAssets
             $this->putOrFail($disk, $directory.'/'.self::VERSION_FILE, $version);
         } finally {
             imagedestroy($source);
-
-            if ($maskableSource instanceof GdImage) {
-                imagedestroy($maskableSource);
-            }
         }
 
         if (! $this->isComplete($disk, $directory)) {
@@ -306,17 +285,10 @@ final class GenerateFaviconAssets
         return true;
     }
 
-    private function normalizeColor(string $color, string $fallback): string
-    {
-        $color = trim($color);
-
-        return preg_match('/^#[0-9a-f]{6}$/i', $color) ? strtolower($color) : $fallback;
-    }
-
     /** @return array{0: int, 1: int, 2: int} */
     private function hexToRgb(string $color): array
     {
-        $color = ltrim($this->normalizeColor($color, '#ffffff'), '#');
+        $color = ltrim($color, '#');
 
         return [
             hexdec(substr($color, 0, 2)),

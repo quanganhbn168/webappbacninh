@@ -21,7 +21,7 @@ class FaviconManagementTest extends TestCase
         Storage::fake('public');
         $sourcePath = $this->putRasterSource();
 
-        $generated = app(GenerateFaviconAssets::class)->execute($sourcePath, '', '#123456');
+        $generated = app(GenerateFaviconAssets::class)->execute($sourcePath);
         $disk = Storage::disk('public');
 
         $this->assertSame(GenerateFaviconAssets::DIRECTORY, $generated->directory);
@@ -59,7 +59,7 @@ class FaviconManagementTest extends TestCase
 
         $maskable = imagecreatefromstring($disk->get($generated->directory.'/maskable-icon-512x512.png'));
         $corner = imagecolorsforindex($maskable, imagecolorat($maskable, 0, 0));
-        $this->assertSame(['red' => 18, 'green' => 52, 'blue' => 86, 'alpha' => 0], $corner);
+        $this->assertSame(['red' => 255, 'green' => 255, 'blue' => 255, 'alpha' => 0], $corner);
         imagedestroy($maskable);
     }
 
@@ -69,11 +69,13 @@ class FaviconManagementTest extends TestCase
         $sourcePath = $this->putRasterSource();
         $disk = Storage::disk('public');
 
-        $first = app(GenerateFaviconAssets::class)->execute($sourcePath, '', '#123456');
+        $first = app(GenerateFaviconAssets::class)->execute($sourcePath);
         $disk->put($first->directory.'/obsolete.txt', 'old');
         $disk->put($first->directory.'/'.$first->version.'/legacy-version.txt', 'old');
 
-        $second = app(GenerateFaviconAssets::class)->execute($sourcePath, '', '#654321');
+        $upload = UploadedFile::fake()->image('other.png', 600, 600);
+        $disk->put($sourcePath, file_get_contents($upload->getRealPath()));
+        $second = app(GenerateFaviconAssets::class)->execute($sourcePath);
 
         $this->assertSame($first->directory, $second->directory);
         $this->assertNotSame($first->version, $second->version);
@@ -87,16 +89,11 @@ class FaviconManagementTest extends TestCase
     {
         Storage::fake('public');
         $sourcePath = $this->putRasterSource();
-        $maskSvgPath = 'site/branding/favicon/sources/safari-mask.svg';
-        Storage::disk('public')->put($maskSvgPath, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>');
 
+        // The picture is the only thing given; names and colours follow by themselves.
         $data = app(LoadSiteSettings::class)->execute();
         $data['website']['site_favicon'] = $sourcePath;
-        $data['favicon']['short_name'] = 'WebApp BN';
-        $data['favicon']['theme_color'] = '#112233';
-        $data['favicon']['background_color'] = '#f8fafc';
-        $data['favicon']['safari_mask_color'] = '#334455';
-        $data['favicon']['safari_mask_icon'] = $maskSvgPath;
+        $data['general']['name'] = 'WebApp BN';
 
         app(SaveSiteSettings::class)->execute($data);
 
@@ -107,9 +104,8 @@ class FaviconManagementTest extends TestCase
         $home->assertSee('sizes="48x48"', false);
         $home->assertSee('sizes="96x96"', false);
         $home->assertSee('sizes="180x180"', false);
-        $home->assertSee('rel="mask-icon"', false);
         $home->assertSee('rel="manifest"', false);
-        $home->assertSee('content="#112233"', false);
+        $home->assertSee('name="theme-color" content="#0f172a"', false);
         $home->assertSee('?v='.$faviconSettings->generated_version, false);
         $home->assertSee('/storage/site/branding/favicon/generated/favicon-48x48.png?v='.$faviconSettings->generated_version, false);
 
@@ -128,8 +124,8 @@ class FaviconManagementTest extends TestCase
         $manifest->assertJsonPath('start_url', '/');
         $manifest->assertJsonPath('scope', '/');
         $manifest->assertJsonPath('short_name', 'WebApp BN');
-        $manifest->assertJsonPath('theme_color', '#112233');
-        $manifest->assertJsonPath('background_color', '#f8fafc');
+        $manifest->assertJsonPath('theme_color', '#0f172a');
+        $manifest->assertJsonPath('background_color', '#ffffff');
         $manifest->assertJsonPath('icons.0.sizes', '192x192');
         $manifest->assertJsonPath('icons.1.sizes', '512x512');
         $manifest->assertJsonPath('icons.2.purpose', 'maskable');

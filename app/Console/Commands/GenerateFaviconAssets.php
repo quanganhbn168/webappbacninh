@@ -24,12 +24,7 @@ final class GenerateFaviconAssets extends Command
             return self::FAILURE;
         }
 
-        $result = $generate->execute(
-            $website->site_favicon,
-            $favicon->maskable_icon,
-            $favicon->background_color,
-            (bool) $this->option('force'),
-        );
+        $result = $generate->execute($website->site_favicon, (bool) $this->option('force'));
 
         $favicon->generated_version = $result->version;
         $favicon->save();

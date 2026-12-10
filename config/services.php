@@ -10,6 +10,12 @@ return [
         // "sc-domain:example.vn" for a domain property, "https://example.vn/" for a URL prefix one.
         'gsc_site_url' => env('GSC_SITE_URL'),
     ],
+    // Restricted Draft-First API bridge for the seo-content-factory pipeline.
+    'seo_bridge' => [
+        'token' => env('SEO_BRIDGE_TOKEN'),
+        'default_author_id' => (int) env('SEO_BRIDGE_DEFAULT_AUTHOR_ID', 1),
+        'allow_auto_publish' => filter_var(env('SEO_BRIDGE_ALLOW_AUTO_PUBLISH', false), FILTER_VALIDATE_BOOL),
+    ],
     // Social sign-in: a provider's button only appears once its keys are set.
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),

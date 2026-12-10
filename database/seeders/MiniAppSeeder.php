@@ -31,6 +31,7 @@ class MiniAppSeeder extends Seeder
             ['link' => '/tools/qr-code', 'name' => 'Tạo QR code', 'icon' => 'qr-code', 'description' => 'Tạo mã QR cho đường link, văn bản, WiFi và tải về ảnh PNG.', 'badge' => null],
             ['link' => '/tools/calendar', 'name' => 'Lịch vạn niên', 'icon' => 'calendar-days', 'description' => 'Xem lịch âm dương, đổi ngày âm – dương và năm can chi.', 'badge' => null],
             ['link' => '/tools/vong-quay-an-trua', 'name' => 'Vòng quay ăn trưa', 'icon' => 'utensils', 'description' => 'Không biết trưa nay ăn gì? Để vòng quay chọn giúp bạn.', 'badge' => 'Vui'],
+            ['link' => '/tools/quay-so-trung-thuong', 'name' => 'Quay số trúng thưởng', 'icon' => 'trophy', 'description' => 'Bốc thăm may mắn cho tiệc tất niên, hội nghị: dán danh sách từ Excel, chiếu toàn màn hình.', 'badge' => 'Mới'],
         ];
     }
 }

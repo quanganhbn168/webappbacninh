@@ -55,3 +55,139 @@
     .solar { font-size: 1.5rem; font-weight: 700; line-height: 1; }
     .lunar { margin-top: .3rem; color: $muted; font-size: .85rem; }
 }
+
+// Lucky draw: a setup card and a dark stage that also fills the screen for an LED wall.
+.lucky-draw-people {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .875rem;
+    tab-size: 12;
+}
+.lucky-draw-count { max-width: 5.5rem; }
+
+.lucky-draw-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 32rem;
+    padding: 2rem 1.5rem;
+    overflow: hidden;
+    border-radius: $radius-lg;
+    background: radial-gradient(circle at 50% 30%, $brown-2, $brown 70%);
+    color: $on-dark;
+    text-align: center;
+
+    [data-when="fullscreen"] { display: none; }
+
+    &:fullscreen {
+        justify-content: center;
+        border-radius: 0;
+        padding: 4vh 4vw;
+
+        [data-when="normal"] { display: none; }
+        [data-when="fullscreen"] { display: inline; }
+        .lucky-draw-title { font-size: clamp(2rem, 4vw, 4rem); }
+        .lucky-draw-logo { max-height: 14vh; }
+        .lucky-draw-name { font-size: clamp(3rem, 9vw, 9rem); }
+        .lucky-draw-meta { font-size: clamp(1.25rem, 2.5vw, 2.5rem); }
+        .lucky-draw-prize .form-select { font-size: 1.5rem; }
+        .lucky-draw-winners { font-size: 1.35rem; }
+    }
+}
+.lucky-draw-confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.lucky-draw-fullscreen {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    z-index: 3;
+    color: $on-dark;
+
+    &:hover, &:focus-visible { color: $gold; }
+}
+.lucky-draw-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+}
+.lucky-draw-logo {
+    max-width: 60%;
+    max-height: 5.5rem;
+    object-fit: contain;
+}
+.lucky-draw-title {
+    color: #fff;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+.lucky-draw-prize {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+
+    .form-select {
+        width: auto;
+        min-width: 14rem;
+        border-color: $gold;
+        background-color: $gold;
+        color: $on-gold;
+        font-weight: 700;
+        text-align: center;
+    }
+}
+.lucky-draw-left { color: $on-dark-muted; font-size: .9rem; }
+.lucky-draw-display {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 9rem;
+}
+.lucky-draw-name {
+    color: $gold;
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+
+    .is-drawing & { color: #fff; }
+}
+.lucky-draw-meta {
+    min-height: 1.5em;
+    margin-top: .5rem;
+    color: $on-dark-muted;
+    font-size: 1.1rem;
+}
+.lucky-draw-spin {
+    min-width: 12rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+.lucky-draw-winners {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0;
+    padding-left: 1.5rem;
+    text-align: left;
+
+    li { padding: .2rem 0; }
+    li:not(:last-child) { border-bottom: 1px solid rgba(#fff, .12); }
+}
+.lucky-draw-absent {
+    padding: 0 .25rem;
+    color: $on-dark-muted;
+
+    &:hover, &:focus-visible { color: $red; }
+    .icon { width: 1rem; height: 1rem; }
+}

@@ -18,13 +18,13 @@ ellipsis external-link eye eye-off factory file-archive file-check file-pen file
 file-search file-text files filter flame flask-conical flower-2 folder-open funnel funnel-x gauge gavel gem gift
 git-branch globe graduation-cap grid-2x2 hand-coins handshake hard-drive headphones headset heart
 hotel house image images info key-round landmark languages laptop layers layout-dashboard layout-grid
-layout-template leaf lightbulb link list list-checks list-ordered loader-circle lock log-in log-out luggage mail map map-pin megaphone
-menu message-circle message-circle-more messages-square minus monitor monitor-smartphone moon mouse-pointer-click
+layout-template leaf lightbulb link list list-checks list-ordered loader-circle lock log-in log-out luggage mail map map-pin maximize megaphone
+menu message-circle message-circle-more messages-square minimize minus monitor monitor-smartphone moon mouse-pointer-click
 network newspaper package package-open palette panels-top-left paperclip pen-tool pencil pencil-ruler percent
-phone phone-call pie-chart plane play plug plus puzzle qr-code quote receipt refresh-cw repeat rocket rotate-cw
-route scale school search search-check send server settings settings-2 share-2 shield shield-check shield-user shirt
+phone phone-call pie-chart plane play plug plus puzzle qr-code quote receipt refresh-cw repeat rocket rotate-ccw rotate-cw
+route scale school search search-check send server settings settings-2 share-2 shield shield-check shield-user shirt shuffle
 shopping-bag shopping-cart smartphone sofa sparkles sprout square-pen star stethoscope store sun tablet tag tags
-target test-tube-diagonal thumbs-up timer trending-up triangle-alert trophy truck undo-2 upload user user-check
+target test-tube-diagonal thumbs-up timer trash-2 trending-up triangle-alert trophy truck undo-2 upload user user-check
 user-cog user-pen user-plus user-round user-x users users-round utensils video wallet wand-sparkles washing-machine wifi wrench
 x zap
 `.trim().split(/\s+/);

@@ -39,4 +39,9 @@ class ToolController extends FrontendController
     {
         return $this->toolPage('food-wheel');
     }
+
+    public function luckyDraw(): View
+    {
+        return $this->toolPage('lucky-draw');
+    }
 }

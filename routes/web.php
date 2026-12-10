@@ -105,6 +105,7 @@ Route::prefix('tools')->group(function (): void {
     Route::get('/ngan-hang', [ToolController::class, 'bankQr'])->name('tools.bank-qr');
     Route::get('/calendar', [ToolController::class, 'calendar'])->name('tools.calendar');
     Route::get('/vong-quay-an-trua', [ToolController::class, 'foodWheel'])->name('tools.food-wheel');
+    Route::get('/quay-so-trung-thuong', [ToolController::class, 'luckyDraw'])->name('tools.lucky-draw');
 });
 
 Route::prefix('payment')->group(function (): void {

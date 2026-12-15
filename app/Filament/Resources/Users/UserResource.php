@@ -16,7 +16,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use UnitEnum;
 
@@ -54,15 +53,6 @@ class UserResource extends Resource
 
     private static function syncAdminRoles(User $record, array $names): void
     {
-        if (in_array('contributor', $names, true)) {
-            $role = Role::findOrCreate('contributor', 'admin');
-            if ($role->wasRecentlyCreated) {
-                foreach (['ViewAny:Post', 'View:Post', 'Create:Post', 'Update:Post'] as $permission) {
-                    $role->givePermissionTo(Permission::findOrCreate($permission, 'admin'));
-                }
-            }
-        }
-
         $roles = static::assignableRoles()->whereIn('name', $names)->get();
         abort_unless($roles->count() === count($names), 403);
         $record->syncRoles($record->roles->where('guard_name', '!=', 'admin')->merge($roles));
@@ -72,8 +62,9 @@ class UserResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label('Tên tác giả')->required()->maxLength(255),
-            Select::make('admin_roles')->label('Vai trò')->multiple()->required()->default(['contributor'])
-                ->options(fn () => static::assignableRoles()->pluck('name', 'name')->all() + ['contributor' => 'Cộng tác viên'])
+            Select::make('admin_roles')->label('Vai trò')->multiple()->required()
+                ->options(fn () => static::assignableRoles()->pluck('name', 'name')->all())
+                ->helperText('Chọn vai trò đã tạo trong Filament Shield.')
                 ->afterStateHydrated(function (Select $component, ?User $record): void {
                     if ($record) {
                         $component->state($record->roles->where('guard_name', 'admin')->pluck('name')->all());

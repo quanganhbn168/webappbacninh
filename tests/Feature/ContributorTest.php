@@ -46,11 +46,22 @@ class ContributorTest extends TestCase
         $admin = User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->firstOrFail();
         $email = Str::random(12).'@example.org';
         $password = Str::random(20);
+        $role = Role::findOrCreate('writer-'.Str::random(8), 'admin');
+        foreach (['ViewAny:Post', 'View:Post', 'Create:Post', 'Update:Post'] as $permission) {
+            $role->givePermissionTo(Permission::findOrCreate($permission, 'admin'));
+        }
+        $data = ['name' => 'Writer', 'email' => $email, 'password' => $password];
+        $roleCount = Role::count();
         Livewire::actingAs($admin, 'admin')->test(ManageUsers::class)
-            ->callAction('create', ['name' => 'Writer', 'email' => $email, 'password' => $password])
+            ->callAction('create', $data)
+            ->assertHasActionErrors(['admin_roles' => 'required']);
+        $this->assertDatabaseMissing('users', ['email' => $email]);
+        Livewire::test(ManageUsers::class)
+            ->callAction('create', $data + ['admin_roles' => [$role->name]])
             ->assertHasNoActionErrors();
         $writer = User::whereEmail($email)->firstOrFail();
-        $this->assertTrue($writer->hasRole('contributor', 'admin'));
+        $this->assertSame($roleCount, Role::count());
+        $this->assertSame([$role->name], $writer->getRoleNames()->all());
         $this->assertTrue(Hash::check($password, $writer->password));
         Livewire::test(ManageUsers::class)->callTableAction('edit', $writer, ['name' => 'New name', 'password' => ''])
             ->assertHasNoTableActionErrors();
@@ -88,7 +99,7 @@ class ContributorTest extends TestCase
             ->callTableAction('edit', $writer, ['admin_roles' => [$editor->name]])
             ->assertHasNoTableActionErrors();
         $this->assertTrue($writer->refresh()->hasRole($editor));
-        $this->assertFalse($writer->hasRole('contributor'));
+        $this->assertFalse($writer->hasRole($role));
         Livewire::test(ManageUsers::class)->callTableAction('revoke', $writer);
         $this->assertFalse($writer->refresh()->canAccessPanel(filament()->getPanel('admin')));
     }

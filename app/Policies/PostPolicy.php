@@ -19,7 +19,7 @@ class PostPolicy
 
     public function view(AuthUser $authUser, Post $post): bool
     {
-        return $authUser->can('View:Post');
+        return $authUser->can('View:Post', 'admin') && $this->canAccessArticle($authUser, $post);
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,12 +29,18 @@ class PostPolicy
 
     public function update(AuthUser $authUser, Post $post): bool
     {
-        return $authUser->can('Update:Post');
+        return $authUser->can('Update:Post') && $this->canAccessArticle($authUser, $post);
     }
 
     public function delete(AuthUser $authUser, Post $post): bool
     {
-        return $authUser->can('Delete:Post');
+        return $authUser->can('Delete:Post') && $this->canAccessArticle($authUser, $post);
+    }
+
+    private function canAccessArticle(AuthUser $user, Post $post): bool
+    {
+        return ($post->user_id == $user->getKey() || $user->can('ManageAll:Post', 'admin'))
+            && (! $post->is_published || $user->can('Publish:Post', 'admin'));
     }
 
     public function deleteAny(AuthUser $authUser): bool

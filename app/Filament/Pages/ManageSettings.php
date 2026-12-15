@@ -33,6 +33,11 @@ use UnitEnum;
 
 class ManageSettings extends Page
 {
+    public static function canAccess(): bool
+    {
+        return auth('admin')->user()?->can('View:ManageSettings') ?? false;
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::System;

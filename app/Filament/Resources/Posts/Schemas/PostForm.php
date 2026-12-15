@@ -61,9 +61,14 @@ class PostForm
                         Select::make('category_id')->label('Danh mục')
                             ->relationship('category', 'name')->searchable()->preload(),
                         DateTimePicker::make('published_at')->label('Ngày xuất bản')->seconds(false)
+                            ->hidden(fn () => auth('admin')->user()?->cannot('Publish:Post'))
                             ->helperText('Bỏ trống: tự ghi lúc xuất bản. Chọn thời điểm sau này để hẹn giờ.'),
-                        Toggle::make('is_published')->label('Đã xuất bản')->default(true),
-                        Toggle::make('is_featured')->label('Nổi bật'),
+                        Toggle::make('is_published')->label('Đã xuất bản')->default(true)
+                            ->hidden(fn () => auth('admin')->user()?->cannot('Publish:Post')),
+                        Toggle::make('is_featured')->label('Nổi bật')
+                            ->hidden(fn () => auth('admin')->user()?->cannot('Publish:Post')),
+                        TextEntry::make('draft_notice')->hiddenLabel()->state('Bài được lưu dưới dạng bản nháp để quản trị viên duyệt.')
+                            ->visible(fn () => auth('admin')->user()?->cannot('Publish:Post')),
                         TextEntry::make('author.name')->label('Tác giả')->placeholder(fn (): string => (string) site_config('name'))->visibleOn('edit'),
                         TextEntry::make('created_at')->label('Ngày tạo')->dateTime('d/m/Y H:i')->visibleOn('edit'),
                         TextEntry::make('content_updated_at')->label('Cập nhật nội dung')->dateTime('d/m/Y H:i')

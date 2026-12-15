@@ -121,4 +121,4 @@ Route::prefix('payment')->group(function (): void {
 
 // Each call creates and migrates a database, so only signed-in admins may use it
 // until public sign-up for the SaaS plan is designed.
-Route::post('/create-tenant', [TenantRegisterController::class, 'store'])->middleware(['auth:admin', 'throttle:5,1']);
+Route::post('/create-tenant', [TenantRegisterController::class, 'store'])->middleware(['auth:admin', 'can:create-tenant', 'throttle:5,1']);

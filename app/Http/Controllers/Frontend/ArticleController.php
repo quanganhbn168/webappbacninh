@@ -57,7 +57,8 @@ class ArticleController extends FrontendController
         // A draft or a scheduled article opens only for someone signed in to the admin, as a preview.
         $isPreview = ! $article->isLive();
         $viewer = auth('admin')->user();
-        abort_if($isPreview && ! ($viewer instanceof User && $viewer->canAccessPanel(Filament::getPanel('admin'))), 404);
+        abort_if($isPreview && ! ($viewer instanceof User && $viewer->canAccessPanel(Filament::getPanel('admin'))
+            && $viewer->can('view', $article)), 404);
 
         return $this->articlePage($article, $isPreview);
     }

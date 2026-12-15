@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PostResource extends Resource
@@ -33,6 +34,18 @@ class PostResource extends Resource
     protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth('admin')->user();
+
+        if (! $user?->can('ManageAll:Post')) {
+            $query->where('user_id', $user?->id);
+        }
+
+        return $user?->can('Publish:Post') ? $query : $query->where('is_published', false);
+    }
 
     public static function form(Schema $schema): Schema
     {

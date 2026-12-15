@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\Page;
+use App\Models\Lead;
+use App\Models\MiniApp;
+use App\Models\User;
+use Awcodes\Curator\Models\Media;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Config\CuratorManager;
 use Awcodes\Curator\Facades\Curator;
@@ -47,11 +51,21 @@ class AppServiceProvider extends ServiceProvider
     private function letSuperAdminDoEverything(): void
     {
         Gate::before(function (object $user, string $ability, array $arguments = []): ?bool {
-            if (! method_exists($user, 'hasRole') || ! $user->hasRole(config('filament-shield.super_admin.name'))) {
+            if (! $user instanceof User) {
                 return null;
             }
 
             $subject = $arguments[0] ?? null;
+            if (! $user->hasRole(config('filament-shield.super_admin.name'), 'admin')) {
+                // Filament otherwise allows access to these resources without policies.
+                $model = is_object($subject) ? $subject::class : $subject;
+                if (in_array($model, [Lead::class, MiniApp::class, Media::class], true)) {
+                    return $user->checkPermissionTo(ucfirst($ability).':'.class_basename($model), 'admin');
+                }
+
+                return null;
+            }
+
             $fixedPage = ($subject === Page::class || $subject instanceof Page)
                 && in_array($ability, ['create', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'replicate'], true);
 

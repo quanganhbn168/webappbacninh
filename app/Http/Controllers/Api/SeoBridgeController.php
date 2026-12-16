@@ -64,6 +64,7 @@ final class SeoBridgeController extends Controller
                 'published_at' => $post->published_at?->toIso8601String(),
                 'updated_at' => $post->updated_at?->toIso8601String(),
                 'qc_certificate_sha256' => $post->data['qc_audit']['article_sha256'] ?? null,
+                'state_sha256' => $this->stateHash($post),
             ])
             ->values();
 
@@ -247,6 +248,7 @@ final class SeoBridgeController extends Controller
             'slug' => $post->slug,
             'url' => $post->url,
             'is_published' => (bool) $post->is_published,
+            'state_sha256' => $this->stateHash($post->fresh()),
         ], 201);
     }
 
@@ -326,7 +328,28 @@ final class SeoBridgeController extends Controller
             'slug' => $post->slug,
             'url' => $post->url,
             'revisions_count' => count($data['seo_revisions']),
+            'state_sha256' => $this->stateHash($post->fresh()),
         ]);
+    }
+
+    /**
+     * Fingerprint of everything an update replaces. SEO Factory compares it with the one from its
+     * last push, so it never updates a post by itself after someone edited it here. Publishing
+     * the post does not change it.
+     */
+    private function stateHash(Post $post): string
+    {
+        return hash('sha256', (string) json_encode([
+            $post->title,
+            $post->summary,
+            $post->content,
+            $post->faqs,
+            $post->featured_media_id,
+            $post->og_media_id,
+            $post->meta_title,
+            $post->meta_description,
+            $post->meta_keywords,
+        ]));
     }
 
     /**

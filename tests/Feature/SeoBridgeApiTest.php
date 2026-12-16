@@ -203,6 +203,16 @@ class SeoBridgeApiTest extends TestCase
         $this->assertSame($mediaId, $revision['og_media_id'] ?? null);
         $this->assertEquals([['q' => 'API có lưu bản nháp không?', 'a' => 'Có, mặc định luôn lưu ở trạng thái bản nháp an toàn.']], $revision['faqs'] ?? []);
 
+        // The fingerprint follows edits to the post, and publishing is not an edit
+        $listed = fn (): string => collect($this->withToken($this->token)->getJson('/api/seo-bridge/v1/inventory')->json('posts'))
+            ->firstWhere('slug', $slug)['state_sha256'];
+        $this->assertNotSame($created->json('state_sha256'), $patched->json('state_sha256'));
+        $this->assertSame($patched->json('state_sha256'), $listed());
+        $post->update(['is_published' => true, 'published_at' => now()]);
+        $this->assertSame($patched->json('state_sha256'), $listed());
+        $post->update(['content' => $longHtml.'<p>Sửa tay trên web.</p>']);
+        $this->assertNotSame($patched->json('state_sha256'), $listed());
+
         // DELETE endpoint is never exposed
         $this->withToken($this->token)
             ->deleteJson('/api/seo-bridge/v1/posts/'.$slug)

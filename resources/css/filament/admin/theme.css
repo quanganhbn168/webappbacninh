@@ -4,6 +4,10 @@
 @source '../../../../resources/views/filament';
 @source '../../../../vendor/awcodes/filament-curator/resources/**/*.blade.php';
 
+/* Filament 5.12 gives section headers the width of their longest line, which pushes
+   the dashboard figures off a phone screen. Keep the column as wide as its parent. */
+.fi-section.fi-section-not-contained:not(.fi-aside) { grid-template-columns: minmax(0, 1fr); }
+
 /* Keep long article content scrollable while the native toolbar stays visible. */
 .rich-editor-scroll .tiptap {
     min-height: 320px;

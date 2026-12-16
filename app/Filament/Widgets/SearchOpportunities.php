@@ -10,8 +10,6 @@ use App\Domain\Analytics\AnalyticsReports;
  */
 class SearchOpportunities extends AnalyticsTable
 {
-    protected static ?int $sort = 11;
-
     protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool

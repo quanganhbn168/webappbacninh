@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\DB;
 /** The pages contact requests were sent from, in the GA4 period: which content brings customers. */
 class LeadSources extends AnalyticsTable
 {
-    protected static ?int $sort = 8;
-
     protected function heading(): string
     {
         return 'Trang sinh ra liên hệ';

@@ -7,8 +7,6 @@ use App\Domain\Analytics\AnalyticsReports;
 /** Pages that get the most clicks from Google (Search Console). */
 class SearchPages extends AnalyticsTable
 {
-    protected static ?int $sort = 10;
-
     public static function canView(): bool
     {
         return app(AnalyticsReports::class)->searchConsoleConfigured();

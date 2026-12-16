@@ -7,8 +7,6 @@ use App\Domain\Analytics\AnalyticsReports;
 /** Where visits come from (GA4 default channel group); devices have their own chart. */
 class TrafficSources extends AnalyticsTable
 {
-    protected static ?int $sort = 6;
-
     private const CHANNELS = [
         'Organic Search' => 'Tìm kiếm tự nhiên',
         'Direct' => 'Truy cập trực tiếp',

@@ -15,7 +15,7 @@ class TrafficChart extends ChartWidget
     use InteractsWithPageFilters;
     use ReadsAnalytics;
 
-    protected static ?int $sort = 3;
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $heading = 'Người dùng và phiên theo ngày';
 

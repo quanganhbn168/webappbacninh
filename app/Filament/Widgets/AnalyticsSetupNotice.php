@@ -9,8 +9,6 @@ use Filament\Widgets\Widget;
 /** Shown until GA4 and Search Console are both connected: what is missing and how to add it. */
 class AnalyticsSetupNotice extends Widget
 {
-    protected static ?int $sort = -10;
-
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';

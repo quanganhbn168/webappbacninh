@@ -7,7 +7,7 @@ use App\Domain\Analytics\AnalyticsReports;
 /** Most viewed pages (GA4). */
 class TopPages extends AnalyticsTable
 {
-    protected static ?int $sort = 5;
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {

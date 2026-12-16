@@ -16,8 +16,6 @@ class SearchOverview extends StatsOverviewWidget
     use InteractsWithPageFilters;
     use ReadsAnalytics;
 
-    protected static ?int $sort = 2;
-
     protected ?string $pollingInterval = null;
 
     protected int|string|array $columnSpan = 'full';

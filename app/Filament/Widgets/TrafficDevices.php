@@ -18,8 +18,6 @@ class TrafficDevices extends ChartWidget
 
     private const COLORS = ['#2563eb', '#d97706', '#7c3aed', '#64748b', '#0d9488'];
 
-    protected static ?int $sort = 7;
-
     protected ?string $heading = 'Thiết bị';
 
     protected ?string $pollingInterval = null;

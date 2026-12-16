@@ -15,7 +15,7 @@ class SearchChart extends ChartWidget
     use InteractsWithPageFilters;
     use ReadsAnalytics;
 
-    protected static ?int $sort = 4;
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $heading = 'Lượt nhấp và hiển thị trên Google';
 

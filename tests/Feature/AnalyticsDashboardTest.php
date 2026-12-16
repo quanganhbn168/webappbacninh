@@ -6,6 +6,7 @@ use App\Domain\Analytics\AnalyticsReports;
 use App\Domain\Analytics\AnalyticsUnavailable;
 use App\Domain\Analytics\GoogleAccessToken;
 use App\Domain\Analytics\Period;
+use App\Filament\Widgets\KeyFigures;
 use App\Filament\Widgets\LeadSources;
 use App\Filament\Widgets\SearchOverview;
 use App\Filament\Widgets\TopQueries;
@@ -145,7 +146,7 @@ class AnalyticsDashboardTest extends TestCase
             ->assertSee('Lượt nhấp')->assertSee('Vị trí trung bình');
         Livewire::actingAs($admin, 'admin')->test(TopQueries::class, ['pageFilters' => ['days' => 7]])
             ->assertSee('website bắc ninh')->assertSee('3,5%');
-        Livewire::actingAs($admin, 'admin')->test(TrafficOverview::class, ['pageFilters' => ['days' => 7]])
+        Livewire::actingAs($admin, 'admin')->test(KeyFigures::class, ['pageFilters' => ['days' => 7]])
             ->assertSee('Tỷ lệ ra liên hệ');
         Livewire::actingAs($admin, 'admin')->test(TrafficDevices::class, ['pageFilters' => ['days' => 7]])->assertOk();
         Livewire::actingAs($admin, 'admin')->test(LeadSources::class, ['pageFilters' => ['days' => 7]])

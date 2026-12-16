@@ -22,6 +22,8 @@ export default defineConfig({
             CACHE_STORE: 'array',
             SESSION_DRIVER: 'file',
             QUEUE_CONNECTION: 'sync',
+            // No key file, so the dashboard never asks Google for the real figures.
+            GOOGLE_SERVICE_ACCOUNT_JSON: 'no-google-in-tests.json',
         },
     },
 });

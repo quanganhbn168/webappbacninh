@@ -23,6 +23,9 @@ MAINTENANCE=1
 run_step "Install PHP dependencies" composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 run_step "Install frontend dependencies" pnpm install --frozen-lockfile
 run_step "Build versioned frontend assets" pnpm run build
+# nginx serves .js from disk only, so the admin loads Livewire from public/vendor/livewire.
+# That copy must match the installed version or the admin can stop responding.
+run_step "Publish matching Livewire assets" php artisan livewire:publish --assets
 # Migrations only add to the live database; this script never rebuilds it.
 run_step "Run database migrations" php artisan migrate --force
 

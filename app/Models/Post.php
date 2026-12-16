@@ -233,6 +233,11 @@ class Post extends Model
         return $query->where('is_published', true)->where('published_at', '<=', now());
     }
 
+    public function scopeScheduled(Builder $query): Builder
+    {
+        return $query->where('is_published', true)->where('published_at', '>', now());
+    }
+
     public function scopeForCatalog(Builder $query): Builder
     {
         return $query->published()->with(['category', 'featuredMedia'])->orderByDesc('published_at');

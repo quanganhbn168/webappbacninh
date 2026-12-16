@@ -68,7 +68,7 @@ class WorkToDo extends StatsOverviewWidget
                 ->icon(Heroicon::OutlinedDocumentText)
                 ->description($drafts > 0 ? 'Xem lại rồi xuất bản' : 'Không còn bài nháp')
                 ->color($drafts > 0 ? 'warning' : 'success')
-                ->url(PostResource::getUrl('index', ['filters' => ['is_published' => ['value' => '0']]]));
+                ->url(PostResource::getUrl('index', ['tab' => 'draft']));
         }
 
         return $stats;

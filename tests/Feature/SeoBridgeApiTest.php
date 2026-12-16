@@ -142,6 +142,7 @@ class SeoBridgeApiTest extends TestCase
                 'og_media_id' => $mediaId,
                 'meta_title' => 'Bài kiểm thử SEO Bridge chuẩn 3 khóa',
                 'meta_description' => 'Mô tả meta chuẩn SEO kiểm thử luồng đẩy bài Draft-First vào Laravel Filament kèm kiểm định 3 khóa SHA-256.',
+                'meta_keywords' => 'seo laravel, bac ninh',
                 'is_published' => true,
                 'qc_audit' => [
                     'policy_lock_sha256' => str_repeat('a', 64),
@@ -196,6 +197,11 @@ class SeoBridgeApiTest extends TestCase
         $post->refresh();
         $this->assertSame('Tiêu đề mới tối ưu theo GSC ngày 100', $post->meta_title);
         $this->assertCount(1, $post->data['seo_revisions']);
+        $revision = $post->data['seo_revisions'][0];
+        $this->assertSame('seo laravel, bac ninh', $revision['meta_keywords'] ?? null);
+        $this->assertSame($mediaId, $revision['featured_media_id'] ?? null);
+        $this->assertSame($mediaId, $revision['og_media_id'] ?? null);
+        $this->assertEquals([['q' => 'API có lưu bản nháp không?', 'a' => 'Có, mặc định luôn lưu ở trạng thái bản nháp an toàn.']], $revision['faqs'] ?? []);
 
         // DELETE endpoint is never exposed
         $this->withToken($this->token)

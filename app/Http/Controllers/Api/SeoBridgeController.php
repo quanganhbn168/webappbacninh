@@ -286,6 +286,9 @@ final class SeoBridgeController extends Controller
             'summary' => $post->summary,
             'meta_title' => $post->meta_title,
             'meta_description' => $post->meta_description,
+            'meta_keywords' => $post->meta_keywords,
+            'featured_media_id' => $post->featured_media_id,
+            'og_media_id' => $post->og_media_id,
             'content' => $post->content,
             'faqs' => $post->faqs,
         ];

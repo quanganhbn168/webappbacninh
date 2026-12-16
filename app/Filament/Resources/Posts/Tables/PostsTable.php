@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Posts\Tables;
 
-use App\Domain\Seo\AnalyzePost;
-use App\Domain\Seo\StoreSeoScore;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\User;
@@ -35,12 +33,6 @@ class PostsTable
             ->columns([
                 TextColumn::make('title')->label('Bài viết')->searchable()->sortable()->wrap()
                     ->description(fn (Post $record): string => $record->category?->name ?? 'Chưa có danh mục'),
-                TextColumn::make('data.seo_score')->label('SEO')->badge()->placeholder('Chưa chấm')->visibleFrom('md')
-                    ->color(fn (int $state): string => match (AnalyzePost::grade($state)) {
-                        'good' => 'success',
-                        'fair' => 'warning',
-                        default => 'danger',
-                    }),
                 ToggleColumn::make('is_published')->label('Xuất bản')->authorize('update')
                     ->visible(fn (): bool => self::can('Publish:Post')),
                 ToggleColumn::make('is_featured')->label('Nổi bật')->authorize('update')
@@ -104,8 +96,6 @@ class PostsTable
                                         ->orderBy('name')->pluck('name', 'id')->all()),
                             ])
                             ->action(fn (Collection $records, array $data) => $records->each->update(['user_id' => $data['user_id']])),
-                        self::bulk('seoScore', 'Chấm lại SEO', Heroicon::OutlinedChartBar, 'Đã chấm lại điểm SEO')
-                            ->action(fn (Collection $records) => $records->each(fn (Post $post) => app(StoreSeoScore::class)->execute($post))),
                     ])->dropdown(false),
                     BulkActionGroup::make([
                         DeleteBulkAction::make()->authorizeIndividualRecords('delete'),

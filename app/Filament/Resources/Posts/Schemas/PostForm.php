@@ -19,7 +19,6 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
@@ -50,8 +49,6 @@ class PostForm
                         FaqEditor::make('faqs')->hiddenLabel(),
                     ])->collapsible(),
                     Section::make('SEO')->schema([
-                        TextInput::make('data.focus_keyword')->label('Từ khóa chính')->maxLength(100)
-                            ->helperText('Cụm từ bạn muốn bài này đứng đầu. Chỉ dùng để chấm điểm, không hiện trên web.'),
                         SeoTitleInput::make('meta_title'),
                         Textarea::make('meta_description')->label('Mô tả SEO')->rows(3),
                     ])->columns(1),
@@ -79,9 +76,6 @@ class PostForm
                         CuratorPicker::make('og_media_id')->label('Ảnh chia sẻ')->constrained()
                             ->helperText('Ảnh hiển thị khi chia sẻ liên kết. Để trống sẽ dùng ảnh đại diện.'),
                     ])->columns(1),
-                    Section::make('Chấm điểm SEO')->schema([
-                        View::make('filament.seo.panel'),
-                    ]),
                 ])->columnSpan(['default' => 1, 'lg' => 1]),
             ]);
     }

@@ -7,8 +7,6 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreatePost extends CreateRecord
 {
-    use AnalyzesSeo;
-
     protected ?bool $hasDatabaseTransactions = true;
 
     protected static string $resource = PostResource::class;
@@ -22,10 +20,5 @@ class CreatePost extends CreateRecord
         }
 
         return $data;
-    }
-
-    protected function afterCreate(): void
-    {
-        $this->storeSeoScore();
     }
 }

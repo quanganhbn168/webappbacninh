@@ -90,10 +90,10 @@ class ArticleManagementTest extends TestCase
         $post = Post::create(['title' => 'Bài '.Str::random(10), 'content' => '<p>Test</p>', 'data' => ['seo' => ['robots' => 'noindex']]]);
 
         Livewire::actingAs($this->admin(), 'admin')->test(EditPost::class, ['record' => $post->id])
-            ->fillForm(['data.focus_keyword' => 'Mới'])
+            ->fillForm(['meta_description' => 'Mới'])
             ->call('save')->assertHasNoFormErrors();
 
-        $this->assertSame('Mới', $post->fresh()->data['focus_keyword']);
+        $this->assertSame('Mới', $post->fresh()->meta_description);
         $this->assertSame(['robots' => 'noindex'], $post->fresh()->data['seo']);
     }
 

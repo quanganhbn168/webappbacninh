@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\Analytics\AnalyticsReports;
 use App\Domain\Analytics\Period;
-use App\Domain\Seo\StoreSeoScore;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -64,7 +63,6 @@ final class SeoBridgeController extends Controller
                 'is_published' => (bool) $post->is_published,
                 'published_at' => $post->published_at?->toIso8601String(),
                 'updated_at' => $post->updated_at?->toIso8601String(),
-                'seo_score' => $post->data['seo_score'] ?? null,
                 'qc_certificate_sha256' => $post->data['qc_audit']['article_sha256'] ?? null,
             ])
             ->values();
@@ -187,7 +185,7 @@ final class SeoBridgeController extends Controller
         ], 201);
     }
 
-    public function storePost(Request $request, StoreSeoScore $storeSeoScore): JsonResponse
+    public function storePost(Request $request): JsonResponse
     {
         $v = $request->validate([
             'bn_code' => ['required', 'string', 'max:32'],
@@ -244,18 +242,15 @@ final class SeoBridgeController extends Controller
             ],
         ]);
 
-        $storeSeoScore->execute($post);
-
         return response()->json([
             'id' => $post->id,
             'slug' => $post->slug,
             'url' => $post->url,
             'is_published' => (bool) $post->is_published,
-            'seo_score' => $post->fresh()->data['seo_score'] ?? null,
         ], 201);
     }
 
-    public function updatePost(string $slug, Request $request, StoreSeoScore $storeSeoScore): JsonResponse
+    public function updatePost(string $slug, Request $request): JsonResponse
     {
         $post = Post::query()->where('slug', $slug)->firstOrFail();
 
@@ -325,14 +320,12 @@ final class SeoBridgeController extends Controller
         }
 
         $post->fill($updates)->save();
-        $storeSeoScore->execute($post);
 
         return response()->json([
             'id' => $post->id,
             'slug' => $post->slug,
             'url' => $post->url,
             'revisions_count' => count($data['seo_revisions']),
-            'seo_score' => $post->fresh()->data['seo_score'] ?? null,
         ]);
     }
 

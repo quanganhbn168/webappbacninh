@@ -60,12 +60,6 @@ class ArticleController extends FrontendController
         abort_if($isPreview && ! ($viewer instanceof User && $viewer->canAccessPanel(Filament::getPanel('admin'))
             && $viewer->can('view', $article)), 404);
 
-        return $this->articlePage($article, $isPreview);
-    }
-
-    /** The page of one article, also read by the SEO score before the article is saved. */
-    public function articlePage(Post $article, bool $isPreview = false): View
-    {
         // Without a written description, the opening of the text is better than an empty one.
         $description = $article->meta_description ?: data_get($article->data, 'seo.meta_description') ?: $article->excerpt
             ?: Str::limit(trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $article->body_html)), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 155, '…', true);

@@ -10,8 +10,6 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditPost extends EditRecord
 {
-    use AnalyzesSeo;
-
     protected ?bool $hasDatabaseTransactions = true;
 
     protected static string $resource = PostResource::class;
@@ -27,20 +25,12 @@ class EditPost extends EditRecord
         ];
     }
 
-    protected function afterSave(): void
-    {
-        $this->storeSeoScore();
-    }
-
-    /** The form edits only some keys of `data`; the others stay as they are. */
     protected function mutateFormDataBeforeSave(array $data): array
     {
         if (! auth('admin')->user()->can('Publish:Post')) {
             PostResource::getEloquentQuery()->lockForUpdate()->findOrFail($this->getRecord()->id);
             unset($data['user_id'], $data['is_published'], $data['published_at'], $data['is_featured']);
         }
-
-        $data['data'] = array_merge($this->getRecord()->data ?? [], $data['data'] ?? []);
 
         return $data;
     }

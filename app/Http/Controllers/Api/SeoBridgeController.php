@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\Analytics\AnalyticsReports;
 use App\Domain\Analytics\Period;
+use App\Domain\Content\PostFingerprint;
+use App\Domain\Content\PostRevisions;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -13,6 +15,8 @@ use App\Models\User;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -64,7 +68,7 @@ final class SeoBridgeController extends Controller
                 'published_at' => $post->published_at?->toIso8601String(),
                 'updated_at' => $post->updated_at?->toIso8601String(),
                 'qc_certificate_sha256' => $post->data['qc_audit']['article_sha256'] ?? null,
-                'state_sha256' => $this->stateHash($post),
+                'state_sha256' => PostFingerprint::of($post),
             ])
             ->values();
 
@@ -145,7 +149,8 @@ final class SeoBridgeController extends Controller
         $file = $request->file('file');
         $raw = (string) file_get_contents($file->getRealPath());
         $hash8 = substr(hash('sha256', $raw), 0, 8);
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        // From the content, never from the name the caller gave the file.
+        $ext = $file->extension() ?: 'png';
         $base = Str::slug($validated['slug'] ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'seo-image';
         $target = "{$base}-{$hash8}.{$ext}";
 
@@ -248,7 +253,7 @@ final class SeoBridgeController extends Controller
             'slug' => $post->slug,
             'url' => $post->url,
             'is_published' => (bool) $post->is_published,
-            'state_sha256' => $this->stateHash($post->fresh()),
+            'state_sha256' => PostFingerprint::of($post->fresh()),
         ], 201);
     }
 
@@ -258,6 +263,8 @@ final class SeoBridgeController extends Controller
 
         $v = $request->validate([
             'change_reason' => ['required', 'string', 'min:15', 'max:500'],
+            // The text the caller believes it replaces, so nobody's edit is ever overwritten unseen.
+            'expected_state_sha256' => ['required', 'string', 'size:64'],
             'title' => ['sometimes', 'string', 'max:255'],
             'summary' => ['sometimes', 'string', 'max:1000'],
             'content_html' => ['sometimes', 'string', 'min:200'],
@@ -274,82 +281,38 @@ final class SeoBridgeController extends Controller
             'qc_audit.challenger_hard_fails' => ['required', 'integer', 'max:0'],
         ]);
 
-        $data = is_array($post->data) ? $post->data : [];
-        $revisions = is_array($data['seo_revisions'] ?? null) ? $data['seo_revisions'] : [];
-        $revisions[] = [
-            'saved_at' => now()->toIso8601String(),
-            'reason' => $v['change_reason'],
-            'title' => $post->title,
-            'summary' => $post->summary,
-            'meta_title' => $post->meta_title,
-            'meta_description' => $post->meta_description,
-            'meta_keywords' => $post->meta_keywords,
-            'featured_media_id' => $post->featured_media_id,
-            'og_media_id' => $post->og_media_id,
-            'content' => $post->content,
-            'faqs' => $post->faqs,
-        ];
-        $data['seo_revisions'] = array_slice($revisions, -10);
-        $data['qc_audit'] = $v['qc_audit'];
-
-        $updates = ['data' => $data];
-        if (array_key_exists('title', $v)) {
-            $updates['title'] = $v['title'];
-        }
-        if (array_key_exists('summary', $v)) {
-            $updates['summary'] = $v['summary'];
-        }
+        $updates = Arr::only($v, ['title', 'summary', 'featured_media_id', 'og_media_id', 'meta_title', 'meta_description', 'meta_keywords']);
         if (array_key_exists('content_html', $v)) {
             $updates['content'] = $v['content_html'];
         }
         if (array_key_exists('faqs', $v)) {
             $updates['faqs'] = $this->normalizeFaqs($v['faqs']);
         }
-        if (array_key_exists('featured_media_id', $v)) {
-            $updates['featured_media_id'] = $v['featured_media_id'];
-        }
-        if (array_key_exists('og_media_id', $v)) {
-            $updates['og_media_id'] = $v['og_media_id'];
-        }
-        if (array_key_exists('meta_title', $v)) {
-            $updates['meta_title'] = $v['meta_title'];
-        }
-        if (array_key_exists('meta_description', $v)) {
-            $updates['meta_description'] = $v['meta_description'];
-        }
-        if (array_key_exists('meta_keywords', $v)) {
-            $updates['meta_keywords'] = $v['meta_keywords'];
-        }
 
-        $post->fill($updates)->save();
+        return DB::transaction(function () use ($post, $v, $updates): JsonResponse {
+            // Read again under a lock: somebody may be saving it in the admin right now.
+            $post = Post::query()->lockForUpdate()->findOrFail($post->id);
+            $state = PostFingerprint::of($post);
 
-        return response()->json([
-            'id' => $post->id,
-            'slug' => $post->slug,
-            'url' => $post->url,
-            'revisions_count' => count($data['seo_revisions']),
-            'state_sha256' => $this->stateHash($post->fresh()),
-        ]);
-    }
+            if (! hash_equals($state, $v['expected_state_sha256'])) {
+                return response()->json([
+                    'message' => 'Bài trên web đã được sửa sau lần SEO Factory đọc gần nhất, chưa ghi đè gì.',
+                    'state_sha256' => $state,
+                ], 409);
+            }
 
-    /**
-     * Fingerprint of everything an update replaces. SEO Factory compares it with the one from its
-     * last push, so it never updates a post by itself after someone edited it here. Publishing
-     * the post does not change it.
-     */
-    private function stateHash(Post $post): string
-    {
-        return hash('sha256', (string) json_encode([
-            $post->title,
-            $post->summary,
-            $post->content,
-            $post->faqs,
-            $post->featured_media_id,
-            $post->og_media_id,
-            $post->meta_title,
-            $post->meta_description,
-            $post->meta_keywords,
-        ]));
+            $data = PostRevisions::withCurrent($post, $v['change_reason']);
+            $data['qc_audit'] = $v['qc_audit'];
+            $post->fill($updates + ['data' => $data])->save();
+
+            return response()->json([
+                'id' => $post->id,
+                'slug' => $post->slug,
+                'url' => $post->url,
+                'revisions_count' => count($data['seo_revisions']),
+                'state_sha256' => PostFingerprint::of($post->fresh()),
+            ]);
+        });
     }
 
     /**

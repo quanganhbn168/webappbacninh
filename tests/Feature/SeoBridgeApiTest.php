@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Content\PostFingerprint;
+use App\Domain\Content\PostRevisions;
+use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\User;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SeoBridgeApiTest extends TestCase
@@ -182,6 +188,7 @@ class SeoBridgeApiTest extends TestCase
         // PATCH updates content and records revision history
         $patched = $this->withToken($this->token)
             ->patchJson('/api/seo-bridge/v1/posts/'.$slug, [
+                'expected_state_sha256' => $created->json('state_sha256'),
                 'change_reason' => 'Tối ưu Meta Title theo tín hiệu CTR thấp từ Google Search Console ngày 100',
                 'meta_title' => 'Tiêu đề mới tối ưu theo GSC ngày 100',
                 'qc_audit' => [
@@ -217,5 +224,104 @@ class SeoBridgeApiTest extends TestCase
         $this->withToken($this->token)
             ->deleteJson('/api/seo-bridge/v1/posts/'.$slug)
             ->assertStatus(405);
+    }
+
+    public function test_saving_untouched_in_the_admin_is_not_an_edit_but_changing_what_readers_see_is(): void
+    {
+        $post = $this->samplePost();
+        $before = PostFingerprint::of($post);
+
+        Livewire::actingAs($this->admin(), 'admin')->test(EditPost::class, ['record' => $post->id])
+            ->call('save')->assertHasNoFormErrors();
+
+        $saved = $post->fresh();
+        $this->assertNotSame($post->content, $saved->content, 'The editor is expected to rewrite the markup');
+        $this->assertSame($before, PostFingerprint::of($saved));
+
+        foreach ([
+            ['content' => str_replace('5 triệu', '6 triệu', $saved->content)],
+            ['content' => str_replace('/bang-gia', '/lien-he', $saved->content)],
+            ['content' => str_replace('a.webp', 'b.webp', $saved->content)],
+            ['content' => str_replace(['<h2>', '</h2>'], ['<h3>', '</h3>'], $saved->content)],
+            ['faqs' => [['q' => 'Hỏi?', 'a' => '<p>Đáp khác.</p>']]],
+            ['meta_title' => 'Meta khác'],
+            ['featured_media_id' => Media::query()->firstOrFail()->id],
+        ] as $edit) {
+            $this->assertNotSame($before, PostFingerprint::of($saved->replicate()->fill($edit)), (string) json_encode($edit));
+        }
+    }
+
+    public function test_an_update_never_overwrites_a_text_the_caller_has_not_seen(): void
+    {
+        $post = $this->samplePost();
+        $seen = PostFingerprint::of($post);
+        $post->update(['content' => '<p>Anh sửa tay trên web.</p>']);
+
+        $this->patchContent($post, null)->assertJsonValidationErrors('expected_state_sha256');
+        $this->patchContent($post, $seen)->assertStatus(409)->assertJsonPath('state_sha256', PostFingerprint::of($post->fresh()));
+
+        $this->assertSame('<p>Anh sửa tay trên web.</p>', $post->fresh()->content);
+        $this->assertSame([], PostRevisions::of($post->fresh()));
+    }
+
+    public function test_keeps_the_last_three_texts_and_the_admin_can_bring_one_back(): void
+    {
+        $post = $this->samplePost();
+        $post->update(['data' => ['bn_code' => 'BN1']]);
+        for ($round = 1; $round <= 5; $round++) {
+            $this->patchContent($post, PostFingerprint::of($post->fresh()), "Bản số {$round}. ")->assertOk();
+        }
+
+        $kept = PostRevisions::of($post->fresh());
+        $this->assertCount(3, $kept);
+        $this->assertStringContainsString('Bản số 2', $kept[0]['content']);
+        $this->assertStringContainsString('Bản số 4', $kept[2]['content']);
+
+        Livewire::actingAs($this->admin(), 'admin')->test(EditPost::class, ['record' => $post->id])
+            ->callAction('restoreRevision', ['revision' => $kept[1]['saved_at']])
+            ->assertHasNoActionErrors()->assertNotified('Đã khôi phục bản cũ');
+
+        $restored = $post->fresh();
+        $this->assertStringContainsString('Bản số 3', $restored->content);
+        $this->assertSame('BN1', $restored->data['bn_code']);
+        $this->assertCount(3, PostRevisions::of($restored));
+        $this->assertStringContainsString('Bản số 5', PostRevisions::of($restored)[2]['content']);
+    }
+
+    public function test_the_restore_button_is_hidden_without_older_texts(): void
+    {
+        Livewire::actingAs($this->admin(), 'admin')->test(EditPost::class, ['record' => $this->samplePost()->id])
+            ->assertActionHidden('restoreRevision');
+    }
+
+    private function samplePost(): Post
+    {
+        return Post::create([
+            'title' => 'Bài mẫu', 'slug' => 'bai-mau-'.Str::lower(Str::random(8)), 'summary' => 'Tóm tắt', 'meta_title' => 'Meta',
+            'content' => "<h2>Mục một &amp; hai</h2>\n<p>Giá <strong>5 triệu</strong>, xem <a href=\"https://webappbacninh.vn/bang-gia\" title=\"Giá\">bảng giá</a>.</p>\n"
+                ."<figure><img src=\"https://webappbacninh.vn/storage/a.webp\" alt=\"Ảnh bìa có mô tả\" /><figcaption>Chú thích.</figcaption></figure>\n"
+                ."<ul>\n<li>Một</li>\n</ul>\n<table>\n<thead>\n<tr>\n<th align=\"right\">Giá</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>5</td>\n</tr>\n</tbody>\n</table>\n<hr />",
+            'faqs' => [['q' => 'Hỏi?', 'a' => "<p>Đáp.</p>\n<ul>\n<li>Một</li>\n</ul>"]],
+        ])->fresh();
+    }
+
+    private function patchContent(Post $post, ?string $expected, string $text = 'Nội dung mới. '): TestResponse
+    {
+        return $this->withToken($this->token)->patchJson('/api/seo-bridge/v1/posts/'.$post->slug, array_filter([
+            'expected_state_sha256' => $expected,
+            'change_reason' => 'Đẩy lại từ SEO Factory',
+            'content_html' => '<p>'.str_repeat($text, 20).'</p>',
+            'qc_audit' => [
+                'policy_lock_sha256' => str_repeat('a', 64),
+                'article_sha256' => str_repeat('b', 64),
+                'challenger_score' => 95,
+                'challenger_hard_fails' => 0,
+            ],
+        ]));
+    }
+
+    private function admin(): User
+    {
+        return User::whereHas('roles', fn ($query) => $query->where('name', 'super_admin'))->firstOrFail();
     }
 }

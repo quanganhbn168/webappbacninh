@@ -39,22 +39,23 @@
         </section>
     @endif
 
-    @php($websitePlans = $plans->get('website', collect())->take(4)->values())
-    @if ($websitePlans->count() === 4)
+    {{-- The three kinds of website somebody buys; renting one is a way to pay, not a fourth kind. --}}
+    @php($websitePlans = $plans->get('website', collect())->take(3)->values())
+    @if ($websitePlans->count() === 3)
         <section class="section section--soft">
             <div class="container">
                 <x-section-head title="So sánh nhanh các gói Website" lead="Bảng so sánh giúp bạn dễ dàng lựa chọn gói dịch vụ phù hợp nhất." />
                 @php($yes = true)
                 @php($rows = [
-                    ['Thiết kế theo yêu cầu', [$yes, $yes, $yes, $yes]],
-                    ['Chuẩn Responsive (mọi thiết bị)', [$yes, $yes, $yes, $yes]],
-                    ['Tích hợp form liên hệ', [$yes, $yes, $yes, $yes]],
-                    ['Chuẩn SEO cơ bản', [$yes, $yes, $yes, $yes]],
-                    ['Tính năng nâng cao', ['—', 'Theo gói', $yes, $yes]],
-                    ['Tích hợp API / Phần mềm', ['—', '—', 'Theo phạm vi', $yes]],
-                    ['Bảo mật nâng cao', ['—', '—', $yes, $yes]],
-                    ['Hỗ trợ kỹ thuật', ['Theo hợp đồng', '12 tháng', '12 tháng', 'Theo hợp đồng']],
-                    ['Phù hợp với', ['Chiến dịch nhỏ', 'Doanh nghiệp vừa', 'Doanh nghiệp phát triển', 'Nghiệp vụ riêng / WebApp']],
+                    ['Thiết kế theo yêu cầu', ['Theo gói', $yes, $yes]],
+                    ['Chuẩn Responsive (mọi thiết bị)', [$yes, $yes, $yes]],
+                    ['Tích hợp form liên hệ', [$yes, $yes, $yes]],
+                    ['Chuẩn SEO cơ bản', [$yes, $yes, $yes]],
+                    ['Tính năng nâng cao', ['—', 'Theo gói', $yes]],
+                    ['Tích hợp API / Phần mềm', ['—', '—', $yes]],
+                    ['Bảo mật nâng cao', ['—', '—', $yes]],
+                    ['Hỗ trợ kỹ thuật', ['Theo hợp đồng', '12 tháng', 'Theo hợp đồng']],
+                    ['Phù hợp với', ['Chiến dịch quảng cáo', 'Doanh nghiệp vừa', 'Nghiệp vụ riêng / WebApp']],
                 ])
                 <div class="table-responsive rounded-3 border">
                     <table class="table compare-table">

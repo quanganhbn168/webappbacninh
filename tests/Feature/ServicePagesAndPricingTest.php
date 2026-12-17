@@ -188,9 +188,47 @@ class ServicePagesAndPricingTest extends TestCase
         (new PricingPlanSeeder)->linkServices();
         (new PricingPlanSeeder)->linkServices();
 
-        $this->assertSame(['Landing Page', 'Landing cơ bản', 'Landing quảng cáo'], $landing->plans()->pluck('name')->all());
+        $this->assertSame(['Theo khung có sẵn', 'Gói 10 trang theo khung', 'Gói 30 trang theo khung', 'Thiết kế riêng'], $landing->plans()->pluck('name')->all());
         $this->assertSame(['Website Doanh nghiệp B2B', 'Website Cao cấp / Hệ thống'], $business->plans()->pluck('name')->all());
-        $this->get($landing->url)->assertSee('Từ 6.000.000đ')->assertSee('Từ 9.000.000đ');
+        $this->get($landing->url)->assertSee('3.000.000đ/trang')->assertSee('20.000.000đ')->assertSee('54.000.000đ')->assertSee('Từ 3.500.000đ/trang');
+    }
+
+    public function test_every_price_is_one_starting_point_so_no_budget_falls_between_two_plans(): void
+    {
+        $prices = PricingPlan::query()->active()->pluck('price', 'name');
+        $this->assertNotEmpty($prices);
+        foreach ($prices as $name => $price) {
+            $this->assertDoesNotMatchRegularExpression('/\d.*(?:–|-|đến).*\d/u', $price, $name);
+        }
+
+        // An extra of the price page is the same service as the plans: it cannot start below the cheapest one.
+        $amount = fn (PricingPlan $plan): int => (int) preg_replace('/\D/', '', $plan->price);
+        foreach (['Hosting Website' => 'hosting', 'Chăm sóc Website' => 'care'] as $extra => $group) {
+            $cheapest = PricingPlan::query()->inGroup($group)->get()->min($amount);
+            $this->assertSame($cheapest, $amount(PricingPlan::query()->inGroup('addon')->where('name', $extra)->firstOrFail()), $extra);
+        }
+    }
+
+    public function test_the_rental_page_shows_the_price_of_the_price_table(): void
+    {
+        $service = Service::query()->where('slug', 'thue-website-tron-goi')->firstOrFail();
+
+        $this->assertSame('Từ 1.500.000đ/tháng', $service->price_label);
+        $this->get($service->url)->assertOk()->assertSee('Từ 1.500.000đ/tháng');
+    }
+
+    public function test_the_comparison_shows_each_plan_its_own_column(): void
+    {
+        $html = $this->get(route('pricing'))->assertOk()->getContent();
+        preg_match('#<table class="table compare-table">.*?</table>#s', $html, $table);
+        preg_match_all('#<th scope="col"[^>]*>(.*?)</th>#s', $table[0], $heads);
+        preg_match('#Phù hợp với</th>(.*?)</tr>#s', $table[0], $row);
+        preg_match_all('#<td>(.*?)</td>#s', $row[1], $cells);
+
+        $this->assertSame(
+            ['Landing Page' => 'Chiến dịch quảng cáo', 'Website Doanh nghiệp B2B' => 'Doanh nghiệp vừa', 'Website Cao cấp / Hệ thống' => 'Nghiệp vụ riêng / WebApp'],
+            array_combine(array_slice($heads[1], 1), array_map(trim(...), $cells[1])),
+        );
     }
 
     public function test_a_project_cost_shows_on_its_page_and_card_and_is_hidden_when_empty(): void

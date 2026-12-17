@@ -112,7 +112,7 @@
         <section class="section section--cream" id="bang-gia">
             <div class="container">
                 <x-section-head eyebrow="Mức đầu tư tham khảo" title="Chọn theo phạm vi thực tế" lead="Chi phí cuối cùng được xác định sau khi chốt dữ liệu, chức năng và tiến độ." center />
-                <div class="row g-4 row-cols-1 row-cols-md-{{ min(3, $service->plans->count()) }} justify-content-center">
+                <div class="row g-4 row-cols-1 {{ $service->plans->count() === 4 ? 'row-cols-md-2 row-cols-xl-4' : 'row-cols-md-'.min(3, $service->plans->count()) }} justify-content-center">
                     @foreach ($service->plans as $plan)
                         <div class="col"><x-card.package :plan="$plan" :number="$loop->iteration" /></div>
                     @endforeach

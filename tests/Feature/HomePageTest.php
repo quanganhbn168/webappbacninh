@@ -55,7 +55,7 @@ class HomePageTest extends TestCase
 
         $this->assertStringContainsString('Hạ tầng &amp; Bảo trì định kỳ', $prices);
         $this->assertStringContainsString('Thiết kế Website &amp; WaaS', $prices);
-        foreach (['600.000đ', '1.200.000đ', '2.500.000đ', '3.500.000 – 5.000.000đ', '10.000.000 – 15.000.000đ', '22.000.000đ', '1.500.000 – 2.500.000đ'] as $price) {
+        foreach (['600.000đ', '1.200.000đ', '2.500.000đ', '3.000.000đ', '10.000.000đ', '22.000.000đ', '1.500.000đ'] as $price) {
             $this->assertStringContainsString($price, $prices);
         }
         $this->assertStringContainsString('chưa bao gồm thuế VAT', $prices);

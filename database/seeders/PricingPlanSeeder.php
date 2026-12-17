@@ -12,16 +12,23 @@ class PricingPlanSeeder extends Seeder
 {
     /** Table plans each service page shows from the start. */
     private const SERVICE_PLANS = [
-        'landing-page' => ['Landing Page'],
+        'landing-page' => [],
         'website-doanh-nghiep' => ['Website Doanh nghiệp B2B', 'Website Cao cấp / Hệ thống'],
+        'thue-website-tron-goi' => ['Thuê Website trọn gói (WaaS)'],
     ];
 
-    /** The landing page offers above the one in the shared table. */
+    private const FRAMEWORK = ['Giỏ hàng, voucher, đặt hàng COD', 'Làm trong 3 ngày một trang', 'Sửa 2 lần', 'Chưa gồm hosting và tên miền'];
+
+    /** What the "Landing Page" row of the shared table sums up, shown one by one on the landing page service. */
     private const LANDING_PLANS = [
-        ['name' => 'Landing cơ bản', 'price' => '6.000.000đ', 'summary' => 'Một trang đích rõ thông tin và form đăng ký.',
-            'features' => ['Thiết kế responsive', 'Tối đa 8 section', 'Form lead', 'SEO và chia sẻ cơ bản']],
-        ['name' => 'Landing quảng cáo', 'price' => '9.000.000đ', 'summary' => 'Tập trung chuyển đổi và đo lường chiến dịch.',
-            'features' => ['Nội dung theo hành trình', 'Tracking và UTM', 'CTA cố định', 'Tối ưu tốc độ'], 'is_featured' => true, 'badge' => 'Được quan tâm'],
+        ['name' => 'Theo khung có sẵn', 'price' => '3.000.000đ', 'price_suffix' => '/trang', 'summary' => 'Cần một trang để chạy quảng cáo ngay.',
+            'features' => self::FRAMEWORK],
+        ['name' => 'Gói 10 trang theo khung', 'price' => '20.000.000đ', 'summary' => 'Chạy nhiều sản phẩm hoặc thử nhiều mẫu quảng cáo.',
+            'features' => self::FRAMEWORK, 'is_featured' => true, 'badge' => 'Tiết kiệm 10 triệu'],
+        ['name' => 'Gói 30 trang theo khung', 'price' => '54.000.000đ', 'summary' => 'Tiết kiệm 36 triệu so với làm lẻ từng trang.',
+            'features' => self::FRAMEWORK],
+        ['name' => 'Thiết kế riêng', 'price_prefix' => 'Từ', 'price' => '3.500.000đ', 'price_suffix' => '/trang', 'summary' => 'Giao diện làm riêng theo thương hiệu và chiến dịch.',
+            'features' => ['Thiết kế theo yêu cầu', 'Tối ưu hiển thị đa thiết bị', 'Tích hợp form, tracking']],
     ];
 
     /**
@@ -58,7 +65,7 @@ class PricingPlanSeeder extends Seeder
                 foreach (self::LANDING_PLANS as $order => $plan) {
                     $plans->push(PricingPlan::query()->firstOrCreate(
                         ['name' => $plan['name'], 'show_in_table' => false],
-                        $plan + ['price_prefix' => 'Từ', 'cta_label' => 'Nhận báo giá', 'order' => 100 + $order, 'is_active' => true],
+                        $plan + ['cta_label' => 'Nhận báo giá', 'order' => 100 + $order, 'is_active' => true],
                     )->id);
                 }
             }
@@ -73,13 +80,17 @@ class PricingPlanSeeder extends Seeder
     public function plans(): array
     {
         return [
-            ['group' => 'website', 'name' => 'Landing Page', 'price' => '3.500.000 – 5.000.000đ',
-                'features' => ['Thiết kế theo yêu cầu', 'Tối ưu hiển thị đa thiết bị', 'Tích hợp form, tracking', 'Bàn giao nhanh']],
-            ['group' => 'website', 'name' => 'Website Doanh nghiệp B2B', 'price' => '10.000.000 – 15.000.000đ', 'is_featured' => true, 'badge' => 'Phổ biến nhất',
+            ['group' => 'website', 'name' => 'Landing Page', 'price_prefix' => 'Từ', 'price' => '3.000.000đ', 'price_suffix' => '/trang',
+                'summary' => 'Một trang cho một chiến dịch, sản phẩm hoặc sự kiện.',
+                'features' => ['Dựng theo khung có sẵn hoặc thiết kế riêng', 'Tối ưu hiển thị đa thiết bị', 'Tích hợp form, tracking', 'Tiết kiệm hơn với gói 10 và 30 trang']],
+            ['group' => 'website', 'name' => 'Website Doanh nghiệp B2B', 'price_prefix' => 'Từ', 'price' => '10.000.000đ', 'is_featured' => true, 'badge' => 'Phổ biến nhất',
+                'summary' => 'Giới thiệu công ty, sản phẩm và nhận yêu cầu báo giá. Chi phí tăng theo số trang và tính năng.',
                 'features' => ['Giao diện chuẩn nhận diện thương hiệu', 'Cấu trúc SEO kỹ thuật và Schema', 'Dễ dàng quản trị', 'Hỗ trợ 12 tháng']],
             ['group' => 'website', 'name' => 'Website Cao cấp / Hệ thống', 'price_prefix' => 'Từ', 'price' => '22.000.000đ',
+                'summary' => 'Khi website cần nối phần mềm, API hoặc chạy theo quy trình riêng.',
                 'features' => ['Theo yêu cầu riêng', 'Tích hợp phần mềm, API', 'Bảo mật & hiệu năng cao', 'Hỗ trợ lâu dài']],
-            ['group' => 'website', 'name' => 'Thuê Website trọn gói (WaaS)', 'price' => '1.500.000 – 2.500.000đ', 'price_suffix' => '/tháng',
+            ['group' => 'website', 'name' => 'Thuê Website trọn gói (WaaS)', 'price_prefix' => 'Từ', 'price' => '1.500.000đ', 'price_suffix' => '/tháng',
+                'summary' => 'Trả theo tháng, không cần đầu tư lớn lúc đầu.',
                 'features' => ['Bộ khung chuẩn ngành, triển khai nhanh', 'Đã gồm hạ tầng và vận hành', 'Không tốn chi phí đầu tư ban đầu lớn', 'Hỗ trợ chỉnh sửa nội dung']],
             ['group' => 'software', 'name' => 'CRM & Phần mềm theo yêu cầu', 'price' => 'Liên hệ', 'cta_label' => 'Nhận báo giá',
                 'summary' => 'Báo giá theo phạm vi nghiệp vụ',
@@ -102,11 +113,11 @@ class PricingPlanSeeder extends Seeder
             ['group' => 'care', 'name' => 'Bảo trì Toàn diện', 'price' => '2.500.000đ', 'price_suffix' => '/tháng',
                 'summary' => 'Phù hợp doanh nghiệp chạy quảng cáo và cần SEO kỹ thuật ổn định.',
                 'features' => ['Toàn bộ gói Tiêu chuẩn', 'Tối ưu tốc độ và SEO kỹ thuật', 'Báo cáo hằng tháng', 'Ưu tiên hỗ trợ']],
-            ['group' => 'addon', 'name' => 'Hosting Website', 'icon' => 'server', 'price_prefix' => 'Từ', 'price' => '500.000đ', 'price_suffix' => '/năm',
+            ['group' => 'addon', 'name' => 'Hosting Website', 'icon' => 'server', 'price_prefix' => 'Từ', 'price' => '1.500.000đ', 'price_suffix' => '/năm',
                 'summary' => 'Tốc độ cao, ổn định, bảo mật dữ liệu, sao lưu định kỳ.'],
             ['group' => 'addon', 'name' => 'Tên miền & Email', 'icon' => 'globe', 'price_prefix' => 'Từ', 'price' => '350.000đ', 'price_suffix' => '/năm',
                 'summary' => 'Đăng ký tên miền, email doanh nghiệp chuyên nghiệp.'],
-            ['group' => 'addon', 'name' => 'Chăm sóc Website', 'icon' => 'shield-check', 'price_prefix' => 'Từ', 'price' => '500.000đ', 'price_suffix' => '/tháng',
+            ['group' => 'addon', 'name' => 'Chăm sóc Website', 'icon' => 'shield-check', 'price_prefix' => 'Từ', 'price' => '600.000đ', 'price_suffix' => '/tháng',
                 'summary' => 'Cập nhật nội dung, backup, kiểm tra bảo mật định kỳ.'],
             ['group' => 'hosting_addon', 'name' => 'Tên miền', 'icon' => 'globe', 'price' => 'Theo giá thị trường'],
             ['group' => 'hosting_addon', 'name' => 'Email doanh nghiệp', 'icon' => 'mail', 'price_prefix' => 'Từ', 'price' => '50.000đ', 'price_suffix' => '/tháng'],

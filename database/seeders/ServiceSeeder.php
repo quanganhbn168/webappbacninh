@@ -248,7 +248,7 @@ class ServiceSeeder extends Seeder
                 'highlight' => 'Dùng cho quảng cáo, tuyển sinh, sự kiện và dịch vụ trọng điểm.',
                 'description' => 'Một trang đích được xây theo luồng thuyết phục rõ ràng, giúp khách hàng hiểu lợi ích, xem bằng chứng và để lại thông tin hoặc liên hệ ngay.',
                 'icon' => 'target',
-                'timeline' => '7 - 15 ngày',
+                'timeline' => 'Từ 3 ngày',
                 'cta' => 'Nhận bố cục landing page',
                 'need_value' => 'Thiết kế landing page',
                 'meta_title' => 'Thiết kế landing page tại Bắc Ninh',

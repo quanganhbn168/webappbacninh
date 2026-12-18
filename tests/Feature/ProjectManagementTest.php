@@ -21,6 +21,9 @@ class ProjectManagementTest extends TestCase
 {
     use DatabaseTransactions;
 
+    /** The delivered project the seeder keeps: it has a gallery of real images. */
+    private const HGTRIP = 'thiet-ke-website-du-lich-hgtrip-nen-tang-gioi-thieu-tour-va-dat-dich-vu-du-lich-truc-tuyen';
+
     public function test_admin_created_project_is_listed_with_its_group_and_has_a_detail_page(): void
     {
         $suffix = Str::lower(Str::random(6));
@@ -101,7 +104,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_project_images_are_served_as_webp_sized_for_the_frame(): void
     {
-        $project = Project::query()->where('slug', 'website-doanh-nghiep-san-xuat')->firstOrFail();
+        $project = Project::query()->where('slug', self::HGTRIP)->firstOrFail();
         $media = $project->gallery_media->first();
 
         $slide = $project->slides[0];
@@ -117,7 +120,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_the_site_name_is_added_to_the_seo_title_once(): void
     {
-        $project = Project::query()->where('slug', 'website-doanh-nghiep-san-xuat')->firstOrFail();
+        $project = Project::query()->where('slug', self::HGTRIP)->firstOrFail();
         $name = site_config('name');
         $title = fn (): string => '<title>'.e($this->get(route('projects.show', $project->slug))->viewData('pageTitle')).'</title>';
 
@@ -134,7 +137,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_projects_can_be_shown_and_featured_from_the_list(): void
     {
-        $project = Project::query()->where('slug', 'website-doanh-nghiep-san-xuat')->firstOrFail();
+        $project = Project::query()->where('slug', self::HGTRIP)->firstOrFail();
 
         Livewire::actingAs($this->admin(), 'admin')->test(ListProjects::class)
             ->assertTableColumnDoesNotExist('year')

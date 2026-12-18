@@ -1,0 +1,142 @@
+[
+    {
+        "category_slug": "dich-vu",
+        "category_name": "Website dịch vụ",
+        "image": "projects-fa841e164b476d01.webp",
+        "title": "Website dịch vụ xe và hành trình du lịch CamKheTravel",
+        "excerpt": "Website giới thiệu dịch vụ xe, đội xe, xe cưới và nhận yêu cầu báo giá chuyến đi.",
+        "link": "https://camkhetravel.vn/",
+        "year": 2026,
+        "client": "CamKheTravel",
+        "solution": "<p>Website giới thiệu dịch vụ xe và hành trình du lịch tại Phú Thọ, đặt trọng tâm vào việc nhận yêu cầu chuyến đi riêng và xe cưới.</p><p>Các hạng mục chính:</p><ul><li><strong>Dịch vụ và đội xe.</strong> Trang giới thiệu từng dịch vụ và các dòng xe.</li><li><strong>Xe cưới.</strong> Mục riêng cho dịch vụ xe cưới.</li><li><strong>Biểu mẫu chuyến đi.</strong> Nhập điểm đón, điểm đến, ngày đi và số khách để nhận báo giá.</li><li><strong>Tin tức.</strong> Chuyên mục bài viết.</li></ul><p>Giải pháp:</p><ul><li>Hero kèm biểu mẫu chuyến đi ngay đầu trang để khách gửi yêu cầu nhanh.</li><li>Trang quản trị Filament để chủ website tự cập nhật nội dung.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Dịch vụ và đội xe",
+            "Xe cưới",
+            "Biểu mẫu chuyến đi",
+            "Tin tức"
+        ],
+        "is_featured": true,
+        "order": 15
+    },
+    {
+        "category_slug": "dich-vu",
+        "category_name": "Website dịch vụ",
+        "image": "projects-b167d7979683217b.webp",
+        "title": "Website xe ghép Cẩm Khê Xanh",
+        "excerpt": "Website giới thiệu tuyến xe ghép Hà Nội - Việt Trì - Cẩm Khê - Yên Lập, có bảng giá, so sánh và nút gọi đặt xe.",
+        "link": "https://xeghepcamkhexanh.com/",
+        "year": 2026,
+        "client": "Xe Ghép Cẩm Khê Xanh",
+        "solution": "<p>Website một trang bán dịch vụ xe ghép tuyến Hà Nội - Việt Trì - Cẩm Khê - Yên Lập, nhấn mạnh gọi điện và chat Zalo để đặt xe.</p><p>Các hạng mục chính:</p><ul><li><strong>Giới thiệu và so sánh.</strong> Trình bày dịch vụ và so sánh với các lựa chọn khác.</li><li><strong>Bảng giá.</strong> Bảng giá theo tuyến.</li><li><strong>Hỏi đáp.</strong> Mục câu hỏi thường gặp.</li><li><strong>Tin tức.</strong> Chuyên mục bài viết.</li></ul><p>Giải pháp:</p><ul><li>Nút gọi và chat Zalo cố định, luôn nằm trong tầm tay khách.</li><li>Trang quản trị dùng Livewire và Blade.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Giới thiệu và so sánh",
+            "Bảng giá",
+            "Hỏi đáp",
+            "Tin tức"
+        ],
+        "is_featured": true,
+        "order": 25
+    },
+    {
+        "category_slug": "doanh-nghiep",
+        "category_name": "Website doanh nghiệp",
+        "image": "projects-79a278f837be1c0e.webp",
+        "title": "Website giải pháp POS, camera và hạ tầng công nghệ CNETPOS",
+        "excerpt": "Website doanh nghiệp giới thiệu giải pháp, dịch vụ, dự án và sản phẩm, có tra cứu bảo hành và hai ngôn ngữ.",
+        "link": "https://cnetpos.vn/",
+        "year": 2026,
+        "client": "CNETPOS",
+        "solution": "<p>Website doanh nghiệp của CNETPOS: giải pháp POS, camera và hạ tầng mạng cho doanh nghiệp, kèm danh mục sản phẩm và tin tức.</p><p>Các hạng mục chính:</p><ul><li><strong>Giải pháp, dịch vụ, dự án.</strong> Các mục giới thiệu năng lực của công ty.</li><li><strong>Sản phẩm.</strong> Danh mục thiết bị POS, camera, mạng, thiết bị văn phòng.</li><li><strong>Tra cứu bảo hành.</strong> Khách tự tra thông tin bảo hành.</li><li><strong>Hai ngôn ngữ.</strong> Chuyển đổi giữa các ngôn ngữ.</li></ul><p>Giải pháp:</p><ul><li>Banner trình chiếu và dải logo đối tác ngay trang chủ.</li><li>Trang quản trị Filament để chủ website tự cập nhật nội dung.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Giải pháp, dịch vụ, dự án",
+            "Sản phẩm",
+            "Tra cứu bảo hành",
+            "Hai ngôn ngữ"
+        ],
+        "is_featured": true,
+        "order": 35
+    },
+    {
+        "category_slug": "phan-mem",
+        "category_name": "Phần mềm quản lý",
+        "image": "projects-fefe534cc54260cf.webp",
+        "title": "Hệ thống ERP/CRM CNETPOS",
+        "excerpt": "Hệ thống quản lý phiếu việc, khách hàng, báo giá, bán hàng, kho và tiền cho đội kỹ thuật và kinh doanh, giao diện React dùng shadcn/ui.",
+        "link": null,
+        "year": 2026,
+        "client": "CNETPOS",
+        "solution": "<p>Hệ thống ERP/CRM của CNETPOS gồm giao diện web viết bằng React với shadcn/ui, gọi API Laravel. Hệ thống quản lý phiếu việc kỹ thuật, khách hàng, báo giá, đơn bán, kho, đối chiếu tiền và theo dõi công nợ.</p><p>Các hạng mục chính:</p><ul><li><strong>Công việc.</strong> Phiếu việc, điều phối, cần duyệt, yêu cầu hỗ trợ, thiết bị và tem QR.</li><li><strong>Bán hàng.</strong> Khách hàng, lead, báo giá, đơn bán.</li><li><strong>Kho.</strong> Tồn kho, yêu cầu lấy hàng, phiếu nhập kho, chuyển kho, kiểm kê, hàng thu hồi.</li><li><strong>Tiền.</strong> Tiền mặt chưa xác nhận nộp, đối chiếu chuyển khoản, công nợ quá hạn.</li></ul><p>Giải pháp:</p><ul><li>Dashboard theo kỳ báo cáo: doanh thu, đã thu, khách đang nợ và các việc cần xử lý trong ngày.</li><li>API Laravel dùng chung cho web, PWA và ứng dụng di động.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Công việc",
+            "Bán hàng",
+            "Kho",
+            "Tiền"
+        ],
+        "is_featured": true,
+        "order": 325
+    },
+    {
+        "category_slug": "landing-page",
+        "category_name": "Landing page",
+        "image": "projects-3e1a75edc8109bbc.webp",
+        "title": "Landing page máy lọc không khí mini Fresh Air",
+        "excerpt": "Landing page bán máy lọc không khí mini để bàn: giá ưu đãi, voucher, combo quà tặng, thông số kỹ thuật, đánh giá khách hàng và form đăng ký tư vấn.",
+        "link": "https://nhatquangia.io.vn/may-loc-khong-khi-de-ban-fresh-air",
+        "year": 2026,
+        "client": "Nhất Quán Gia",
+        "solution": "<p>Landing page một sản phẩm cho Nhất Quán Gia, dẫn khách đi từ lợi ích (lọc bụi mịn, khử mùi, vận hành êm, nhỏ gọn) đến giá ưu đãi và đặt mua.</p><p>Các hạng mục chính:</p><ul><li><strong>Hero và thanh mua hàng cố định.</strong> Thông điệp chính, các lợi ích nổi bật, giá gốc, giá giảm và nút mua luôn hiện khi cuộn trang.</li><li><strong>Thông số và hình ảnh thực tế.</strong> Bộ ảnh sản phẩm, thông số kỹ thuật, cơ chế lọc HEPA kết hợp than hoạt tính.</li><li><strong>Ưu đãi.</strong> Voucher, combo quà tặng kèm, hình thức thanh toán và mua lẻ lõi lọc.</li><li><strong>Đánh giá và đăng ký tư vấn.</strong> Đánh giá khách hàng, lý do chọn thương hiệu và form đăng ký tư vấn miễn phí.</li></ul><p>Giải pháp:</p><ul><li>Một trang duy nhất, nội dung sắp theo hành trình quyết định mua.</li><li>Thanh mua hàng cố định giữ nút đặt mua trong tầm mắt.</li><li>Form đăng ký tư vấn để thu thông tin khách.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Hero và thanh mua hàng cố định",
+            "Thông số và hình ảnh thực tế",
+            "Ưu đãi",
+            "Đánh giá và đăng ký tư vấn"
+        ],
+        "is_featured": true,
+        "order": 655
+    },
+    {
+        "category_slug": "landing-page",
+        "category_name": "Landing page",
+        "image": "projects-ba7305b2c7876cb4.webp",
+        "title": "Landing page sữa tắm PONPON hương hoa hồng",
+        "excerpt": "Landing page sữa tắm PONPON 850ml: công dụng, thành phần nổi bật, hướng dẫn sử dụng, đánh giá, hỏi đáp và giỏ hàng đặt mua ngay trên trang.",
+        "link": "https://nhatquangia.io.vn/sua-tam-ponpon",
+        "year": 2026,
+        "client": "Nhất Quán Gia",
+        "solution": "<p>Landing page sản phẩm sữa tắm PONPON cho Nhất Quán Gia, giao diện tông hồng theo nhận diện sản phẩm, có giỏ hàng và đặt mua ngay trên trang.</p><p>Các hạng mục chính:</p><ul><li><strong>Hero và giá ưu đãi.</strong> Thông điệp sản phẩm, giá gốc, mức giảm và nút đặt mua.</li><li><strong>Công dụng và thành phần.</strong> Ba điều làm nên sản phẩm, danh sách thành phần nổi bật và hình ảnh thực tế.</li><li><strong>Hướng dẫn, đánh giá, hỏi đáp.</strong> Cách dùng, thông tin sản phẩm, khách hàng nói gì và câu hỏi thường gặp.</li><li><strong>Đặt hàng.</strong> Giỏ hàng và màn hình xác nhận đã nhận đơn ngay trên trang.</li></ul><p>Giải pháp:</p><ul><li>Màu sắc và kiểu chữ bám theo bao bì sản phẩm.</li><li>Đặt hàng ngay trên trang, không chuyển sang trang khác.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Hero và giá ưu đãi",
+            "Công dụng và thành phần",
+            "Hướng dẫn, đánh giá, hỏi đáp",
+            "Đặt hàng"
+        ],
+        "is_featured": true,
+        "order": 665
+    },
+    {
+        "category_slug": "landing-page",
+        "category_name": "Landing page",
+        "image": "projects-6a1d7588d5a04e3e.webp",
+        "title": "Landing page kem đánh răng Crest 3D White Brilliance",
+        "excerpt": "Landing page bán kem đánh răng Crest 3D White Brilliance: ba phiên bản màu, lộ trình 5 ngày, so sánh, đánh giá, gói 3 hộp và form đặt hàng COD. Giao diện đã xong, phần backend đang làm.",
+        "link": null,
+        "year": 2026,
+        "client": "Nhất Quán Gia",
+        "solution": "<p>Landing page một sản phẩm cho Nhất Quán Gia, dựng theo theme template với hiệu ứng cuộn mượt (Lenis, GSAP). <strong>Trạng thái:</strong> phần giao diện đã hoàn thiện; backend nhận đơn chưa xong nên form đặt hàng chưa kết nối.</p><p>Các hạng mục chính:</p><ul><li><strong>Hero và nỗi đau khách hàng.</strong> Thông điệp chính, bốn vấn đề răng miệng thường gặp.</li><li><strong>Ba phiên bản màu.</strong> Xanh dương, tím, xanh lá, mỗi bản có mô tả riêng.</li><li><strong>Công nghệ, lộ trình 5 ngày, so sánh.</strong> Giải thích công nghệ làm sạch, lộ trình thay đổi theo ngày và bảng so sánh.</li><li><strong>Đánh giá, bảng giá, đặt hàng.</strong> Đánh giá khách hàng, gói 3 hộp tiết kiệm, form đặt hàng thanh toán khi nhận hàng và câu hỏi thường gặp.</li></ul><p>Giải pháp:</p><ul><li>Giao diện tách module, form gửi đến /api/orders để nối backend.</li><li>Backend nhận đơn là phần còn lại, chưa kết nối.</li></ul>",
+        "results": [],
+        "deliverables": [
+            "Hero và nỗi đau khách hàng",
+            "Ba phiên bản màu",
+            "Công nghệ, lộ trình 5 ngày, so sánh",
+            "Đánh giá, bảng giá, đặt hàng"
+        ],
+        "is_featured": true,
+        "order": 675
+    }
+]

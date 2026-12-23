@@ -6,6 +6,7 @@ use App\Domain\Pages\SitePages;
 use App\Models\Page;
 use App\Models\PricingPlan;
 use App\Models\Project;
+use App\Models\ProjectCategory;
 use App\Models\Service;
 use App\Support\Icons;
 use Closure;
@@ -14,21 +15,32 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * What an AI may change on the site, with the limits of the admin forms. Whatever is not listed
- * here cannot be changed this way: addresses, pictures, articles, settings and accounts.
+ * here cannot be changed this way: addresses, articles, settings and accounts. Nothing is ever deleted.
  */
 final class ContentTypes
 {
+    /** The key of an entry that is not on the site yet. */
+    public const NEW = 'new';
+
+    /** What can be added: the fields it cannot do without, and what holds when the AI says nothing about it. */
+    private const ADDABLE = [
+        'project' => [
+            'required' => ['title', 'excerpt', 'project_category_id'],
+            'defaults' => ['is_active' => true, 'is_featured' => false, 'order' => 0],
+        ],
+    ];
+
     /** @var array<string, array{name: string, model: class-string<Model>, title: string, key: string, shown: array<int, string>, note: string}> */
     private const TYPES = [
         'project' => [
             'name' => 'Dự án', 'model' => Project::class, 'title' => 'title', 'key' => 'id',
             'shown' => ['is_active', 'is_featured', 'order', 'client'],
-            'note' => 'Xếp dự án is_featured trước, rồi tới order nhỏ trước. Dự án đứng đầu nằm ở ô "Dự án nổi bật" của trang Dự án, 3 dự án đầu hiện ở trang chủ. Dự án ẩn thì địa chỉ của nó dẫn về trang Dự án.',
+            'note' => 'Xếp dự án is_featured trước, rồi tới order nhỏ trước. Dự án đứng đầu nằm ở ô "Dự án nổi bật" của trang Dự án, 3 dự án đầu hiện ở trang chủ. Dự án ẩn thì địa chỉ của nó dẫn về trang Dự án. image_id là ảnh trên thẻ và ảnh khi chia sẻ, nên ngang 16:10, rộng từ 1440px. gallery là bộ ảnh ở trang chi tiết, ảnh đầu mở đầu, nên rộng từ 1600px. Thêm dự án thì dùng key new, địa chỉ tự sinh từ tên; thiếu image_id thì thẻ hiện ảnh minh hoạ chung.',
         ],
         'service' => [
             'name' => 'Dịch vụ', 'model' => Service::class, 'title' => 'title', 'key' => 'id',
             'shown' => ['is_active', 'order', 'card_title'],
-            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content.',
+            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content. image_id là ảnh đại diện, nên ngang 16:10, rộng từ 1200px. secondary_image_id là ảnh phụ giữa trang, khung dẹt khoảng 16:7.',
         ],
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
@@ -38,7 +50,7 @@ final class ContentTypes
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',
             'shown' => ['banner_title', 'meta_title'],
-            'note' => 'Chỉ sửa được tiêu đề, phần mở đầu và phần hiện trên Google. banner_title là tiêu đề lớn (H1), banner_highlight là phần nối tiếp in màu vàng. Để trống meta thì trang dùng câu mặc định.',
+            'note' => 'Chỉ sửa được tiêu đề, phần mở đầu, ảnh đầu trang và phần hiện trên Google. banner_title là tiêu đề lớn (H1), banner_highlight là phần nối tiếp in màu vàng. Để trống meta thì trang dùng câu mặc định. banner_image_id là ảnh bên phải tiêu đề, nên nền sáng, tỷ lệ 4:3. og_image_id là ảnh khi chia sẻ link, tỷ lệ 1.91:1, để trống thì dùng ảnh đầu trang.',
         ],
     ];
 
@@ -71,12 +83,27 @@ final class ContentTypes
     {
         $about = self::get($type);
         $found = match (true) {
+            $key === self::NEW && self::forNew($type) !== null => new $about['model'],
             $type === 'page' && isset(SitePages::PAGES[$key]) => self::page($key, $lock),
             $type !== 'page' && ctype_digit($key) => $about['model']::query()->when($lock, fn ($query) => $query->lockForUpdate())->find((int) $key),
             default => null,
         };
 
         return $found ?? throw new ContentChangeRefused("Không có {$about['name']} nào mang key '{$key}'.");
+    }
+
+    /** @return array{required: array<int, string>, defaults: array<string, mixed>}|null null: nothing of this type can be added */
+    public static function forNew(string $type): ?array
+    {
+        return self::ADDABLE[$type] ?? null;
+    }
+
+    /** The same thing asked for twice would stand on the site twice. */
+    public static function exists(string $type, string $title): bool
+    {
+        $about = self::get($type);
+
+        return $about['model']::query()->where($about['title'], $title)->exists();
     }
 
     public static function key(string $type, Model $record): string
@@ -97,16 +124,16 @@ final class ContentTypes
         return $of === '' ? $title : "{$of}: {$title}";
     }
 
-    /** The page visitors see; a price has none of its own. */
+    /** The page visitors see; a price has none of its own, a project gets one when it is added. */
     public static function url(Model $record): ?string
     {
-        return $record instanceof PricingPlan ? null : $record->getAttribute('url');
+        return $record instanceof PricingPlan || ($record instanceof Project && ! $record->exists) ? null : $record->getAttribute('url');
     }
 
     /**
-     * The fields of a type: what each one is, and what it accepts.
+     * The fields of a type: what each one is, and what it accepts. A picture field holds numbers of the media library.
      *
-     * @return array<string, array{label: string, rules: array<string, array<int, mixed>>}>
+     * @return array<string, array{label: string, rules: array<string, array<int, mixed>>, options?: array<int, string>, picture?: true}>
      */
     public static function fields(string $type): array
     {
@@ -116,6 +143,11 @@ final class ContentTypes
             'project' => [
                 'title' => self::text('Tên dự án', required: true),
                 'excerpt' => self::text('Mô tả ngắn', 2000, required: true),
+                'project_category_id' => self::projectCategory(),
+                'image_id' => self::picture('Ảnh đại diện'),
+                'gallery' => ['label' => 'Bộ ảnh dự án', 'picture' => true, 'rules' => [
+                    '' => ['nullable', 'list', 'max:30'], '.*' => ['required', 'integer', 'distinct', Pictures::inLibrary()],
+                ]],
                 'client' => self::text('Khách hàng'),
                 'year' => ['label' => 'Năm', 'rules' => ['' => ['nullable', 'integer', 'min:2000', 'max:2100']]],
                 'duration' => self::text('Thời gian thực hiện', 100),
@@ -141,6 +173,8 @@ final class ContentTypes
                 'need_value' => self::text('Nhu cầu điền sẵn trong form'),
                 'card_title' => self::text('Tên ngắn trên thẻ', 60),
                 'card_text' => self::text('Mô tả trên thẻ', 120),
+                'image_id' => self::picture('Ảnh đại diện'),
+                'secondary_image_id' => self::picture('Ảnh phụ'),
                 'content' => self::html('Nội dung trang'),
                 'audiences' => self::lines('Phù hợp với ai'),
                 'problems' => self::cards('Vấn đề thường gặp'),
@@ -181,6 +215,8 @@ final class ContentTypes
                 'banner_title' => self::text('Tiêu đề lớn'),
                 'banner_highlight' => self::text('Phần tiêu đề in màu vàng'),
                 'banner_subtitle' => self::text('Đoạn mô tả dưới tiêu đề', 2000),
+                'banner_image_id' => self::picture('Ảnh đầu trang'),
+                'og_image_id' => self::picture('Ảnh khi chia sẻ link'),
                 'meta_title' => self::text('Tiêu đề trên Google'),
                 'meta_description' => self::text('Mô tả trên Google', 500),
             ],
@@ -216,6 +252,18 @@ final class ContentTypes
             '' => ['nullable', 'list', 'max:30'], '.*' => ['array:icon,title,text'], '.*.icon' => ['nullable', 'string', self::knownIcon()],
             '.*.title' => ['required', 'string', 'max:255'], '.*.text' => ['nullable', 'string', 'max:1000'],
         ]];
+    }
+
+    private static function picture(string $label): array
+    {
+        return ['label' => $label, 'picture' => true, 'rules' => ['' => ['nullable', 'integer', Pictures::inLibrary()]]];
+    }
+
+    private static function projectCategory(): array
+    {
+        $names = ProjectCategory::query()->orderBy('id')->pluck('name', 'id')->all();
+
+        return ['label' => 'Nhóm dự án', 'options' => $names, 'rules' => ['' => ['required', 'integer', 'in:'.implode(',', array_keys($names))]]];
     }
 
     private static function flag(string $label): array

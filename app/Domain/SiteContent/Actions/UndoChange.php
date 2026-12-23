@@ -16,7 +16,8 @@ final class UndoChange
         $made = ContentChange::query()->applied()->find($id) ?? throw new ContentChangeRefused("Không có lần sửa nào mang số {$id}.");
 
         return $this->preview->execute(array_map(
-            fn (array $one): array => ['type' => $one['type'], 'key' => $one['key'], 'fields' => $one['before']],
+            // What was added is hidden, never deleted.
+            fn (array $one): array => ['type' => $one['type'], 'key' => $one['key'], 'fields' => ($one['added'] ?? false) ? ['is_active' => false] : $one['before']],
             $made->changes,
         ), $agent);
     }

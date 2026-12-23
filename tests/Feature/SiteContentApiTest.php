@@ -7,10 +7,14 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\PricingPlan;
 use App\Models\Project;
+use App\Models\ProjectCategory;
 use App\Models\Service;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -125,12 +129,12 @@ class SiteContentApiTest extends TestCase
             ['type' => 'project', 'key' => (string) $project->id, 'fields' => ['title' => '', 'link' => 'javascript:alert(1)', 'year' => 1890]],
             ['type' => 'price', 'key' => (string) $plan->id, 'fields' => ['price' => str_repeat('1', 61), 'features' => ['Có tên miền', '']]],
             ['type' => 'service', 'key' => (string) $service->id, 'fields' => ['problems' => [['title' => 'Chậm', 'icon' => 'khong-co-icon'], ['text' => 'Thiếu tên']]]],
-            ['type' => 'project', 'key' => (string) $this->project()->id, 'fields' => ['slug' => 'dia-chi-khac', 'image_id' => 1]],
+            ['type' => 'project', 'key' => (string) $this->project()->id, 'fields' => ['slug' => 'dia-chi-khac', 'code' => 'X1']],
         ])->assertUnprocessable();
 
         $this->assertEqualsCanonicalizing([
             'changes.0.title', 'changes.0.link', 'changes.0.year', 'changes.1.price', 'changes.1.features.1',
-            'changes.2.problems.0.icon', 'changes.2.problems.1.title', 'changes.3.slug', 'changes.3.image_id',
+            'changes.2.problems.0.icon', 'changes.2.problems.1.title', 'changes.3.slug', 'changes.3.code',
         ], array_keys($answer->json('errors')));
         $this->assertStringContainsString("project {$project->id}", $answer->json('errors')['changes.0.title'][0]);
         $this->assertSame(0, ContentChange::query()->count());
@@ -278,6 +282,136 @@ class SiteContentApiTest extends TestCase
         $this->apply($back->json('review_code'))->assertOk();
         $project->refresh();
         $this->assertSame([null, ['Một', 'Hai'], true], [$project->client, $project->results, $project->is_featured]);
+    }
+
+    public function test_pictures_are_sent_first_then_put_on_the_page_like_any_other_change(): void
+    {
+        $old = $this->picture('anh-cu');
+        [$cover, $inside] = [$this->picture('anh-dai-dien'), $this->picture('anh-ben-trong')];
+        $project = $this->project(['image_id' => $old['media_id'], 'gallery' => null]);
+
+        $shown = $this->preview([['type' => 'project', 'key' => (string) $project->id, 'fields' => [
+            'image_id' => $cover['media_id'], 'gallery' => [$inside['media_id'], $cover['media_id']],
+        ]]])->assertOk();
+        // The owner is shown pictures, not numbers, and the old one among them.
+        $this->assertSame([$old, $cover, $inside], $shown->json('changes.0.pictures'));
+        $this->get($project->url)->assertDontSee('anh-ben-trong');
+
+        $id = $this->apply($shown->json('review_code'))->assertOk()->json('id');
+        $this->get($project->url)->assertSeeInOrder(['anh-ben-trong', 'anh-dai-dien']);
+        $entry = $this->getJson(self::API."/project/{$project->id}")->assertOk();
+        $this->assertSame([$cover, $inside], $entry->json('pictures'));
+        $this->assertSame(['gallery', 'image_id'], collect($entry->json('fields'))->where('picture', true)->pluck('field')->sort()->values()->all());
+
+        $back = $this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk();
+        $this->apply($back->json('review_code'))->assertOk();
+        $this->assertSame([$old['media_id'], null], [$project->refresh()->image_id, $project->gallery]);
+    }
+
+    public function test_services_and_page_headings_take_pictures_too(): void
+    {
+        $picture = $this->picture('anh-moi');
+        $service = Service::query()->where('slug', 'website-doanh-nghiep')->firstOrFail();
+
+        $code = $this->preview([
+            ['type' => 'service', 'key' => (string) $service->id, 'fields' => ['image_id' => $picture['media_id'], 'secondary_image_id' => $picture['media_id']]],
+            ['type' => 'page', 'key' => 'about', 'fields' => ['banner_image_id' => $picture['media_id'], 'og_image_id' => $picture['media_id']]],
+        ])->assertOk()->json('review_code');
+        $this->apply($code)->assertOk();
+
+        $this->assertSame([$picture['media_id'], $picture['media_id']], [$service->refresh()->image_id, $service->secondary_image_id]);
+        $this->get('/gioi-thieu')->assertOk()->assertSee('<meta property="og:image" content="'.url($picture['url']).'"', false);
+    }
+
+    public function test_only_pictures_of_the_library_are_taken(): void
+    {
+        $picture = $this->picture('anh-moi')['media_id'];
+        $paper = Media::create(['disk' => 'public', 'path' => 'bao-gia.pdf', 'name' => 'bao-gia', 'type' => 'application/pdf', 'ext' => 'pdf'])->id;
+        $project = $this->project();
+        $change = fn (array $fields): array => [['type' => 'project', 'key' => (string) $project->id, 'fields' => $fields]];
+
+        foreach ([['image_id' => 99999999], ['image_id' => $paper], ['image_id' => 'https://la.vn/anh.png'], ['gallery' => [$picture, 99999999]], ['gallery' => [$picture, $picture]], ['gallery' => $picture]] as $fields) {
+            $this->preview($change($fields))->assertUnprocessable();
+        }
+
+        // Deleted from the library while the owner was thinking.
+        $code = $this->preview($change(['client' => 'Khách A', 'gallery' => [$picture]]))->assertOk()->json('review_code');
+        Media::query()->whereKey($picture)->delete();
+        $this->apply($code)->assertConflict();
+        $this->assertSame([null, null], [$project->refresh()->client, $project->gallery]);
+    }
+
+    public function test_a_new_project_is_shown_first_and_gets_its_address_when_it_is_written(): void
+    {
+        $picture = $this->picture('anh-du-an');
+        $category = ProjectCategory::query()->firstOrFail();
+
+        $types = collect($this->getJson(self::API)->json('types'));
+        $this->assertSame(['project'], $types->where('can_add', true)->pluck('type')->all());
+        $form = $this->getJson(self::API.'/project/new')->assertOk();
+        $this->assertSame(['title', 'excerpt', 'project_category_id'], $form->json('required'));
+        $this->assertSame($category->name, collect($form->json('fields'))->firstWhere('field', 'project_category_id')['options'][$category->id]);
+
+        $missing = $this->preview([['type' => 'project', 'key' => 'new', 'fields' => ['client' => 'Khách A']]])->assertUnprocessable();
+        $this->assertSame(['changes.0.title', 'changes.0.excerpt', 'changes.0.project_category_id'], array_keys($missing->json('errors')));
+        $this->preview([['type' => 'project', 'key' => 'new', 'fields' => ['title' => 'X', 'excerpt' => 'Y', 'project_category_id' => 99999999]]])->assertJsonValidationErrors('changes.0.project_category_id');
+
+        $before = Project::query()->count();
+        $shown = $this->preview([['type' => 'project', 'key' => 'new', 'fields' => $fields = [
+            'title' => 'Website của lần thử thêm', 'excerpt' => 'Mô tả của lần thử thêm.', 'project_category_id' => $category->id, 'image_id' => $picture['media_id'],
+        ]]])->assertOk();
+        $this->assertSame([null, 'Website của lần thử thêm', [$picture]], [$shown->json('changes.0.url'), $shown->json('changes.0.title'), $shown->json('changes.0.pictures')]);
+        // What nobody said is told as well: it will be visible at once.
+        $this->assertTrue(collect($shown->json('changes.0.fields'))->firstWhere('field', 'is_active')['after']);
+        // The group goes by its name in front of the owner, not by its number.
+        $this->assertSame($category->name, collect($shown->json('changes.0.fields'))->firstWhere('field', 'project_category_id')['options'][$category->id]);
+        $this->assertSame($before, Project::query()->count());
+
+        $done = $this->apply($shown->json('review_code'))->assertOk();
+        $project = Project::query()->where('title', $fields['title'])->sole();
+        $this->assertSame(['website-cua-lan-thu-them', [$project->url]], [$project->slug, $done->json('urls')]);
+        $this->assertNotEmpty($project->code);
+        $this->get($project->url)->assertOk()->assertSee('Mô tả của lần thử thêm.')->assertSee('anh-du-an');
+        $this->get('/du-an')->assertSee($fields['title']);
+        $this->apply($shown->json('review_code'))->assertConflict();
+        $this->assertSame($before + 1, Project::query()->count());
+
+        // Taking it back hides it: nothing is ever deleted.
+        $this->assertSame(['Website của lần thử thêm: thêm mới'], $this->getJson(self::API)->json('recent_changes.0.changed'));
+        $back = $this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $done->json('id')])->assertOk();
+        $this->apply($back->json('review_code'))->assertOk();
+        $this->assertFalse($project->refresh()->is_active);
+        $this->get($project->url)->assertRedirect('/du-an');
+    }
+
+    public function test_the_same_project_is_not_added_twice(): void
+    {
+        $new = fn (string $title, array $more = []): array => ['type' => 'project', 'key' => 'new', 'fields' => $more + ['title' => $title, 'excerpt' => 'Mô tả.', 'project_category_id' => ProjectCategory::query()->value('id')]];
+        $this->project(['title' => 'Đã có rồi', 'is_active' => false]);
+        $this->preview([$new('Đã có rồi')])->assertJsonValidationErrors('changes.0.title');
+
+        // Asked for in two chats, agreed to in both.
+        [$first, $second] = [$this->preview([$new('Dự án A')])->json('review_code'), $this->preview([$new('Dự án A')])->json('review_code')];
+        $this->apply($first)->assertOk();
+        $this->apply($second)->assertConflict();
+        $this->assertSame(1, Project::query()->where('title', 'Dự án A')->count());
+
+        // Several new ones at once are fine, one of them hidden from the start.
+        $this->apply($this->preview([$new('Dự án B'), $new('Dự án C', ['is_active' => false])])->assertOk()->json('review_code'))->assertOk();
+        $this->assertSame([true, false], Project::query()->whereIn('title', ['Dự án B', 'Dự án C'])->orderBy('title')->get()->map->is_active->all());
+
+        foreach (['service', 'price', 'page'] as $type) {
+            $this->preview([['type' => $type, 'key' => 'new', 'fields' => ['title' => 'X']]])->assertConflict();
+        }
+    }
+
+    /** @return array<string, mixed> the picture as the site tells of it, sent the way SEO Factory sends it */
+    private function picture(string $name): array
+    {
+        Storage::fake('public');
+        $sent = $this->post('/api/seo-bridge/v1/media', ['file' => UploadedFile::fake()->image("{$name}.png", 1600, 1000), 'alt' => "Mô tả {$name}", 'slug' => $name])->assertCreated();
+
+        return $sent->collect()->except('path')->all();
     }
 
     /** @param  array<int, array<string, mixed>>  $changes */

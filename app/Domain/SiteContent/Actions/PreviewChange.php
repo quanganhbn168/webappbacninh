@@ -4,6 +4,7 @@ namespace App\Domain\SiteContent\Actions;
 
 use App\Domain\SiteContent\ContentChangeRefused;
 use App\Domain\SiteContent\ContentTypes;
+use App\Domain\SiteContent\Pictures;
 use App\Domain\SiteContent\Values;
 use App\Models\ContentChange;
 use App\Models\Post;
@@ -31,7 +32,8 @@ final class PreviewChange
         $prepared = $problems = $seen = [];
 
         foreach ($changes as $index => $change) {
-            $id = "{$change['type']} {$change['key']}";
+            $new = $change['key'] === ContentTypes::NEW;
+            $id = "{$change['type']} {$change['key']}".($new && is_string($change['fields']['title'] ?? null) ? " \"{$change['fields']['title']}\"" : '');
             if (isset($seen[$id])) {
                 throw new ContentChangeRefused("Mục {$id} xuất hiện hai lần. Gộp các trường cần sửa vào một.");
             }
@@ -76,9 +78,11 @@ final class PreviewChange
     {
         $allowed = ContentTypes::fields($type);
         $record = ContentTypes::find($type, $key);
+        $new = $key === ContentTypes::NEW ? ContentTypes::forNew($type) : null;
+        $fields += $new['defaults'] ?? [];
         $rules = $labels = $unknown = [];
 
-        foreach (array_keys($fields) as $name) {
+        foreach (array_unique([...array_keys($fields), ...$new['required'] ?? []]) as $name) {
             if (! isset($allowed[$name])) {
                 $unknown[$name] = "Không sửa được trường '{$name}'. Các trường sửa được: ".implode(', ', array_keys($allowed)).'.';
 
@@ -98,13 +102,23 @@ final class PreviewChange
         $after = $record->fill(Validator::make($fields, $rules, [], $labels)->validate())->only($names);
         $changed = array_values(array_filter($names, fn (string $name): bool => ! Values::same($before[$name], $after[$name])));
 
+        if ($new !== null) {
+            $title = ContentTypes::title($type, $record);
+            if (ContentTypes::exists($type, $title)) {
+                throw ValidationException::withMessages(['title' => 'Tên này đã có trên web, kể cả mục đang ẩn. Muốn sửa mục đó thì dùng key của nó.']);
+            }
+        }
+        $pictures = Pictures::describe(array_values(array_unique([...Pictures::numbers($type, $before), ...Pictures::numbers($type, $after)])));
+
         return [
             'change' => ['type' => $type, 'key' => $key, 'title' => $title]
                 + ['before' => array_intersect_key($before, array_flip($changed)), 'after' => array_intersect_key($after, array_flip($changed))],
             'shown' => ['type' => $type, 'key' => $key, 'title' => $title, 'url' => ContentTypes::url($record)]
                 + ['fields' => array_map(fn (string $name): array => [
                     'field' => $name, 'label' => $allowed[$name]['label'], 'before' => $before[$name], 'after' => $after[$name],
-                ], $changed)]
+                ] + array_intersect_key($allowed[$name], ['options' => true]), $changed)]
+                // Numbers say nothing to the owner: these are the pictures behind them, old and new.
+                + ($pictures === [] ? [] : ['pictures' => $pictures])
                 + $this->linksLeftBehind($record, in_array('is_active', $changed, true)),
         ];
     }
@@ -112,7 +126,7 @@ final class PreviewChange
     /** @return array{linked_from?: array<int, string>} the articles that still lead to what is about to be hidden */
     private function linksLeftBehind(Model $record, bool $visibilityChanges): array
     {
-        if (! $visibilityChanges || $record->getAttribute('is_active') || ! ($record instanceof Project || $record instanceof Service)) {
+        if (! $visibilityChanges || ! $record->exists || $record->getAttribute('is_active') || ! ($record instanceof Project || $record instanceof Service)) {
             return [];
         }
         $path = (string) parse_url($record->url, PHP_URL_PATH);

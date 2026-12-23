@@ -12,7 +12,7 @@ commands stay thin and call into these classes.
 | `Media/` | Importing existing images into the Curator library |
 | `Settings/` | Site settings |
 | `Site/` | Favicon, manifest, public assets, social channels |
-| `SiteContent/` | Projects, services, prices and page headings changed by an AI through SEO Factory: what may be changed (`ContentTypes`), the preview, the write, the history |
+| `SiteContent/` | Projects, services, prices, page headings and their pictures changed by an AI through SEO Factory, and new projects: what may be changed (`ContentTypes`), the preview, the write, the history |
 
 Inside an area:
 

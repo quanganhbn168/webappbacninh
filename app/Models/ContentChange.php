@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * One round of changes to the site's content, with the values before and after.
  * Written only by App\Domain\SiteContent\Actions; applied_at is empty until the owner agreed.
  *
- * @property array<int, array{type: string, key: string, title: string, before: array<string, mixed>, after: array<string, mixed>}> $changes
+ * @property array<int, array{type: string, key: string, title: string, before: array<string, mixed>, after: array<string, mixed>, added?: true}> $changes
  */
 class ContentChange extends Model
 {

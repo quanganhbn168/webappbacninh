@@ -4,6 +4,7 @@ namespace App\Domain\SiteContent\Actions;
 
 use App\Domain\SiteContent\ContentChangeRefused;
 use App\Domain\SiteContent\ContentTypes;
+use App\Domain\SiteContent\Pictures;
 use App\Domain\SiteContent\Values;
 use App\Models\ContentChange;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +26,17 @@ final class ApplyChange
             }
 
             $urls = [];
-            foreach ($waiting->changes as $change) {
+            $changes = $waiting->changes;
+            foreach ($changes as $index => $change) {
+                $new = $change['key'] === ContentTypes::NEW;
                 $record = ContentTypes::find($change['type'], $change['key'], lock: true);
+                if ($new && ContentTypes::exists($change['type'], $change['title'])) {
+                    throw new ContentChangeRefused("Trên web đã có \"{$change['title']}\", chưa ghi gì. Xem lại danh sách rồi gửi lại.");
+                }
+                $pictures = Pictures::numbers($change['type'], $change['after']);
+                if (count(Pictures::describe($pictures)) < count($pictures)) {
+                    throw new ContentChangeRefused("Ảnh của \"{$change['title']}\" vừa bị xoá khỏi kho, chưa ghi gì. Gửi lại ảnh rồi soạn lại.");
+                }
                 foreach ($change['before'] as $name => $value) {
                     // Somebody edited it in the admin after the owner was shown the old text.
                     if (! Values::same($record->getAttribute($name), $value)) {
@@ -35,8 +45,12 @@ final class ApplyChange
                 }
                 $record->fill($change['after'])->save();
                 $urls[] = ContentTypes::url($record);
+                if ($new) {
+                    // The history has to lead to what was added.
+                    $changes[$index] = ['key' => ContentTypes::key($change['type'], $record), 'added' => true] + $change;
+                }
             }
-            $waiting->update(['applied_at' => now(), 'agent' => $agent]);
+            $waiting->update(['applied_at' => now(), 'agent' => $agent, 'changes' => $changes]);
 
             return [
                 'id' => $waiting->id,

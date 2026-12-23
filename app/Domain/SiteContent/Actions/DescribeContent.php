@@ -3,6 +3,7 @@
 namespace App\Domain\SiteContent\Actions;
 
 use App\Domain\SiteContent\ContentTypes;
+use App\Domain\SiteContent\Pictures;
 use App\Models\ContentChange;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ final class DescribeContent
                 'id' => $change->id,
                 'at' => $change->applied_at->toIso8601String(),
                 'by' => $change->agent,
-                'changed' => array_map(fn (array $one): string => "{$one['title']}: ".implode(', ', array_keys($one['after'])), $change->changes),
+                'changed' => array_map(fn (array $one): string => "{$one['title']}: ".(($one['added'] ?? false) ? 'thêm mới' : implode(', ', array_keys($one['after']))), $change->changes),
             ])->all(),
         ];
     }
@@ -45,6 +46,7 @@ final class DescribeContent
             'type' => $type,
             'name' => $about['name'],
             'note' => $about['note'],
+            'can_add' => ContentTypes::forNew($type) !== null,
             'items' => ContentTypes::all($type)->map(fn (Model $record): array => [
                 'key' => ContentTypes::key($type, $record),
                 'title' => ContentTypes::title($type, $record),
@@ -57,6 +59,7 @@ final class DescribeContent
     private function entry(string $type, string $key): array
     {
         $record = ContentTypes::find($type, $key);
+        $fields = ContentTypes::fields($type);
 
         return [
             'type' => $type,
@@ -69,8 +72,9 @@ final class DescribeContent
                 'label' => $field['label'],
                 'value' => $record->getAttribute($name),
                 'accepts' => $this->accepts($field['rules']),
-            ], array_keys(ContentTypes::fields($type)), ContentTypes::fields($type)),
-        ];
+            ] + array_intersect_key($field, ['options' => true, 'picture' => true]), array_keys($fields), $fields),
+            'pictures' => Pictures::describe(Pictures::numbers($type, $record->only(array_keys($fields)))),
+        ] + ($key === ContentTypes::NEW ? ContentTypes::forNew($type) : []);
     }
 
     /**

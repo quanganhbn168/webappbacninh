@@ -57,7 +57,7 @@ class PageSeeder extends Seeder
     private const BANNERS = [
         'home' => [
             'banner_eyebrow' => 'Đối tác Kỹ thuật Website và Hạ tầng Doanh nghiệp tại Bắc Ninh',
-            'banner_title' => 'Thiết kế Website Doanh nghiệp & Vận hành Hạ tầng Trọn gói',
+            'banner_title' => 'Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói',
             'banner_highlight' => null,
             'banner_subtitle' => 'Không dừng lại ở việc làm xong rồi bàn giao. Chúng tôi xây dựng website chuẩn SEO kỹ thuật, tốc độ tải nhanh và đồng hành quản trị hạ tầng, bảo trì định kỳ để doanh nghiệp yên tâm khai thác khách hàng.',
         ],

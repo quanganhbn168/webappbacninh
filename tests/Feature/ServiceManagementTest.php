@@ -43,8 +43,8 @@ class ServiceManagementTest extends TestCase
         $this->get($simple->url)->assertSee('Nội dung đơn giản', false);
 
         // The old prefixes and the site root no longer serve a service.
-        $this->get('/thiet-ke-website/'.$landing->slug)->assertNotFound();
-        $this->get('/dich-vu-van-hanh/hosting-bao-tri-website')->assertNotFound();
+        $this->get('/thiet-ke-website/'.$landing->slug)->assertRedirect($landing->url);
+        $this->get('/dich-vu-van-hanh/hosting-bao-tri-website')->assertRedirect('/dich-vu/hosting-bao-tri-website');
         $this->get('/'.$simple->slug)->assertNotFound();
     }
 

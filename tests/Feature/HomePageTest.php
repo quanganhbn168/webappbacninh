@@ -32,7 +32,7 @@ class HomePageTest extends TestCase
         // One h1, and the small line above it is a paragraph, not a heading.
         $this->assertSame(1, preg_match_all('#<h1[ >]#', $html));
         $this->assertStringContainsString('<p class="eyebrow">Đối tác Kỹ thuật Website và Hạ tầng Doanh nghiệp tại Bắc Ninh</p>', $html);
-        $this->assertStringContainsString('<h1>Thiết kế Website Doanh nghiệp &amp; Vận hành Hạ tầng Trọn gói</h1>', $html);
+        $this->assertStringContainsString('<h1>Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói</h1>', $html);
     }
 
     public function test_the_three_pillars_link_to_pages_that_exist(): void

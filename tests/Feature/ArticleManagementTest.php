@@ -34,14 +34,15 @@ class ArticleManagementTest extends TestCase
         $this->get('/'.$category->slug)->assertOk()->assertSee($name);
     }
 
-    public function test_articles_live_at_kien_thuc_and_old_addresses_are_gone(): void
+    /** Old addresses Google still lists redirect, see OldAddressTest; the others are gone. */
+    public function test_articles_live_at_the_root_and_addresses_nobody_lists_are_gone(): void
     {
         $post = Post::query()->published()->firstOrFail();
 
         $this->assertSame(url('/'.$post->slug), $post->url);
         $this->get('/kien-thuc')->assertOk()->assertSee($post->title);
         $this->get('/blog/'.$post->slug)->assertNotFound();
-        foreach (['/blog', '/tin-tuc', '/kien-thuc/'.$post->slug, '/contact', '/frontend/images/hero-home.webp'] as $old) {
+        foreach (['/tin-tuc', '/contact', '/frontend/images/hero-home.webp'] as $old) {
             $this->get($old)->assertNotFound();
         }
     }

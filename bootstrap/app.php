@@ -1,14 +1,17 @@
 <?php
 
+use App\Domain\Site\OldAddresses;
 use App\Http\Controllers\Frontend\SlugController;
 use App\Http\Middleware\RedirectIndexPhp;
 use App\Http\Middleware\RequireSePayToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,5 +37,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(RequireSePayToken::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(fn (NotFoundHttpException $exception, Request $request) => app(OldAddresses::class)->redirect($request));
     })->create();

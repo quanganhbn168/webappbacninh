@@ -34,11 +34,12 @@ class ServicePagesAndPricingTest extends TestCase
         }
     }
 
-    public function test_the_old_prefixes_are_gone_and_an_unknown_slug_is_not_found(): void
+    /** Where the old addresses lead is in OldAddressTest. */
+    public function test_the_old_prefixes_only_redirect_and_an_unknown_slug_is_not_found(): void
     {
-        $this->get('/thiet-ke-website')->assertNotFound();
-        $this->get('/thiet-ke-website/website-doanh-nghiep')->assertNotFound();
-        $this->get('/dich-vu-van-hanh')->assertNotFound();
+        foreach (['/thiet-ke-website', '/thiet-ke-website/website-doanh-nghiep', '/dich-vu-van-hanh'] as $old) {
+            $this->get($old)->assertStatus(301);
+        }
         $this->get('/dich-vu/website-doanh-nghiep')->assertOk();
         $this->get('/dich-vu/khong-ton-tai')->assertNotFound();
     }
@@ -47,7 +48,7 @@ class ServicePagesAndPricingTest extends TestCase
     {
         $this->get('/dich-vu/hosting-domain-email')->assertOk()->assertSee('Hosting');
         foreach (['/hosting-domain-email', '/giai-phap', '/san-pham'] as $gone) {
-            $this->get($gone)->assertNotFound();
+            $this->get($gone)->assertStatus(301);
         }
 
         Livewire::actingAs($this->admin(), 'admin')->test(CreateService::class)

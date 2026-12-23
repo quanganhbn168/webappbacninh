@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * SEO and hero banner of a fixed site page (see App\Domain\Pages\SitePages).
@@ -36,8 +37,16 @@ class Page extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn (self $page) => Cache::forget(self::cacheKey($page->key)));
-        static::deleted(fn (self $page) => Cache::forget(self::cacheKey($page->key)));
+        static::saved(fn (self $page) => $page->forgetCached());
+        static::deleted(fn (self $page) => $page->forgetCached());
+    }
+
+    /** Once the change can be read: a visitor coming in before that would have the old text kept for good. */
+    private function forgetCached(): void
+    {
+        $key = self::cacheKey($this->key);
+
+        DB::afterCommit(fn () => Cache::forget($key));
     }
 
     /**

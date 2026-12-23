@@ -60,6 +60,7 @@ return [
     'in' => ':attribute được chọn không hợp lệ.',
     'in_array' => ':attribute không tồn tại trong :other.',
     'integer' => ':attribute phải là số nguyên.',
+    'list' => ':attribute phải là một danh sách.',
     'ip' => ':attribute phải là địa chỉ IP hợp lệ.',
     'ipv4' => ':attribute phải là địa chỉ IPv4 hợp lệ.',
     'ipv6' => ':attribute phải là địa chỉ IPv6 hợp lệ.',

@@ -4,6 +4,7 @@ namespace App\Domain\Site;
 
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
  * Addresses the site used before December 2026. Google still lists them, so each one is sent
  * to the page that took its place. Asked only when nothing answers at the address: a page that
  * exists always wins, and an old address without a new page stays "not found".
+ * Hidden projects and services are sent to their list the same way.
  */
 final class OldAddresses
 {
@@ -33,7 +35,13 @@ final class OldAddresses
 
     public function redirect(Request $request): ?RedirectResponse
     {
-        $target = $request->isMethodSafe() ? $this->target(trim($request->path(), '/')) : null;
+        $path = trim($request->path(), '/');
+        if ($request->isMethodSafe() && $list = $this->listOfHidden($path)) {
+            // Not for good: what is hidden may be shown again, and browsers remember a 301.
+            return redirect($list, 302);
+        }
+
+        $target = $request->isMethodSafe() ? $this->target($path) : null;
         if ($target === null) {
             return null;
         }
@@ -45,6 +53,17 @@ final class OldAddresses
         return $target === '/kien-thuc'
             ? $response->withHeaders(['Cache-Control' => 'no-store', 'Clear-Site-Data' => '"cache"'])
             : $response;
+    }
+
+    /** Articles may still link to a project or service that was hidden: their readers get the list instead of an error. */
+    private function listOfHidden(string $path): ?string
+    {
+        if (preg_match('#^(du-an|dich-vu)/([a-z0-9-]+)$#', $path, $match) !== 1) {
+            return null;
+        }
+        $known = $match[1] === 'du-an' ? Project::query() : Service::query();
+
+        return $known->where('slug', $match[2])->where('is_active', false)->exists() ? '/'.$match[1] : null;
     }
 
     private function target(string $path): ?string

@@ -25,6 +25,8 @@ Hướng dẫn triển khai: [DEPLOYMENT.md](DEPLOYMENT.md). Giao diện đã du
 | Nội dung → Liên hệ | `Lead` | form liên hệ trên các trang |
 | Cài đặt | `App\Settings\*` | logo, liên hệ, mạng xã hội, SEO, mã theo dõi, favicon |
 
+Dự án, dịch vụ, gói giá và tiêu đề trang còn sửa được bằng cách nhắn AI: AI nối vào SEO Factory, SEO Factory gọi `/api/seo-bridge/v1/content` với `SEO_BRIDGE_TOKEN`. Web trả về cũ và mới kèm một mã, có mã đó mới ghi; mỗi lần ghi lưu ở bảng `content_changes` để trả lại được. Muốn mở thêm loại hay trường thì sửa `App\Domain\SiteContent\ContentTypes`, giới hạn để bằng form trong admin.
+
 Database là nguồn dữ liệu duy nhất. `config/` chỉ chứa cấu hình kỹ thuật (khóa API, cổng thanh toán…), không chứa nội dung.
 
 ## Cấu trúc mã nguồn

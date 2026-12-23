@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\PortfolioFeedController;
 use App\Http\Controllers\Api\SeoBridgeController;
+use App\Http\Controllers\Api\SiteContentController;
 use App\Http\Middleware\EnsureSeoBridgeToken;
 use Illuminate\Support\Facades\Route;
 
@@ -23,4 +24,7 @@ Route::prefix('seo-bridge/v1')
         Route::post('/media', [SeoBridgeController::class, 'uploadMedia']);
         Route::post('/posts', [SeoBridgeController::class, 'storePost']);
         Route::patch('/posts/{slug}', [SeoBridgeController::class, 'updatePost']);
+        Route::post('/content/preview', [SiteContentController::class, 'preview']);
+        Route::post('/content/apply', [SiteContentController::class, 'apply']);
+        Route::get('/content/{type?}/{key?}', [SiteContentController::class, 'show']);
     });

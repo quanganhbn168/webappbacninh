@@ -3,9 +3,14 @@
 namespace Tests\Feature;
 
 use App\Domain\Navigation\Actions\BuildMenuTree;
+use App\Domain\Navigation\Actions\ConnectMenuItems;
 use App\Domain\Navigation\DefaultMenus;
 use App\Filament\Resources\Menus\Pages\ManageMenus;
+use App\Models\LandingPage;
 use App\Models\Menu;
+use App\Models\MenuItem;
+use App\Models\Service;
+use App\Models\ServiceGroup;
 use App\Models\User;
 use App\Settings\WebsiteSettings;
 use Awcodes\Curator\Models\Media;
@@ -116,6 +121,134 @@ class MenuManagementTest extends TestCase
         $put($shipped);
         $migration->up();
         $this->assertSame(['Thiết kế website', 'Landing page', 'Hosting, tên miền, email', 'Thuê và chăm sóc website', 'SEO và quảng cáo', 'Phần mềm'], $services->children()->orderBy('position')->pluck('column_title')->unique()->values()->all());
+    }
+
+    public function test_the_footer_lists_every_category_of_services(): void
+    {
+        $links = array_column(app(BuildMenuTree::class)->execute(Menu::FOOTER_SERVICES), 'url', 'title');
+
+        $this->assertSame([
+            'Thiết kế website' => '/dich-vu/thiet-ke-website',
+            // One service in it: straight to that service.
+            'Thuê website' => '/dich-vu/thue-website-tron-goi',
+            'Thiết kế landing page' => '/dich-vu/thiet-ke-landing-page',
+            'Hosting, tên miền, email' => '/dich-vu/ha-tang',
+            'Chăm sóc website' => '/dich-vu/cham-soc-website',
+            'Phần mềm' => '/dich-vu/phan-mem-doanh-nghiep',
+            'SEO và quảng cáo' => '/dich-vu/seo-va-quang-cao',
+        ], $links);
+        foreach ($links as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    /** Nothing in the shipped menus is a copy of a service or category. */
+    public function test_shipped_items_are_tied_to_what_they_link_to(): void
+    {
+        $loose = MenuItem::query()->whereNull('target_type')
+            ->where(fn ($query) => $query->where('url', 'like', '/dich-vu/%')->orWhere('url', 'like', '/bang-gia#%')->orWhere('url', 'like', '/landing/%'))->pluck('url')->all();
+
+        $this->assertSame([], $loose);
+    }
+
+    public function test_menus_follow_a_service_and_a_category(): void
+    {
+        $service = Service::query()->where('slug', 'hosting')->firstOrFail();
+        $category = ServiceGroup::query()->where('slug', 'cham-soc-website')->firstOrFail();
+        $spa = Service::query()->where('slug', 'website-spa')->firstOrFail();
+        $header = fn (): array => $this->flat(Menu::HEADER);
+
+        $this->assertSame('/dich-vu/hosting', $header()['Hosting']);
+
+        $service->update(['card_title' => 'Hosting tốc độ cao', 'slug' => 'hosting-toc-do-cao']);
+        $category->update(['name' => 'Quản trị website']);
+        $this->assertArrayNotHasKey('Hosting', $header());
+        $this->assertSame('/dich-vu/hosting-toc-do-cao', $header()['Hosting tốc độ cao']);
+        $this->assertSame('/bang-gia#cham-soc-website', $header()['Giá quản trị website']);
+        $this->assertSame('/dich-vu/cham-soc-website', $this->flat(Menu::FOOTER_SERVICES)['Quản trị website']);
+
+        // A name typed by the editor stays; the item still goes away with its service.
+        $spa->update(['card_title' => 'Tên khác']);
+        $this->assertArrayHasKey('Website Spa', $this->flat(Menu::FOOTER_PRODUCTS));
+        $spa->update(['is_active' => false]);
+        $this->assertArrayNotHasKey('Website Spa', $this->flat(Menu::FOOTER_PRODUCTS));
+        $this->assertArrayNotHasKey('Tên khác', $header());
+
+        $category->update(['is_active' => false]);
+        $this->assertArrayNotHasKey('Quản trị website', $this->flat(Menu::FOOTER_SERVICES));
+        $this->assertArrayNotHasKey('Giá quản trị website', $header());
+
+        $service->delete();
+        $this->assertArrayNotHasKey('Hosting tốc độ cao', $header());
+        // Not even as a nameless link to the page that is gone.
+        $this->assertNotContains('/dich-vu/hosting', $header());
+        $this->assertArrayNotHasKey('', $header());
+        $this->actingAs($this->admin(), 'admin')->get('/admin/menus')->assertOk()
+            ->assertSee('Không hiện: dịch vụ đã xóa')->assertSee('Không hiện: dịch vụ đang tắt')->assertSee('Không hiện: danh mục đang tắt');
+    }
+
+    /** A service sold by a landing page has the address of that page, which can change too. */
+    public function test_menus_follow_the_landing_page_of_a_service(): void
+    {
+        $this->assertSame('/landing/cho-sale', $this->flat(Menu::HEADER)['Landing page cho sale']);
+
+        LandingPage::query()->where('slug', 'cho-sale')->firstOrFail()->update(['slug' => 'cho-nhan-vien-sale']);
+        $this->assertSame('/landing/cho-nhan-vien-sale', $this->flat(Menu::HEADER)['Landing page cho sale']);
+    }
+
+    public function test_builder_ties_a_picked_service_and_keeps_a_name_of_its_own(): void
+    {
+        $page = Livewire::actingAs($this->admin(), 'admin')->test(ManageMenus::class)->call('switchTo', Menu::FOOTER_ABOUT);
+        $vps = collect($page->instance()->sources['services']['links'])->search(fn (array $link): bool => $link['url'] === '/dich-vu/vps');
+        $rent = collect($page->instance()->sources['categories']['links'])->search(fn (array $link): bool => $link['title'] === 'Thuê website');
+        $count = count($page->get('items'));
+
+        $page->set('picked', ['services:'.$vps, 'categories:'.$rent])->call('addPicked')
+            ->call('edit', $page->get('items')[$count]['key'])->assertSee('Để trống thì lấy tên dịch vụ')
+            ->set('items.'.($count + 1).'.title', 'Thuê web theo tháng')
+            ->call('save')->assertHasNoErrors();
+
+        [$item, $named] = Menu::query()->where('location', Menu::FOOTER_ABOUT)->firstOrFail()->items()->get()->slice($count)->values()->all();
+        $this->assertSame(['service', Service::query()->where('slug', 'vps')->value('id'), null], [$item->target_type, $item->target_id, $item->title]);
+        $this->assertSame(['category', 'Thuê web theo tháng'], [$named->target_type, $named->title]);
+
+        // Saving again keeps the tie, and clearing the name goes back to the one of the category.
+        $page->set('items.'.($count + 1).'.title', '')->call('save')->assertHasNoErrors();
+        $this->assertSame(['category', null], [$named->refresh()->target_type, $named->title]);
+
+        // A typed link still needs a name.
+        $page->set('items.0.title', '')->call('save')->assertHasErrors('items.0.title');
+    }
+
+    public function test_the_update_leaves_a_footer_column_the_admin_changed_alone(): void
+    {
+        $footer = Menu::query()->where('location', Menu::FOOTER_SERVICES)->firstOrFail();
+        $migration = require database_path('migrations/2026_12_26_000011_connect_menus_to_services.php');
+        $shipped = (new \ReflectionClassConstant($migration, 'SHIPPED'))->getValue();
+        $put = function (array $links) use ($footer): void {
+            $footer->allItems()->get()->each->delete();
+            foreach (array_keys($links) as $position => $title) {
+                $footer->allItems()->create(['title' => $title, 'url' => $links[$title], 'position' => $position]);
+            }
+        };
+
+        $put($shipped + ['Tuyển dụng' => '/lien-he']);
+        $migration->listCategoriesInFooter();
+        $this->assertSame([...array_keys($shipped), 'Tuyển dụng'], $footer->items()->pluck('title')->all());
+
+        $put($shipped);
+        $migration->listCategoriesInFooter();
+        $this->assertCount(7, $footer->items()->get());
+
+        app(ConnectMenuItems::class)->execute();
+        $this->assertSame([null], $footer->items()->pluck('title')->unique()->all());
+        $this->assertSame(['category'], $footer->items()->pluck('target_type')->unique()->all());
+    }
+
+    /** @return array<string, string> title => address, sub-items included */
+    private function flat(string $location): array
+    {
+        return collect(app(BuildMenuTree::class)->execute($location))->flatMap(fn (array $item): array => [$item, ...$item['children']])->pluck('url', 'title')->all();
     }
 
     /** The bar is night: the logo made for it is used as it is, any other is turned white. */

@@ -10,6 +10,7 @@ use App\Support\Words;
 use App\Traits\HasCoverImage;
 use App\Traits\HasFaqs;
 use App\Traits\HasSlug;
+use App\Traits\ShownInMenus;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -28,6 +29,7 @@ class Service extends Model
     use HasCoverImage, HasFaqs;
     use HasFactory;
     use HasSlug;
+    use ShownInMenus;
 
     /** slug => name in public/images/objects; any other service gets the browser window. */
     private const OBJECTS = [

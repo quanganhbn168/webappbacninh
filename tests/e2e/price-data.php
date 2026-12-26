@@ -5,6 +5,8 @@
  * Run with DB_DATABASE=webappbacninh_test; any other database is refused.
  */
 
+use App\Domain\Navigation\MenuTargets;
+use App\Models\MenuItem;
 use App\Models\PricingPlan;
 use App\Models\Service;
 use App\Models\User;
@@ -25,6 +27,7 @@ if (DB::connection()->getDatabaseName() !== 'webappbacninh_test') {
 [, $action, $email] = $argv;
 
 Service::query()->where('slug', 'dich-vu-thu-e2e')->get()->each(function (Service $service): void {
+    MenuItem::query()->where('target_type', MenuTargets::SERVICE)->where('target_id', $service->id)->get()->each->delete();
     $service->ownPlans()->delete();
     $service->delete();
 });

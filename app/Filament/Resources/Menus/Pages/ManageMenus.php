@@ -2,16 +2,14 @@
 
 namespace App\Filament\Resources\Menus\Pages;
 
+use App\Domain\Navigation\MenuTargets;
 use App\Domain\Pages\SitePages;
 use App\Filament\Resources\Menus\MenuResource;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\PostCategory;
-use App\Models\Service;
-use App\Models\ServiceGroup;
 use App\Models\TemplateCategory;
 use App\Support\FrontendMenuCache;
-use App\Support\Words;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Page;
@@ -159,25 +157,31 @@ class ManageMenus extends Page
         return $this->location === Menu::HEADER;
     }
 
+    /** @return array<string, array<int, array{title: string, url: string, visible: bool}>> */
+    #[Computed]
+    public function targets(): array
+    {
+        return app(MenuTargets::class)->all();
+    }
+
     /**
-     * Links an editor can add without typing a path.
+     * Links an editor can add without typing a path. Those with a target follow it afterwards.
      *
-     * @return array<string, array{label: string, links: array<int, array{title: string, url: string}>}>
+     * @return array<string, array{label: string, links: array<int, array{title: string, url: string, target?: array{0: string, 1: int}}>}>
      */
     #[Computed]
     public function sources(): array
     {
         $path = fn (string $url): string => parse_url($url, PHP_URL_PATH) ?: '/';
+        $targets = fn (string $type): array => collect($this->targets[$type])->where('visible', true)
+            ->map(fn (array $target, int $id): array => ['title' => $target['title'], 'url' => $target['url'], 'target' => [$type, $id]])->values()->all();
 
         return array_filter([
             'pages' => ['label' => 'Trang cố định', 'links' => collect(SitePages::PAGES)
                 ->map(fn (array $page): array => ['title' => $page[1], 'url' => $path(route($page[0]))])->values()->all()],
-            'services' => ['label' => 'Dịch vụ', 'links' => Service::query()->active()->ordered()->get()
-                ->map(fn (Service $service): array => ['title' => $service->name, 'url' => $path($service->url)])->all()],
-            'categories' => ['label' => 'Danh mục dịch vụ', 'links' => ServiceGroup::query()->active()->has('activeServices', '>', 1)->get()
-                ->map(fn (ServiceGroup $group): array => ['title' => $group->name, 'url' => $path($group->url)])->all()],
-            'prices' => ['label' => 'Bảng giá theo danh mục', 'links' => ServiceGroup::query()->active()->whereHas('services', fn ($query) => $query->active())->get()
-                ->map(fn (ServiceGroup $group): array => ['title' => 'Giá '.Words::inSentence($group->name), 'url' => $path(route('pricing')).'#'.$group->slug])->all()],
+            'categories' => ['label' => 'Danh mục dịch vụ', 'links' => $targets(MenuTargets::CATEGORY)],
+            'services' => ['label' => 'Dịch vụ', 'links' => $targets(MenuTargets::SERVICE)],
+            'prices' => ['label' => 'Bảng giá theo danh mục', 'links' => $targets(MenuTargets::PRICE)],
             'industries' => ['label' => 'Ngành giao diện', 'links' => TemplateCategory::query()->whereHas('templates', fn ($query) => $query->active())->orderBy('name')->get()
                 ->map(fn (TemplateCategory $category): array => ['title' => $category->name, 'url' => $path($category->url)])->all()],
             'articles' => ['label' => 'Danh mục bài viết', 'links' => PostCategory::query()->where('is_active', true)->orderBy('name')->get()
@@ -191,7 +195,7 @@ class ManageMenus extends Page
             [$group, $index] = array_pad(explode(':', $pick, 2), 2, null);
             $link = $this->sources[$group]['links'][(int) $index] ?? null;
             if ($link) {
-                $this->items[] = $this->newItem($link['title'], $link['url']);
+                $this->items[] = $this->newItem($link['title'], $link['url'], $link['target'] ?? null);
             }
         }
 
@@ -300,15 +304,17 @@ class ManageMenus extends Page
 
         $this->validate([
             'name' => ['required', 'max:255'],
-            'items.*.title' => ['required', 'max:255'],
+            // Left empty, the name of the service or category is used.
+            'items.*.title' => ['nullable', 'required_without:items.*.target', 'max:255'],
             'items.*.url' => ['required', 'max:2048', self::URL_RULE],
-            'items.*.children.*.title' => ['required', 'max:255'],
+            'items.*.children.*.title' => ['nullable', 'required_without:items.*.children.*.target', 'max:255'],
             'items.*.children.*.url' => ['required', 'max:2048', self::URL_RULE],
             'items.*.badge' => ['nullable', 'max:30'],
             'items.*.children.*.badge' => ['nullable', 'max:30'],
             'items.*.children.*.description' => ['nullable', 'max:255'],
             'items.*.children.*.column_title' => ['nullable', 'max:80'],
         ], [
+            'required_without' => 'Nhập tên hiển thị.',
             'regex' => 'Đường dẫn phải bắt đầu bằng /, #, https://, tel: hoặc mailto:',
         ], [
             'name' => 'tên menu',
@@ -354,7 +360,7 @@ class ManageMenus extends Page
 
     private function load(): void
     {
-        unset($this->menu);
+        unset($this->menu, $this->targets, $this->sources);
         $menu = $this->menu->load('items.children');
 
         $this->name = $menu->name;
@@ -371,11 +377,14 @@ class ManageMenus extends Page
     /** @return array<string, mixed> */
     private function toState(MenuItem $item): array
     {
+        $target = $this->targets[$item->target_type][$item->target_id] ?? null;
+
         return [
             'key' => 'i'.$item->id,
             'id' => $item->id,
-            'title' => $item->title,
-            'url' => $item->url,
+            'target' => $item->target_type ? [$item->target_type, $item->target_id] : null,
+            'title' => (string) $item->title,
+            'url' => $target['url'] ?? $item->url,
             'icon' => $item->icon,
             'description' => $item->description,
             'badge' => $item->badge,
@@ -386,13 +395,17 @@ class ManageMenus extends Page
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function newItem(string $title, string $url): array
+    /**
+     * @param  array{0: string, 1: int}|null  $target
+     * @return array<string, mixed>
+     */
+    private function newItem(string $title, string $url, ?array $target = null): array
     {
         return [
             'key' => 'n'.Str::lower(Str::random(10)),
             'id' => null,
-            'title' => $title,
+            'target' => $target,
+            'title' => $target ? '' : $title,
             'url' => $url,
             'icon' => null,
             'description' => null,
@@ -409,7 +422,11 @@ class ManageMenus extends Page
     private function persist(Menu $menu, array $state, ?int $parentId, int $position): MenuItem
     {
         $item = $state['id'] ? $menu->allItems()->find($state['id']) : null;
-        $item ??= new MenuItem(['menu_id' => $menu->id]);
+        // What an item stands for is chosen when it is added and never changes afterwards.
+        [$type, $id] = $state['target'] ?? [null, null];
+        $item ??= new MenuItem(['menu_id' => $menu->id] + (isset($this->targets[$type][$id]) ? ['target_type' => $type, 'target_id' => $id] : []));
+        $target = $this->targets[$item->target_type][$item->target_id] ?? null;
+        $title = trim((string) $state['title']);
 
         // Sub-item details only mean something inside a header drop-down.
         $isChild = $parentId && $this->allowsChildren();
@@ -418,8 +435,8 @@ class ManageMenus extends Page
         $item->fill([
             'menu_id' => $menu->id,
             'parent_id' => $parentId,
-            'title' => trim((string) $state['title']),
-            'url' => trim((string) $state['url']),
+            'title' => $title === '' || $title === ($target['title'] ?? null) ? null : $title,
+            'url' => $target['url'] ?? trim((string) $state['url']),
             'icon' => $isChild ? $text('icon') : null,
             'description' => $isChild ? $text('description') : null,
             'column_title' => $isChild ? $text('column_title') : null,

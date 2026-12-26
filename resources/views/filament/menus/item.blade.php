@@ -3,13 +3,18 @@
     $open = $editing === $item['key'];
     $hasError = $errors->has($path.'.title') || $errors->has($path.'.url');
     $canIndent = ! $child && ! $first && $this->allowsChildren() && ($item['children'] ?? []) === [];
+    // The service or category the item stands for; null when it is gone.
+    $linked = filled($item['target']);
+    $target = $linked ? ($this->targets[$item['target'][0]][$item['target'][1]] ?? null) : null;
+    $kind = $linked ? ($item['target'][0] === \App\Domain\Navigation\MenuTargets::SERVICE ? 'dịch vụ' : 'danh mục') : null;
+    $missing = $linked && ! ($target['visible'] ?? false);
 @endphp
 <div @class([
     'rounded-xl border bg-white shadow-sm dark:bg-gray-900',
     'border-danger-400' => $hasError,
     'border-primary-400 ring-1 ring-primary-400' => $open && ! $hasError,
     'border-gray-200 dark:border-white/10' => ! $open && ! $hasError,
-    'opacity-60' => ! $item['is_active'],
+    'opacity-60' => ! $item['is_active'] || $missing,
 ])>
     <div class="flex items-center gap-3 px-3 py-2.5">
         <button type="button" x-sortable-handle class="cursor-move text-gray-400 hover:text-gray-600" title="Kéo để đổi thứ tự">
@@ -22,13 +27,14 @@
 
         <button type="button" wire:click="edit('{{ $item['key'] }}')" class="min-w-0 flex-1 text-left">
             <span class="flex items-center gap-2">
-                <span class="truncate font-medium text-gray-950 dark:text-white">{{ $item['title'] ?: 'Chưa đặt tên' }}</span>
+                <span class="truncate font-medium text-gray-950 dark:text-white">{{ $item['title'] ?: ($target['title'] ?? 'Chưa đặt tên') }}</span>
+                @if ($missing)<x-filament::badge color="danger" size="sm">{{ $target ? 'Không hiện: '.$kind.' đang tắt' : 'Không hiện: '.$kind.' đã xóa' }}</x-filament::badge>@endif
                 @if (! $child && ($item['is_mega'] ?? false))<x-filament::badge color="warning" size="sm">Mega menu</x-filament::badge>@endif
                 @unless ($item['is_active'])<x-filament::badge color="gray" size="sm">Đang ẩn</x-filament::badge>@endunless
                 @if ($item['open_in_new_tab'])<x-filament::badge color="info" size="sm">Tab mới</x-filament::badge>@endif
                 @if (! $item['id'])<x-filament::badge color="success" size="sm">Mới</x-filament::badge>@endif
             </span>
-            <span class="block truncate text-xs text-gray-500">{{ $item['url'] }}</span>
+            <span class="block truncate text-xs text-gray-500">{{ $item['url'] }}{{ $linked ? ' · theo '.$kind : '' }}</span>
         </button>
 
         <div class="flex shrink-0 items-center gap-0.5">
@@ -51,10 +57,18 @@
             <div>
                 <label class="mb-1 block text-sm font-medium text-gray-950 dark:text-white">Tên hiển thị</label>
                 <x-filament::input.wrapper :valid="! $errors->has($path.'.title')">
-                    <x-filament::input type="text" wire:model.blur="{{ $path }}.title" />
+                    <x-filament::input type="text" wire:model.blur="{{ $path }}.title" :placeholder="$target['title'] ?? ''" />
                 </x-filament::input.wrapper>
+                @if ($linked)<p class="mt-1 text-xs text-gray-500">Để trống thì lấy tên {{ $kind }}, đổi tên {{ $kind }} là menu đổi theo.</p>@endif
                 @error($path.'.title')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
             </div>
+            @if ($linked)
+            <div>
+                <span class="mb-1 block text-sm font-medium text-gray-950 dark:text-white">Đường dẫn</span>
+                <p class="py-1.5 text-sm text-gray-950 dark:text-white">{{ $item['url'] }}</p>
+                <p class="mt-1 text-xs text-gray-500">Tự lấy theo {{ $kind }}. Tắt {{ $kind }} thì menu cũng ẩn mục này.</p>
+            </div>
+            @else
             <div>
                 <label class="mb-1 block text-sm font-medium text-gray-950 dark:text-white">Đường dẫn</label>
                 <x-filament::input.wrapper :valid="! $errors->has($path.'.url')">
@@ -62,6 +76,7 @@
                 </x-filament::input.wrapper>
                 @error($path.'.url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
             </div>
+            @endif
             @if ($child && $this->allowsChildren())
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-950 dark:text-white">Icon <span class="font-normal text-gray-500">(hiện trong menu con)</span></label>

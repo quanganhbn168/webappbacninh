@@ -18,8 +18,7 @@ const data = (...args) => {
 test.beforeAll(() => data('create', email, password));
 test.afterAll(() => data('delete', email));
 
-test('a table pasted from an AI shows on the page of the service', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+const login = async (page) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto('/admin/login');
     const known = () => page.locator('form').first().evaluate((form) => {
@@ -33,6 +32,36 @@ test('a table pasted from an AI shows on the page of the service', async ({ page
     }).toPass({ timeout: 5000 });
     await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/admin(\?.*)?$/);
+};
+
+test('a service ticked in the menu builder shows in the footer under its own name', async ({ page }) => {
+    await login(page);
+    await page.goto('/admin/menus?menu=footer_about');
+    await page.locator('summary', { hasText: /^\s*Dịch vụ/ }).click();
+    await page.locator('label', { hasText: 'Dịch vụ thử e2e' }).locator('input').check();
+    await page.getByRole('button', { name: 'Thêm vào menu' }).click();
+
+    const row = page.locator('[x-sortable-item]', { hasText: 'Dịch vụ thử e2e' });
+    await expect(row).toContainText('/dich-vu/dich-vu-thu-e2e · theo dịch vụ');
+    await row.getByRole('button', { name: 'Sửa', exact: true }).click();
+    // Its address comes from the service: only the name can be typed, and it starts empty.
+    await expect(row.getByText('Tự lấy theo dịch vụ.')).toBeVisible();
+    await expect(row.locator('input[type="text"]')).toHaveCount(1);
+    await expect(row.locator('input[type="text"]')).toHaveAttribute('placeholder', 'Dịch vụ thử e2e');
+    if (shots) {
+        await page.screenshot({ path: `${shots}/quan-tri-menu.png`, fullPage: true });
+    }
+
+    await page.getByRole('button', { name: 'Lưu menu' }).click();
+    await expect(page.getByText('Chưa lưu')).toBeHidden();
+    await page.goto('/');
+    await page.locator('footer').getByRole('link', { name: 'Dịch vụ thử e2e' }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/dich-vu-thu-e2e$/);
+});
+
+test('a table pasted from an AI shows on the page of the service', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await login(page);
 
     await page.goto('/admin/services?search=e2e');
     await page.locator('tr', { hasText: 'Dịch vụ thử e2e' }).getByRole('link', { name: 'Dịch vụ thử e2e' }).first().click();

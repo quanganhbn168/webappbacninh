@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             SettingsSeeder::class,
-            MenuSeeder::class,
             ServiceSeeder::class,
             CareServiceSeeder::class,
             PageSeeder::class,
@@ -25,6 +24,7 @@ class DatabaseSeeder extends Seeder
             TechnologySeeder::class,
             ProjectSeeder::class,
             ServiceCatalogSeeder::class,
+            MenuSeeder::class,
             PostSeeder::class,
             PricingPlanSeeder::class,
             TestimonialSeeder::class,

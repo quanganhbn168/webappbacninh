@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LandingTemplate;
+use App\Traits\ShownInMenus;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,8 @@ use Illuminate\Support\Collection;
 
 class LandingPage extends Model
 {
+    use ShownInMenus;
+
     protected $fillable = [
         'slug',
         'template',

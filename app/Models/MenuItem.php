@@ -8,11 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * A typed link, or an item standing for a service or category (target_type, target_id: see
+ * MenuTargets). The latter takes its address from the target, and its name too while title is empty.
+ */
 class MenuItem extends Model
 {
     protected $fillable = [
         'menu_id',
         'parent_id',
+        'target_type',
+        'target_id',
         'title',
         'description',
         'badge',

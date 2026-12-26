@@ -2,6 +2,7 @@
 
 namespace App\Domain\Navigation\Actions;
 
+use App\Domain\Navigation\MenuTargets;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Support\FrontendMenuCache;
@@ -10,11 +11,11 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The active items of a menu location as a nested array, cached until the
- * menu or one of its items changes. The current page is marked by the view.
+ * menu, one of its items or a service or category changes. The current page is marked by the view.
  */
 final class BuildMenuTree
 {
-    public function __construct(private readonly FrontendMenuCache $cache) {}
+    public function __construct(private readonly FrontendMenuCache $cache, private readonly MenuTargets $targets) {}
 
     /**
      * @return array<int, array{title: string, description: ?string, badge: ?string, column: string, mega: bool, url: string, icon: ?string, new_tab: bool, children: array<int, mixed>}>
@@ -46,7 +47,7 @@ final class BuildMenuTree
 
             $items = $menu->allItems()->where('is_active', true)->orderBy('position')->orderBy('id')->get()->groupBy('parent_id');
 
-            return ['name' => $menu->name, 'items' => $this->branch($items, null)];
+            return ['name' => $menu->name, 'items' => $this->branch($items, $this->targets->all(), null)];
         });
     }
 
@@ -105,20 +106,29 @@ final class BuildMenuTree
     }
 
     /**
+     * An item whose service or category is switched off or gone is left out, with its sub-items.
+     *
      * @param  Collection<int|string, Collection<int, MenuItem>>  $items
+     * @param  array<string, array<int, array{title: string, url: string, visible: bool}>>  $targets
      */
-    private function branch($items, ?int $parentId): array
+    private function branch($items, array $targets, ?int $parentId): array
     {
-        return $items->get($parentId ?? '', collect())->map(fn (MenuItem $item): array => [
-            'title' => $item->title,
-            'description' => $item->description,
-            'badge' => $item->badge,
-            'column' => (string) $item->column_title,
-            'mega' => $item->is_mega,
-            'url' => (string) $item->url,
-            'icon' => $item->icon,
-            'new_tab' => $item->open_in_new_tab,
-            'children' => $this->branch($items, $item->id),
-        ])->values()->all();
+        return $items->get($parentId ?? '', collect())
+            ->filter(fn (MenuItem $item): bool => ! $item->target_type || ($targets[$item->target_type][$item->target_id]['visible'] ?? false))
+            ->map(function (MenuItem $item) use ($items, $targets): array {
+                $target = $targets[$item->target_type][$item->target_id] ?? null;
+
+                return [
+                    'title' => $item->title ?? (string) ($target['title'] ?? ''),
+                    'description' => $item->description,
+                    'badge' => $item->badge,
+                    'column' => (string) $item->column_title,
+                    'mega' => $item->is_mega,
+                    'url' => (string) ($target['url'] ?? $item->url),
+                    'icon' => $item->icon,
+                    'new_tab' => $item->open_in_new_tab,
+                    'children' => $this->branch($items, $targets, $item->id),
+                ];
+            })->values()->all();
     }
 }

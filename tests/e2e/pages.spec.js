@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const pages = ['/dich-vu', '/dich-vu/hosting-domain-email', '/kho-giao-dien', '/du-an', '/bang-gia', '/bang-gia/thiet-ke-website', '/bang-gia/landing-cho-sale', '/bang-gia/hosting-ten-mien-email', '/bang-gia/ten-mien-email-ssl','/landing/cho-sale', '/landing/cho-nhom-sale', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency', '/chinh-sach-bao-mat'];
+const pages = ['/dich-vu', '/dich-vu/thiet-ke-website', '/dich-vu/ha-tang', '/dich-vu/website-doanh-nghiep', '/dich-vu/website-noi-that', '/dich-vu/hosting', '/dich-vu/vps', '/dich-vu/ten-mien', '/kho-giao-dien', '/du-an', '/bang-gia', '/landing/cho-sale', '/landing/cho-nhom-sale', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency', '/chinh-sach-bao-mat'];
 
 for (const width of [360, 1024, 1361]) {
     test(`no page scrolls sideways or breaks at ${width}px`, async ({ page }) => {
@@ -19,16 +19,24 @@ for (const width of [360, 1024, 1361]) {
     });
 }
 
-test('extra services open their price page, and a plan sends a request that carries its name', async ({ page }) => {
-    await page.goto('/bang-gia/thiet-ke-website');
-    await page.locator('#mua-them').getByRole('link', { name: /Chăm sóc Website/ }).click();
-    await expect(page).toHaveURL(/\/bang-gia\/bao-tri-website$/);
+test('from all services to a category, a service and its price', async ({ page }) => {
+    await page.goto('/dich-vu');
+    await page.locator('section#thiet-ke-website').getByRole('link', { name: /Xem danh mục/ }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/thiet-ke-website$/);
+    await page.locator('section#dich-vu').getByRole('link', { name: /Website nội thất/ }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/website-noi-that$/);
+    await page.locator('#dich-vu-lien-quan').getByRole('link', { name: /Chứng chỉ SSL/ }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/chung-chi-ssl$/);
+});
 
-    await page.goto('/dich-vu/hosting-domain-email');
-    await page.locator('#mua-them').getByRole('link', { name: /SSL cao cấp/ }).click();
-    await expect(page).toHaveURL(/\/bang-gia\/ten-mien-email-ssl#goi-\d+$/);
-    const card = page.locator('.price-card', { hasText: 'SSL cao cấp' });
+test('a plan opens its own card, and sends a request that carries its name', async ({ page }) => {
+    await page.goto('/dich-vu');
+    const card = page.locator('.price-card', { hasText: 'Website Cao cấp' });
+    await card.getByRole('link', { name: /Xem chi tiết/ }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/website-doanh-nghiep#goi-\d+$/);
     await expect(card.getByRole('heading')).toBeInViewport();
+
+    await page.goto('/dich-vu');
     const sent = [];
     await page.route('**/lien-he', (route) => {
         sent.push(route.request().postData());
@@ -36,17 +44,17 @@ test('extra services open their price page, and a plan sends a request that carr
     });
     const dialog = page.locator('#consult-modal');
     await card.getByRole('button', { name: 'Nhận tư vấn' }).click();
-    await expect(dialog.locator('.modal-title')).toHaveText('Đăng ký tư vấn: SSL cao cấp');
+    await expect(dialog.locator('.modal-title')).toHaveText('Đăng ký tư vấn: Website Cao cấp / Hệ thống');
     await dialog.getByLabel(/Họ và tên/).fill('Khách e2e');
     await dialog.getByLabel(/Số điện thoại/).fill('0912345678');
     await dialog.getByRole('checkbox').check();
     await dialog.getByRole('button', { name: /Gửi yêu cầu/ }).click();
     await expect(dialog).toBeHidden();
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatch(/name="need"\s+SSL cao cấp\s/);
+    expect(sent[0]).toMatch(/name="need"\s+Website Cao cấp \/ Hệ thống\s/);
 
     // A button that names nothing must not keep the last name.
-    await page.getByRole('button', { name: 'Nhận báo giá' }).first().click();
+    await page.getByRole('button', { name: 'Nhận tư vấn miễn phí' }).first().click();
     await expect(dialog.locator('.modal-title')).toHaveText('Đăng ký tư vấn');
     await expect(dialog.locator('[data-lead-need]')).toHaveValue('');
 });

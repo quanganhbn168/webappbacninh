@@ -7,14 +7,6 @@ use Illuminate\Database\Seeder;
 
 class ServiceSeeder extends Seeder
 {
-    /** Short wording of the service cards shown from the start. */
-    public const CARDS = [
-        'landing-page' => ['card_title' => 'Landing Page', 'card_text' => 'Trang đích tối ưu chuyển đổi'],
-        'phan-mem' => ['card_title' => 'Phần mềm doanh nghiệp', 'card_text' => 'Phát triển phần mềm theo nghiệp vụ riêng'],
-        'crm-booking' => ['card_title' => 'CRM & Booking', 'card_text' => 'Quản lý khách hàng, đặt lịch, tự động hóa'],
-        'seo-quang-cao' => ['card_title' => 'SEO, Quảng cáo & Tracking', 'card_text' => 'Tối ưu SEO, chạy quảng cáo, đo lường hiệu quả'],
-    ];
-
     /**
      * Creates the sample services once; services edited in the admin are never overwritten.
      */
@@ -25,14 +17,10 @@ class ServiceSeeder extends Seeder
                 continue;
             }
 
-            $service = Service::query()->create($row + [
+            Service::query()->create(ServiceCatalogSeeder::placeOf($row['slug']) + $row + [
                 'is_landing' => true,
                 'is_active' => true,
             ]);
-
-            if (isset(self::CARDS[$row['slug']])) {
-                $service->update(self::CARDS[$row['slug']]);
-            }
         }
     }
 

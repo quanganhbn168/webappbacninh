@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Enums\BannerSlot;
 use App\Models\AdBanner;
 use App\Models\MiniApp;
-use App\Models\PricingGroup;
 use App\Models\PricingPlan;
+use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\Icons;
@@ -20,7 +20,7 @@ class SiteContentTest extends TestCase
 
     public function test_home_reads_plans_and_testimonials_from_the_admin(): void
     {
-        PricingPlan::query()->create(['pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'name' => 'Gói kiểm thử', 'price' => '1.234.000đ', 'order' => 0, 'is_active' => true]);
+        PricingPlan::query()->create(['service_id' => Service::query()->where('slug', 'website-doanh-nghiep')->value('id'), 'name' => 'Gói kiểm thử', 'price' => '1.234.000đ', 'order' => 0, 'is_active' => true]);
         Testimonial::query()->create(['name' => 'Khách kiểm thử', 'quote' => 'Nhận xét kiểm thử', 'order' => 0, 'is_active' => true]);
 
         $this->get('/')->assertOk()
@@ -31,10 +31,11 @@ class SiteContentTest extends TestCase
 
     public function test_hidden_records_do_not_appear(): void
     {
-        PricingPlan::query()->create(['pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'name' => 'Gói ẩn', 'price' => '1đ', 'order' => 0, 'is_active' => false]);
+        PricingPlan::query()->create(['service_id' => Service::query()->where('slug', 'website-doanh-nghiep')->value('id'), 'name' => 'Gói ẩn', 'price' => '1đ', 'order' => 0, 'is_active' => false]);
 
         $this->get('/')->assertDontSee('Gói ẩn');
-        $this->get(route('pricing.group', 'thiet-ke-website'))->assertOk()->assertDontSee('Gói ẩn');
+        $this->get('/dich-vu/website-doanh-nghiep')->assertOk()->assertDontSee('Gói ẩn');
+        $this->get('/bang-gia')->assertOk()->assertDontSee('Gói ẩn');
     }
 
     public function test_tools_hub_lists_active_mini_apps_and_tool_pages_link_back(): void

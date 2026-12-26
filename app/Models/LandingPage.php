@@ -6,6 +6,7 @@ use App\Enums\LandingTemplate;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
@@ -14,6 +15,7 @@ class LandingPage extends Model
     protected $fillable = [
         'slug',
         'template',
+        'service_id',
         'name',
         'is_active',
         'noindex',
@@ -48,17 +50,10 @@ class LandingPage extends Model
         return $query->where('is_active', true);
     }
 
-    /**
-     * The page that sells each group of the price table, by the group's slug.
-     *
-     * @return Collection<string, self>
-     */
-    public static function byPlanGroup(): Collection
+    /** The service this page sells: its plans are the prices shown, and /dich-vu/{slug} leads here. */
+    public function service(): BelongsTo
     {
-        return self::query()->active()->where('template', LandingTemplate::Offer)->oldest('id')->get()
-            ->filter(fn (self $page): bool => filled($page->content['plan_group'] ?? null))
-            ->unique(fn (self $page): string => $page->content['plan_group'])
-            ->keyBy(fn (self $page): string => $page->content['plan_group']);
+        return $this->belongsTo(Service::class);
     }
 
     public function url(): string

@@ -19,8 +19,17 @@ for (const width of [1200, 1920]) {
             expect(box.y + box.height, name).toBeLessThanOrEqual(720);
         }
 
-        await item(page, 'Bảng giá').locator('.site-mega__link', { hasText: 'Bảo trì website' }).click();
-        await expect(page).toHaveURL(/\/bang-gia\/bao-tri-website$/);
+        // Six lists beside each other: each one is a single column, or its names break into pieces.
+        await item(page, 'Dịch vụ').locator('.nav-link').hover();
+        for (const column of await item(page, 'Dịch vụ').locator('.site-mega__column').all()) {
+            const left = await column.locator('.site-mega__link').evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().left)));
+            expect(new Set(left).size, await column.locator('.site-mega__heading').innerText()).toBe(1);
+        }
+
+        await item(page, 'Bảng giá').locator('.nav-link').hover();
+        await item(page, 'Bảng giá').locator('.site-mega__link', { hasText: 'Giá chăm sóc website' }).click();
+        await expect(page).toHaveURL(/\/bang-gia#cham-soc-website$/);
+        await expect(page.locator('section#cham-soc-website h2')).toBeInViewport();
         await expect(item(page, 'Bảng giá').locator('.nav-link')).toHaveClass(/active/);
     });
 }

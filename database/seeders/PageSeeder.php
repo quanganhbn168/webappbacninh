@@ -67,11 +67,6 @@ class PageSeeder extends Seeder
             'banner_highlight' => 'cho doanh nghiệp Bắc Ninh',
             'banner_subtitle' => 'Thiết kế website, quản trị và bảo trì, SEO, quảng cáo, phát triển phần mềm theo yêu cầu. Hợp đồng rõ ràng, một đầu mối phụ trách xuyên suốt dự án.',
         ],
-        'hosting' => [
-            'banner_title' => 'Hosting, tên miền và email doanh nghiệp',
-            'banner_highlight' => 'tại Bắc Ninh',
-            'banner_subtitle' => 'Quản lý tập trung hosting, tên miền và email theo tên miền công ty. Cấu hình đồng bộ, một đầu mối hỗ trợ kỹ thuật.',
-        ],
         'themes' => [
             'banner_eyebrow' => 'Kho giao diện website',
             'banner_title' => 'Thiết kế website theo mẫu',

@@ -112,7 +112,7 @@ class ResponsiveImageTest extends TestCase
     /** A directive inside a component tag makes Blade print the tag instead of rendering it. */
     public function test_no_public_page_sends_an_unrendered_component_to_the_browser(): void
     {
-        Cache::forget('sitemap:v5');
+        Cache::forget('sitemap:v6');
         preg_match_all('#<loc>([^<]+)</loc>#', $this->get('/sitemap.xml')->assertOk()->getContent(), $addresses);
         $this->assertNotEmpty($addresses[1]);
 

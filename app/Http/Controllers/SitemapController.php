@@ -7,9 +7,9 @@ use App\Models\MiniApp;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
-use App\Models\PricingGroup;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\ServiceGroup;
 use App\Models\Template;
 use App\Models\TemplateCategory;
 use Illuminate\Http\Response;
@@ -21,7 +21,7 @@ class SitemapController extends Controller
 {
     public function index(): Response
     {
-        $xml = Cache::remember('sitemap:v5', now()->addHour(), function (): string {
+        $xml = Cache::remember('sitemap:v6', now()->addHour(), function (): string {
             $sitemap = Sitemap::create();
 
             // Fixed pages, except those hidden from search engines in the admin.
@@ -43,10 +43,13 @@ class SitemapController extends Controller
             PostCategory::active()->whereHas('posts', fn ($query) => $query->published())->get()
                 ->each(fn (PostCategory $category) => $sitemap->add($this->url($category->url, $category->updated_at)));
 
-            Service::active()->get()->each(fn (Service $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
+            // A category of a single service has no page of its own.
+            ServiceGroup::query()->active()->has('activeServices', '>', 1)->get()
+                ->each(fn (ServiceGroup $category) => $sitemap->add($this->url($category->url, $category->updated_at)));
 
-            PricingGroup::query()->withPage()->get()
-                ->each(fn (PricingGroup $group) => $sitemap->add($this->url($group->url, $group->updated_at)));
+            // A service sold by a landing page is listed below, under that page.
+            Service::active()->where('noindex', false)->get()->reject(fn (Service $service): bool => $service->landingPage !== null)
+                ->each(fn (Service $service) => $sitemap->add($this->url($service->url, $service->updated_at)));
 
             LandingPage::query()->active()->where('noindex', false)->get()
                 ->each(fn (LandingPage $landing) => $sitemap->add($this->url($landing->url(), $landing->updated_at)));

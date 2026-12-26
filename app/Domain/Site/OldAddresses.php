@@ -21,9 +21,17 @@ final class OldAddresses
         'blog' => '/kien-thuc',
         'giai-phap' => '/dich-vu',
         'san-pham' => '/dich-vu/phan-mem',
-        'hosting-domain-email' => '/dich-vu/hosting-domain-email',
+        'hosting-domain-email' => '/dich-vu/hosting',
+        'dich-vu/hosting-domain-email' => '/dich-vu/hosting',
         'thiet-ke-website' => '/dich-vu/website-doanh-nghiep',
         'dich-vu-van-hanh' => '/dich-vu/hosting-bao-tri-website',
+        'bang-gia/thiet-ke-website' => '/dich-vu/website-doanh-nghiep',
+        'bang-gia/landing-cho-sale' => '/landing/cho-sale',
+        'bang-gia/landing-cho-nhom' => '/landing/cho-nhom-sale',
+        'bang-gia/phan-mem' => '/dich-vu/phan-mem',
+        'bang-gia/hosting-ten-mien-email' => '/dich-vu/hosting',
+        'bang-gia/bao-tri-website' => '/dich-vu/hosting-bao-tri-website',
+        'bang-gia/ten-mien-email-ssl' => '/dich-vu/ten-mien',
     ];
 
     /** Article categories that were renamed since. */

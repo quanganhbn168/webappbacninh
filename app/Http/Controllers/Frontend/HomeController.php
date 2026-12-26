@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Domain\Site\Showcase;
 use App\Models\Post;
-use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Template;
@@ -19,6 +18,13 @@ class HomeController extends FrontendController
         'Sản xuất – Công nghiệp' => ['san-xuat', 'may-moc-thiet-bi'],
         'Xây dựng – Nội thất' => ['noi-that'],
         'Thương mại – Dịch vụ' => ['thuong-mai', 'dich-vu', 'dien-gia-dung'],
+    ];
+
+    /** Tabs of the price block: title => the services whose plans it shows. */
+    private const PRICE_TABS = [
+        'Bảo trì website' => ['hosting-bao-tri-website'],
+        'Thiết kế và thuê website' => ['website-doanh-nghiep', 'thue-website-tron-goi'],
+        'Landing page' => ['landing-page'],
     ];
 
     private const PROJECTS = 3;
@@ -36,8 +42,7 @@ class HomeController extends FrontendController
             'themeTabs' => collect(self::THEME_TABS)
                 ->map(fn (array $slugs): Collection => $themes->filter(fn (Template $theme): bool => in_array($theme->category?->slug, $slugs, true))->take(4)->values())
                 ->filter(fn (Collection $tabThemes): bool => $tabThemes->isNotEmpty()),
-            'carePlans' => PricingPlan::query()->inGroup('care')->with('group')->get(),
-            'websitePlans' => PricingPlan::query()->inGroup('website')->with('group')->get(),
+            'priceTabs' => collect(self::PRICE_TABS)->map(Service::plansOf(...))->filter->isNotEmpty(),
             'testimonials' => Testimonial::query()->active()->take(3)->get(),
             'posts' => Post::query()->forCatalog()->take(4)->get(),
             'schemaType' => 'WebPage',

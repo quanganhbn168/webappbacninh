@@ -6,7 +6,6 @@ use App\Enums\LandingTemplate;
 use App\Filament\Resources\LandingPages\Pages\CreateLandingPage;
 use App\Filament\Resources\LandingPages\Pages\EditLandingPage;
 use App\Models\LandingPage;
-use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Service;
 use App\Models\Template;
@@ -78,10 +77,10 @@ class LandingOfferPagesTest extends TestCase
         PricingPlan::query()->where('name', 'Trọn gói cho sale')->firstOrFail()->update(['price' => '1.234.000đ']);
         PricingPlan::query()->where('name', 'Gói 10 trang theo khung')->firstOrFail()->update(['price' => '19.876.000đ']);
 
-        foreach ([self::SALE, '/bang-gia/landing-cho-sale'] as $url) {
+        foreach ([self::SALE, '/dich-vu/landing-page-o-to'] as $url) {
             $this->assertStringContainsString('1.234.000đ', (string) $this->card($url, 'Trọn gói cho sale'), $url);
         }
-        foreach ([self::TEAM, '/bang-gia/landing-cho-nhom', Service::query()->where('slug', 'landing-page')->firstOrFail()->url] as $url) {
+        foreach ([self::TEAM, '/', Service::query()->where('slug', 'landing-page')->firstOrFail()->url] as $url) {
             $this->assertStringContainsString('19.876.000đ', (string) $this->card($url, 'Gói 10 trang theo khung'), $url);
         }
     }
@@ -110,11 +109,13 @@ class LandingOfferPagesTest extends TestCase
         // What was not touched stays.
         $this->assertStringContainsString('Trưởng nhóm hay hỏi', $main);
 
-        // The price table follows the page to its new address, and drops the link once it is off.
-        $this->assertStringContainsString('href="'.url('/landing/nhom-sale-moi').'"', $this->main('/bang-gia/landing-cho-nhom'));
+        // The price page follows the page to its new address, and opens the service page once it is off.
+        $this->assertStringContainsString('href="'.url('/landing/nhom-sale-moi').'#gia"', $this->main('/bang-gia'));
         $page->refresh()->update(['is_active' => false]);
         $this->get('/landing/nhom-sale-moi')->assertNotFound();
-        $this->assertStringNotContainsString('/landing/nhom-sale-moi', $this->main('/bang-gia/landing-cho-nhom'));
+        $prices = $this->main('/bang-gia');
+        $this->assertStringNotContainsString('/landing/nhom-sale-moi', $prices);
+        $this->assertStringContainsString('href="'.url('/dich-vu/landing-page-cho-nhom-sale').'#bang-gia"', $prices);
     }
 
     public function test_an_admin_makes_another_page_from_the_layout_without_typing_a_price(): void
@@ -123,7 +124,7 @@ class LandingOfferPagesTest extends TestCase
 
         Livewire::test(CreateLandingPage::class)
             ->fillForm(['template' => LandingTemplate::Offer->value])
-            ->fillForm(['name' => 'Trang thử', 'slug' => 'trang-thu-offer', 'content.plan_group' => 'landing_team'])
+            ->fillForm(['name' => 'Trang thử', 'slug' => 'trang-thu-offer', 'service_id' => Service::query()->where('slug', 'landing-page-cho-nhom-sale')->value('id')])
             ->call('create')->assertHasNoFormErrors();
 
         $this->assertNotNull($this->card('/landing/trang-thu-offer', 'Gói 30 trang theo khung'));
@@ -132,7 +133,7 @@ class LandingOfferPagesTest extends TestCase
 
     public function test_the_page_stands_without_plans_or_designs(): void
     {
-        PricingGroup::query()->whereIn('slug', ['landing_sale', 'landing_team'])->update(['is_active' => false]);
+        PricingPlan::query()->update(['is_active' => false]);
         Template::query()->whereIn('slug', array_column(TemplateSeeder::RUNNING_LANDINGS, 'slug'))->update(['is_active' => false]);
 
         foreach ([self::SALE, self::TEAM] as $url) {
@@ -175,7 +176,7 @@ class LandingOfferPagesTest extends TestCase
     {
         $header = $this->get('/')->assertOk()->getContent();
         $header = substr($header, 0, (int) strpos($header, '<main'));
-        Cache::forget('sitemap:v5');
+        Cache::forget('sitemap:v6');
         $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
 
         foreach ([self::SALE, self::TEAM] as $url) {
@@ -185,7 +186,7 @@ class LandingOfferPagesTest extends TestCase
 
         // Pages made only for ads stay out.
         $this->landing(LandingPageSeeder::SALE)->update(['noindex' => true]);
-        Cache::forget('sitemap:v5');
+        Cache::forget('sitemap:v6');
         $this->assertStringNotContainsString('<loc>'.url(self::SALE).'</loc>', $this->get('/sitemap.xml')->getContent());
     }
 }

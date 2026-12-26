@@ -44,8 +44,8 @@ final class ContentTypes
         ],
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
-            'shown' => ['price_prefix', 'price', 'price_suffix', 'is_active', 'show_in_table', 'is_featured', 'order'],
-            'note' => 'Một gói có thể hiện ở nhiều nơi: bảng giá chung, trang chủ, trang dịch vụ. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix.',
+            'shown' => ['price_prefix', 'price', 'price_suffix', 'is_active', 'is_featured', 'order'],
+            'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix.',
         ],
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',
@@ -71,7 +71,7 @@ final class ContentTypes
     {
         return match ($type) {
             'project' => Project::query()->orderByDesc('is_active')->orderByDesc('is_featured')->orderBy('order')->orderBy('id')->get(),
-            'price' => PricingPlan::query()->with(['group', 'services'])->orderBy('pricing_group_id')->orderBy('order')->orderBy('id')->get(),
+            'price' => PricingPlan::query()->with('service')->orderBy('service_id')->orderBy('order')->orderBy('id')->get(),
             'service' => Service::query()->ordered()->get(),
             // A page nobody has edited yet has no row, but it can be edited like the others.
             'page' => new Collection(array_map(self::page(...), array_keys(SitePages::PAGES))),
@@ -118,10 +118,9 @@ final class ContentTypes
         if (! $record instanceof PricingPlan) {
             return $title;
         }
-        // "Cơ bản" alone does not say of what. A plan outside the price table belongs to its services.
-        $of = $record->group?->name ?? $record->services->map(fn (Service $service): string => $service->card_title ?: $service->title)->implode(', ');
 
-        return $of === '' ? $title : "{$of}: {$title}";
+        // "Cơ bản" alone does not say of what.
+        return $record->service ? "{$record->service->name}: {$title}" : $title;
     }
 
     /** The page visitors see; a price has none of its own, a project gets one when it is added. */
@@ -192,6 +191,7 @@ final class ContentTypes
                 ]],
                 'meta_title' => self::text('Tiêu đề trên Google'),
                 'meta_description' => self::text('Mô tả trên Google', 500),
+                'noindex' => self::flag('Chưa cho lên Google'),
                 'is_active' => self::flag('Đang hiện'),
                 'order' => self::order(),
             ],
@@ -205,7 +205,6 @@ final class ContentTypes
                 'badge' => self::text('Nhãn gói nổi bật', 60),
                 'cta_label' => self::text('Chữ trên nút', 60),
                 'is_featured' => self::flag('Gói nổi bật'),
-                'show_in_table' => self::flag('Hiện ở bảng giá chung'),
                 'is_active' => self::flag('Đang hiện'),
                 'order' => self::order(),
             ],

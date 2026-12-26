@@ -5,6 +5,7 @@ use Database\Seeders\PageSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The banners and price tables use the words of the trade (thiết kế, quản trị, bảo trì) instead of
@@ -21,9 +22,6 @@ return new class extends Migration
         'services' => [
             'banner_eyebrow' => 'Cần việc nào lấy việc đó',
             'banner_subtitle' => 'Làm web, trông web, chạy quảng cáo, viết phần mềm riêng. Có hợp đồng, có người chịu trách nhiệm từ đầu tới cuối.',
-        ],
-        'hosting' => [
-            'banner_subtitle' => 'Chỗ đặt web, địa chỉ web và email theo tên công ty, gom về một nơi trông. Có việc gì cũng chỉ gọi một số.',
         ],
         'projects' => [
             'banner_highlight' => 'chúng tôi đã làm xong',
@@ -71,7 +69,8 @@ return new class extends Migration
                 $this->change($key, $column, $before, PageSeeder::BANNERS[$key][$column]);
             }
         }
-        foreach (self::PRICE_GROUPS as $slug => [$before, $after]) {
+        // The next migration but one drops the price groups; the tests run this one again after it.
+        foreach (Schema::hasTable('pricing_groups') ? self::PRICE_GROUPS : [] as $slug => [$before, $after]) {
             DB::table('pricing_groups')->where('slug', $slug)->where('name', $before)->update(['name' => $after]);
         }
     }

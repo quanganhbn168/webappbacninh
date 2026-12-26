@@ -148,12 +148,11 @@
         </section>
     @endif
 
-    {{-- 6. Prices: two tabs, both read from the price table in the admin --}}
-    @if ($carePlans->isNotEmpty() || $websitePlans->isNotEmpty())
+    {{-- 6. Prices: the plans of the main services, read from the admin --}}
+    @if ($priceTabs->isNotEmpty())
         <section class="section section--soft" id="bang-gia">
             <div class="container">
                 <x-section-head title="Bảng giá dịch vụ" :href="route('pricing')" link="Xem toàn bộ bảng giá" />
-                @php($priceTabs = collect(['Bảo trì website' => $carePlans, 'Thiết kế và thuê website' => $websitePlans])->filter(fn ($plans) => $plans->isNotEmpty()))
                 <div class="chip-list mb-4 nav" role="tablist">
                     @foreach ($priceTabs as $title => $plans)
                         <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="price-tab-{{ $loop->index }}" data-bs-toggle="tab" data-bs-target="#price-panel-{{ $loop->index }}" aria-controls="price-panel-{{ $loop->index }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $title }}</button>

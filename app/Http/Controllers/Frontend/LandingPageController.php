@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Enums\LandingTemplate;
 use App\Models\LandingPage;
-use App\Models\PricingPlan;
 use App\Models\Template;
 use Illuminate\Contracts\View\View;
 
@@ -31,7 +30,7 @@ class LandingPageController extends FrontendController
         return $this->page($landing->template->view(), [
             'landing' => $landing,
             'c' => $content,
-            'plans' => PricingPlan::query()->inGroup((string) $content['plan_group'])->get(),
+            'plans' => $landing->service?->plans ?? collect(),
             'themes' => $themes,
             'pageTitle' => $landing->meta_title ?: $landing->name,
             'pageDescription' => (string) $landing->meta_description,
@@ -41,6 +40,7 @@ class LandingPageController extends FrontendController
             'schemaFaqs' => array_map(fn (array $faq): array => ['q' => $faq['question'], 'a' => $faq['answer']], array_values($content['faqs'])),
             'breadcrumbs' => [
                 ['name' => 'Trang chủ', 'url' => route('home')],
+                ['name' => 'Dịch vụ', 'url' => route('services.overview')],
                 ['name' => $landing->name, 'url' => $landing->url()],
             ],
         ]);

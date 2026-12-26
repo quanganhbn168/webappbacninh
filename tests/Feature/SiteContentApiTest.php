@@ -191,25 +191,27 @@ class SiteContentApiTest extends TestCase
 
     public function test_a_price_changes_wherever_the_plan_is_shown(): void
     {
-        $plan = PricingPlan::query()->inGroup('website')->firstOrFail();
+        $plan = PricingPlan::query()->where('name', 'Website Doanh nghiệp B2B')->firstOrFail();
         $code = $this->preview([['type' => 'price', 'key' => (string) $plan->id, 'fields' => ['price' => '7.654.321đ', 'features' => ['Hạng mục riêng của lần thử']]]])->json('review_code');
-        $this->get('/bang-gia/thiet-ke-website')->assertDontSee('7.654.321đ');
+        $this->get('/dich-vu/website-doanh-nghiep')->assertDontSee('7.654.321đ');
 
         $this->apply($code)->assertOk();
-        $this->get('/bang-gia/thiet-ke-website')->assertSee('7.654.321đ')->assertSee('Hạng mục riêng của lần thử');
-        $this->get('/')->assertSee('7.654.321đ');
+        foreach (['/dich-vu/website-doanh-nghiep', '/dich-vu/website-noi-that', '/'] as $page) {
+            $this->get($page)->assertSee('7.654.321đ')->assertSee('Hạng mục riêng của lần thử');
+        }
+        $this->get('/bang-gia')->assertSee('Từ 7.654.321đ');
     }
 
     public function test_a_plan_says_what_it_is_the_price_of(): void
     {
         $service = Service::create(['title' => 'Dịch vụ thử giá', 'slug' => 'dich-vu-thu-gia', 'is_active' => true]);
-        $alone = PricingPlan::create(['name' => 'Cơ bản', 'price' => '1.000.000đ', 'show_in_table' => false]);
-        $service->pricingPlans()->attach($alone);
-        $inTable = PricingPlan::query()->inGroup('website')->firstOrFail();
+        $plan = PricingPlan::create(['service_id' => $service->id, 'name' => 'Cơ bản', 'price' => '1.000.000đ']);
+        // Shown on seven pages, it still says the one service it belongs to.
+        $shared = PricingPlan::query()->where('name', 'Website Doanh nghiệp B2B')->firstOrFail();
 
         $titles = collect($this->getJson(self::API.'/price')->json('types.0.items'))->pluck('title', 'key');
-        $this->assertSame('Dịch vụ thử giá: Cơ bản', $titles[$alone->id]);
-        $this->assertSame("{$inTable->group->name}: {$inTable->name}", $titles[$inTable->id]);
+        $this->assertSame('Dịch vụ thử giá: Cơ bản', $titles[$plan->id]);
+        $this->assertSame('Website doanh nghiệp: Website Doanh nghiệp B2B', $titles[$shared->id]);
     }
 
     public function test_a_page_heading_changes_at_once_also_for_a_page_nobody_edited_yet(): void

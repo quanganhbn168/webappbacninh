@@ -31,10 +31,7 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::controller(PageController::class)->group(function (): void {
     Route::get('/dich-vu', 'services')->name('services.overview');
-    // Declared before /dich-vu/{slug}, so it wins; UniqueServicePath keeps services off this slug.
-    Route::get('/dich-vu/hosting-domain-email', 'hosting')->name('hosting');
     Route::get('/bang-gia', 'pricing')->name('pricing');
-    Route::get('/bang-gia/{path}', 'pricingGroup')->name('pricing.group');
     Route::get('/lien-he', 'contact')->name('contact');
     Route::get('/gioi-thieu', 'about')->name('about');
     Route::get('/hop-tac-agency', 'agency')->name('agency');

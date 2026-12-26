@@ -25,15 +25,15 @@ class MenuManagementTest extends TestCase
             ->assertSee('href="/hop-tac-agency"', false);
     }
 
-    public function test_the_header_has_five_entries_and_the_tools_sit_in_the_footer(): void
+    public function test_the_header_has_six_entries_and_the_tools_are_also_in_the_footer(): void
     {
         $html = $this->get(route('about'))->assertOk()->getContent();
         $header = substr($html, (int) strpos($html, '<header class="site-header">'), (int) strpos($html, '</header>'));
 
         preg_match_all('#<span class="site-nav__text">([^<]+)</span>#', $header, $entries);
-        $this->assertSame(['Dịch vụ', 'Kho giao diện', 'Dự án', 'Bảng giá', 'Kiến thức'], $entries[1]);
+        $this->assertSame(['Dịch vụ', 'Kho giao diện', 'Dự án', 'Bảng giá', 'Kiến thức', 'Công cụ'], $entries[1]);
         $this->assertStringContainsString('Kiểm tra web miễn phí', $header);
-        $this->assertStringNotContainsString('href="/cong-cu"', $header);
+        $this->assertStringContainsString('href="/cong-cu"', $header);
         $this->assertStringContainsString('href="/cong-cu"', substr($html, (int) strpos($html, '<footer')));
     }
 
@@ -79,8 +79,8 @@ class MenuManagementTest extends TestCase
         $this->assertNull(BuildMenuTree::activeIndex($menu, '/du-an-khac'));
         $this->assertNull(BuildMenuTree::activeIndex($menu, '/bang-gia/thiet-ke-website'));
 
-        $html = $this->get('/bang-gia/thiet-ke-website')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#class="nav-link active" href="/bang-gia"\s+aria-current="true"#', $html);
+        $html = $this->get('/dich-vu/ha-tang')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#class="nav-link active" href="/dich-vu"\s+aria-current="true"#', $html);
     }
 
     public function test_every_link_of_the_header_menu_opens_a_page(): void
@@ -111,11 +111,11 @@ class MenuManagementTest extends TestCase
         $prices->children()->get()->each->delete();
         $migration->up();
         $this->assertSame([...$shipped, '/lien-he'], $services->children()->orderBy('position')->pluck('url')->all());
-        $this->assertSame(6, $prices->children()->count());
+        $this->assertSame(7, $prices->children()->count());
 
         $put($shipped);
         $migration->up();
-        $this->assertSame(['Thiết kế website', 'Tối ưu chuyển đổi', 'Chăm sóc website', 'Phần mềm doanh nghiệp'], $services->children()->orderBy('position')->pluck('column_title')->unique()->values()->all());
+        $this->assertSame(['Thiết kế website', 'Landing page', 'Hosting, tên miền, email', 'Thuê và chăm sóc website', 'SEO và quảng cáo', 'Phần mềm'], $services->children()->orderBy('position')->pluck('column_title')->unique()->values()->all());
     }
 
     /** The bar is night: the logo made for it is used as it is, any other is turned white. */

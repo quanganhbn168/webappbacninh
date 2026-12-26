@@ -3,6 +3,10 @@
 namespace App\Models;
 
 use App\Domain\Media\Actions\BuildResponsiveImage;
+use App\Domain\Media\Actions\ResizeContentImages;
+use App\Domain\Pricing\Comparison;
+use App\Enums\LandingTemplate;
+use App\Support\Words;
 use App\Traits\HasCoverImage;
 use App\Traits\HasFaqs;
 use App\Traits\HasSlug;
@@ -13,8 +17,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
@@ -37,13 +44,30 @@ class Service extends Model
         'noi-dung-facebook' => 'bong-thoai',
         'nang-cap-tich-hop-website' => 'manh-ghep',
         'do-luong-bao-cao-website' => 'bieu-do',
+        'landing-page-bat-dong-san' => 'loa',
+        'landing-page-o-to' => 'loa',
+        'landing-page-ban-san-pham' => 'gio-hang',
+        'hosting' => 'may-chu',
+        'vps' => 'may-chu',
+        'email-doanh-nghiep' => 'hop-thu',
+        'chung-chi-ssl' => 'khien',
+        'sao-luu-du-lieu' => 'hop-dung-cu',
     ];
+
+    /** The service whose page lets the visitor look a domain up. */
+    private const DOMAINS = 'ten-mien';
+
+    /** The address of a service depends on its landing page, wherever services are listed. */
+    protected $with = ['landingPage'];
 
     protected $fillable = [
         'title',
         'slug',
         'is_landing',
         'service_group_id',
+        'template_category_id',
+        'noindex',
+        'comparison',
         'menu_key',
         'eyebrow',
         'highlight',
@@ -78,6 +102,8 @@ class Service extends Model
     protected $casts = [
         'is_landing' => 'boolean',
         'is_active' => 'boolean',
+        'noindex' => 'boolean',
+        'comparison' => 'array',
         'audiences' => 'array',
         'problems' => 'array',
         'pages' => 'array',
@@ -102,7 +128,19 @@ class Service extends Model
         });
     }
 
-    /** The heading of the services page this service sits under. */
+    /** A page made to sell this service, edited under Landing page; it takes the place of the plain service page. */
+    public function landingPage(): HasOne
+    {
+        return $this->hasOne(LandingPage::class)->where('is_active', true)->where('template', LandingTemplate::Offer)->oldest('id');
+    }
+
+    /** The industry whose designs this service shows. */
+    public function industry(): BelongsTo
+    {
+        return $this->belongsTo(TemplateCategory::class, 'template_category_id');
+    }
+
+    /** The category this service sits under. */
     public function group(): BelongsTo
     {
         return $this->belongsTo(ServiceGroup::class, 'service_group_id');
@@ -128,7 +166,48 @@ class Service extends Model
             : ['linked' => false, 'projects' => Project::query()->forCatalog()->where('is_featured', true)->take($limit)->get()];
     }
 
-    /** The plans of the price table this service picked. */
+    /**
+     * What goes with this service: hosting, domain and the like for a website, else its neighbours.
+     *
+     * @return Collection<int, Service>
+     */
+    public function related(): Collection
+    {
+        $group = $this->group?->shows_themes ? ServiceGroup::query()->where('slug', ServiceGroup::HOSTING)->value('id') : $this->service_group_id;
+
+        return self::query()->active()->ordered()->with('plans')->where('service_group_id', $group)->whereKeyNot($this->getKey())->get();
+    }
+
+    /**
+     * @param  array<int, string>  $slugs
+     * @return Collection<int, PricingPlan> the plans of these services, service by service
+     */
+    public static function plansOf(array $slugs): Collection
+    {
+        $services = self::query()->active()->whereIn('slug', $slugs)->with('plans.service')->get()
+            ->sortBy(fn (self $service): int|false => array_search($service->slug, $slugs, true));
+
+        return new Collection($services->flatMap(fn (self $service) => $service->plans)->unique('id')->values()->all());
+    }
+
+    /** The plans that belong to this service. */
+    public function ownPlans(): HasMany
+    {
+        return $this->hasMany(PricingPlan::class);
+    }
+
+    /**
+     * What the price page lists: a service with plans of its own, or none at all ("Liên hệ báo giá").
+     * One that only borrows plans, such as a website for one trade, would repeat them.
+     */
+    public function scopePriced(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $any) => $any
+            ->whereHas('ownPlans', fn (Builder $plans) => $plans->where('is_active', true))
+            ->orWhereDoesntHave('plans'));
+    }
+
+    /** The plans this service shows: its own and those it borrows from another service. */
     public function pricingPlans(): MorphToMany
     {
         return $this->morphToMany(PricingPlan::class, 'priceable');
@@ -161,10 +240,66 @@ class Service extends Model
         return $query->orderBy('order')->orderBy('id');
     }
 
-    /** Every service page is /dich-vu/{slug}, landing or simple. */
+    /** Every service page is /dich-vu/{slug}, unless a landing page sells the service. */
     protected function url(): Attribute
     {
-        return Attribute::get(fn (): string => route('services.detail', $this->slug));
+        return Attribute::get(fn (): string => $this->landingPage?->url() ?? route('services.detail', $this->slug));
+    }
+
+    /** The plans on that page; its top when there are none. */
+    protected function priceUrl(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->url.($this->plans->isEmpty() ? '' : ($this->landingPage ? '#gia' : '#bang-gia')));
+    }
+
+    /** The short name in lists, menus and prices. */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->card_title ?: $this->need_label);
+    }
+
+    /** "Bảng giá website du lịch", but "Bảng giá SEO website". */
+    protected function priceHeading(): Attribute
+    {
+        return Attribute::get(fn (): string => 'Bảng giá '.Words::inSentence($this->name));
+    }
+
+    /** One line under that name. */
+    protected function cardLine(): Attribute
+    {
+        return Attribute::get(fn (): string => Str::limit((string) ($this->card_text ?: $this->description), 100, preserveWords: true));
+    }
+
+    /**
+     * The comparison of the plans on the page, null when nothing compares.
+     *
+     * @return array{plans: \Illuminate\Support\Collection<int, PricingPlan>, rows: array<int, array{label: string, cells: array<int, string|true|null>}>}|null
+     */
+    public function comparisonTable(): ?array
+    {
+        return Comparison::table($this->comparison, $this->plans);
+    }
+
+    /** The price of the first plan, "Từ …" when there are more; null while the service has no plan. */
+    protected function startingPrice(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $first = $this->plans->first();
+            $from = $this->plans->count() > 1 && blank($first->price_prefix) && preg_match('/\d/', $first->price) ? 'Từ ' : '';
+
+            return $first ? $from.$first->priceText() : null;
+        });
+    }
+
+    protected function checksDomains(): Attribute
+    {
+        return Attribute::get(fn (): bool => $this->slug === self::DOMAINS);
+    }
+
+    /** Sanitized body of the page. */
+    protected function bodyHtml(): Attribute
+    {
+        return Attribute::get(fn (): string => app(ResizeContentImages::class)->execute((string) str((string) $this->content)->sanitizeHtml()));
     }
 
     protected function imageUrl(): Attribute
@@ -198,7 +333,7 @@ class Service extends Model
 
     protected function priceLabel(): Attribute
     {
-        return Attribute::get(fn (): string => $this->plans->first()?->priceText() ?: 'Liên hệ để tư vấn');
+        return Attribute::get(fn (): string => $this->starting_price ?: 'Liên hệ báo giá');
     }
 
     protected function timelineLabel(): Attribute

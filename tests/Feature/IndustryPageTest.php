@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\TemplateCategories\Pages\ManageTemplateCategories;
 use App\Models\Template;
+use App\Models\Service;
 use App\Models\TemplateCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -41,7 +42,7 @@ class IndustryPageTest extends TestCase
     {
         [$industry] = $this->industry();
         $listed = function () use ($industry): bool {
-            Cache::forget('sitemap:v5');
+            Cache::forget('sitemap:v6');
             $inSitemap = str_contains($this->get('/sitemap.xml')->getContent(), '<loc>'.$industry->url.'</loc>');
             $indexable = ! str_contains($this->get($industry->url)->assertOk()->getContent(), 'content="noindex, follow"');
             $this->assertSame($inSitemap, $indexable);
@@ -78,8 +79,16 @@ class IndustryPageTest extends TestCase
             $industry = TemplateCategory::query()->where('slug', $slug)->first();
 
             if ($industry) {
-                $this->assertNotEmpty($industry->faqItems(), $slug);
-                $this->assertStringContainsString('<h2>', $industry->content, $slug);
+                // The article of an industry with a service of its own is on the page of that service, once.
+                $service = Service::query()->where('template_category_id', $industry->id)->first();
+                $writer = $service ?? $industry;
+                $this->assertNotEmpty($writer->faqItems(), $slug);
+                $this->assertStringContainsString('<h2>', $writer->content, $slug);
+                if ($service) {
+                    $this->assertNull($industry->content, $slug);
+                    $this->get($industry->url)->assertOk()->assertSee('href="'.$service->url.'"', false);
+                    $this->get($service->url)->assertOk()->assertSee(e($service->faqItems()[0]['q']), false);
+                }
             }
         }
     }

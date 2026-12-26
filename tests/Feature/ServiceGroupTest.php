@@ -50,10 +50,7 @@ class ServiceGroupTest extends TestCase
         $this->assertStringContainsString('Mô tả '.$suffix, $block);
         $this->assertStringContainsString('href="'.$service->url.'"', $block);
         $this->assertStringContainsString('href="'.$moved->url.'"', $block);
-        $this->assertStringNotContainsString('href="'.route('hosting').'"', $block);
-
-        $group->update(['with_hosting_card' => true]);
-        $this->assertStringContainsString('href="'.route('hosting').'"', $this->block($group->slug));
+        $this->assertStringContainsString('href="'.route('services.detail', $group->slug).'"', $block);
 
         $group->update(['is_active' => false]);
         $this->assertSame('', $this->block($group->slug));

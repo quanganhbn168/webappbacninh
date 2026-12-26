@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
-// The comparison of a price group: typed in the admin, read on the price page of the group.
+// The comparison of the plans of a service: typed in the admin, read on the page of the service.
 const password = randomUUID();
 const email = 'price-e2e@example.org';
 const shots = process.env.E2E_SHOTS;
@@ -18,7 +18,7 @@ const data = (...args) => {
 test.beforeAll(() => data('create', email, password));
 test.afterAll(() => data('delete', email));
 
-test('a table pasted from an AI shows on the price page', async ({ page, context }) => {
+test('a table pasted from an AI shows on the page of the service', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto('/admin/login');
@@ -34,32 +34,35 @@ test('a table pasted from an AI shows on the price page', async ({ page, context
     await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/admin(\?.*)?$/);
 
-    await page.goto('/admin/pricing-groups');
-    await page.locator('tr', { hasText: 'Nhóm thử e2e' }).getByRole('button', { name: /Chỉnh sửa|Sửa/ }).click();
-    const dialog = page.getByRole('dialog');
-    // Out: the request holds the plans of this group and the head of the table to fill in.
-    await dialog.getByRole('button', { name: 'Chép yêu cầu cho AI' }).click();
+    await page.goto('/admin/services?search=e2e');
+    await page.locator('tr', { hasText: 'Dịch vụ thử e2e' }).getByRole('link', { name: 'Dịch vụ thử e2e' }).first().click();
+    await expect(page).toHaveURL(/\/admin\/services\/\d+\/edit/);
+    const form = page.locator('main');
+    // Out: the request holds the plans of this service and the head of the table to fill in.
+    await form.getByRole('button', { name: 'Chép yêu cầu cho AI' }).click();
     await expect(page.getByText('Đã chép. Dán vào khung chat của AI.')).toBeVisible();
     const request = await page.evaluate(() => navigator.clipboard.readText());
     expect(request).toContain('- Gói nhỏ e2e: 100.000đ');
     expect(request).toContain('| So sánh | Gói nhỏ e2e | Gói lớn e2e |');
 
     // Back: a wrong column is named, the right table is shown before saving.
-    const box = dialog.getByRole('textbox', { name: 'Bảng so sánh' });
+    const box = form.getByRole('textbox', { name: 'Bảng so sánh' });
     await box.fill('| So sánh | Gói lạ |\n|---|---|\n| Trực đêm | Có |');
-    await expect(dialog.locator('[data-comparison-problems]')).toContainText('Cột "Gói lạ" không trùng tên gói nào');
+    await expect(form.locator('[data-comparison-problems]')).toContainText('Cột "Gói lạ" không trùng tên gói nào');
     await box.fill('Bảng đây ạ:\n\n| So sánh | Gói nhỏ e2e | Gói lớn e2e |\n|---|---|---|\n| Có người trực đêm | Tới 22 giờ | ✅ |\n| Đổi giao diện | ❌ | Có |');
-    await expect(dialog.locator('[data-comparison-preview] tbody tr')).toHaveCount(3);
+    await expect(form.locator('[data-comparison-preview] tbody tr')).toHaveCount(3);
     if (shots) {
-        await dialog.locator('[data-comparison-preview]').scrollIntoViewIfNeeded();
+        await form.locator('[data-comparison-preview]').scrollIntoViewIfNeeded();
         await page.screenshot({ path: `${shots}/quan-tri-so-sanh.png` });
     }
-    await dialog.getByRole('button', { name: /^Lưu/ }).click();
-    await expect(dialog).toBeHidden();
+    // The notice "Đã lưu" waits in the cache, which this test server does not keep: the answer to the save is read instead.
+    const saved = page.waitForResponse((response) => (response.request().postData() ?? '').includes('"method":"save"'));
+    await form.getByRole('button', { name: /^Lưu/ }).first().click();
+    expect((await saved).status()).toBe(200);
 
     await page.goto('/bang-gia');
-    await page.locator('main').getByRole('link', { name: /Nhóm thử e2e/ }).click();
-    await expect(page).toHaveURL(/\/bang-gia\/nhom-thu-e2e$/);
+    await page.locator('main').getByRole('link', { name: /Dịch vụ thử e2e/ }).click();
+    await expect(page).toHaveURL(/\/dich-vu\/dich-vu-thu-e2e#bang-gia$/);
     const row = page.locator('.compare-table tr', { hasText: 'Có người trực đêm' });
     await expect(row.locator('td').nth(0)).toHaveText('Tới 22 giờ');
     await expect(row.locator('td').nth(1).locator('svg, .icon')).toBeVisible();

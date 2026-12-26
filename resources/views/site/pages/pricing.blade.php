@@ -1,21 +1,35 @@
 @extends('layouts.master')
 
-{{-- The list of price tables; the plans are on the page of each group (pricing-group). --}}
+{{-- Category → service → where its prices start. Nothing is typed here: the plans are on the page of each service. --}}
 @section('content')
     <x-hero object="the-gia">
         <a class="btn btn-primary" href="#bang-gia">Chọn bảng giá <x-icon name="arrow-right" /></a>
         <button class="btn btn-outline-light" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận báo giá theo yêu cầu</button>
     </x-hero>
 
-    @if ($groups->isNotEmpty())
-        <section class="section" id="bang-gia">
-            <div class="container">
-                <x-section-head title="Bảng giá theo dịch vụ" lead="Chọn dịch vụ để xem chi tiết và so sánh các gói." />
-                <x-price-groups :groups="$groups" class="price-lines--large" />
-                <p class="small text-muted mt-4 mb-0">Giá tham khảo. Chi phí thực tế, phạm vi công việc và thuế được ghi trong báo giá chính thức.</p>
-            </div>
-        </section>
-    @endif
+    <div id="bang-gia">
+        @foreach ($groups as $group)
+            <section @class(['section', 'section--soft' => $loop->even]) id="{{ $group->slug }}">
+                <div class="container side-by-side">
+                    <div class="side-by-side__head">
+                        <h2>{{ $group->name }}</h2>
+                        @if ($group->description)
+                            <p class="lead-text">{{ $group->description }}</p>
+                        @endif
+                    </div>
+                    <ul class="price-lines">
+                        @foreach ($group->services as $service)
+                            <li><x-price-line :href="$service->price_url" :icon="$service->icon_class" :title="$service->name" :price="$service->price_label"
+                                :text="$service->plans->count() > 1 ? $service->plans->count().' gói: '.$service->plans->pluck('name')->implode(', ') : $service->card_line" /></li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+        @endforeach
+    </div>
+    <div class="container">
+        <p class="small text-muted my-4">Giá tham khảo. Chi phí thực tế, phạm vi công việc và thuế được ghi trong báo giá chính thức.</p>
+    </div>
 
     <section class="section section--dark">
         <div class="container">

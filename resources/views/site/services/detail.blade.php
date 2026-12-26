@@ -6,7 +6,9 @@
         'bai-toan' => $service->problems ? 'Vấn đề thường gặp' : null,
         'hang-muc' => $service->scope || $service->pages ? 'Hạng mục dịch vụ' : null,
         'gia-tri' => $service->features || $service->deliverables ? 'Kết quả bàn giao' : null,
+        'tu-van-noi-dung' => $service->content ? 'Nội dung nên có' : null,
         'quy-trinh' => 'Quy trình',
+        'mau-giao-dien' => $designs->isNotEmpty() ? 'Mẫu giao diện' : null,
         'bang-gia' => $service->plans->isNotEmpty() ? 'Bảng giá' : null,
         'du-an' => $showcase['projects']->isNotEmpty() ? 'Dự án' : null,
         'cau-hoi' => $service->faqItems() ? 'Câu hỏi' : null,
@@ -18,8 +20,14 @@
 @section('content')
     <x-hero :eyebrow="$service->eyebrow_label" :title="$service->title" :lead="$service->description" :image="$service->image ? $service->cover : null" :image-alt="$service->title" :object="$service->object_name">
         <a class="btn btn-primary" href="#lien-he-dich-vu">{{ $service->cta_label }} <x-icon name="arrow-right" /></a>
-        @if ($service->group?->shows_themes)
+        @if ($service->checks_domains)
+            <button class="btn btn-outline-light" type="button" data-bs-toggle="modal" data-bs-target="#domain-modal">Kiểm tra tên miền</button>
+        @elseif ($designs->isNotEmpty())
+            <a class="btn btn-outline-light" href="#mau-giao-dien">Xem mẫu giao diện</a>
+        @elseif ($service->group?->shows_themes)
             <a class="btn btn-outline-light" href="{{ route('themes.index') }}">Xem kho giao diện</a>
+        @elseif ($service->plans->isNotEmpty())
+            <a class="btn btn-outline-light" href="#bang-gia">Xem bảng giá</a>
         @else
             <a class="btn btn-outline-light" href="{{ route('pricing') }}">Xem bảng giá</a>
         @endif
@@ -80,6 +88,12 @@
                     </section>
                 @endif
 
+                @if ($service->content)
+                    <section class="service-block" id="tu-van-noi-dung">
+                        <div class="prose">{!! $service->body_html !!}</div>
+                    </section>
+                @endif
+
                 <section class="service-block" id="quy-trinh">
                     <h2>Quy trình thực hiện</h2>
                     <x-service.timeline :items="$service->process
@@ -96,14 +110,20 @@
         </div>
     </div>
 
-    @if ($service->plans->isNotEmpty())
-        <section class="section section--soft" id="bang-gia">
+    @if ($designs->isNotEmpty())
+        <section class="section section--dark" id="mau-giao-dien">
             <div class="container">
-                <x-section-head title="Bảng giá tham khảo" lead="Chi phí chính thức được ghi trong báo giá sau khi thống nhất nội dung, tính năng và tiến độ." />
-                <x-plans :plans="$service->plans" anchor="#lien-he-dich-vu" />
+                <x-section-head :title="'Mẫu giao diện '.mb_strtolower($service->industry->name)" :href="$service->industry->url" link="Xem tất cả mẫu" />
+                <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+                    @foreach ($designs as $theme)
+                        <div class="col"><x-card.theme :theme="$theme" /></div>
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif
+
+    @include('site.services._plans')
 
     <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" />
 
@@ -119,6 +139,8 @@
             </div>
         </section>
     @endif
+
+    @include('site.services._related')
 
     <x-lead-section id="lien-he-dich-vu" :title="$service->cta_label" text="Để lại thông tin về ngành nghề và nhu cầu, chúng tôi liên hệ tư vấn miễn phí, đề xuất giải pháp, tiến độ và chi phí cụ thể." :need="$service->need_label" />
 @endsection

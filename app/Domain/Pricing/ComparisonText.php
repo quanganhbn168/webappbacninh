@@ -2,13 +2,12 @@
 
 namespace App\Domain\Pricing;
 
-use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * The comparison of a price group as one block of text: a Markdown table, a column for each plan.
+ * The comparison of the plans of a service as one block of text: a Markdown table, a column for each plan.
  * It goes out to an AI with the facts of the plans, and its answer is pasted back whole. A table
  * copied from Excel, Google Sheets or a chat page (cells between tabs) is read the same way.
  */
@@ -38,7 +37,7 @@ final class ComparisonText
 
         return self::table($plans, array_map(fn (array $row): array => [
             $row['label'],
-            ...$plans->map(fn (PricingPlan $plan): string => (string) ($row['values'][PricingGroup::cellKey($plan->id)] ?? ''))->all(),
+            ...$plans->map(fn (PricingPlan $plan): string => (string) ($row['values'][Comparison::key($plan->id)] ?? ''))->all(),
         ], $rows));
     }
 
@@ -91,7 +90,7 @@ final class ComparisonText
             $values = [];
             foreach ($columns as $index => $id) {
                 if ($id !== null) {
-                    $values[PricingGroup::cellKey($id)] = self::answer($answers[$index] ?? '');
+                    $values[Comparison::key($id)] = self::answer($answers[$index] ?? '');
                 }
             }
             $rows[] = ['label' => $label, 'values' => $values];
@@ -105,7 +104,7 @@ final class ComparisonText
      *
      * @param  Collection<int, PricingPlan>  $plans
      */
-    public static function request(string $group, Collection $plans, ?string $current): string
+    public static function request(string $service, Collection $plans, ?string $current): string
     {
         $facts = $plans->map(fn (PricingPlan $plan): string => implode("\n", array_filter([
             '- '.$plan->name.': '.$plan->priceText(),
@@ -115,7 +114,7 @@ final class ComparisonText
         $table = filled($current) ? trim($current) : self::table($plans, [['Hợp với', ...$plans->map(fn (): string => '')->all()]]);
 
         return <<<TEXT
-            Lập bảng so sánh các gói "{$group}" để khách đọc trên website.
+            Lập bảng so sánh các gói "{$service}" để khách đọc trên website.
 
             Các gói đang bán:
             {$facts}

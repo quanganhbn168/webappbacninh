@@ -22,14 +22,16 @@ final class DefaultMenus
                 ['title' => 'Kho giao diện', 'url' => '/kho-giao-dien', 'is_mega' => true, 'children' => [...self::designWays(), ...self::industries()]],
                 ['title' => 'Dự án', 'url' => '/du-an'],
                 ['title' => 'Bảng giá', 'url' => '/bang-gia', 'children' => [
-                    ['title' => 'Thiết kế website', 'url' => '/bang-gia/thiet-ke-website', 'icon' => 'app-window'],
-                    ['title' => 'Landing page cho sale', 'url' => '/bang-gia/landing-cho-sale', 'icon' => 'smartphone'],
-                    ['title' => 'Landing page cho nhóm sale', 'url' => '/bang-gia/landing-cho-nhom', 'icon' => 'users'],
-                    ['title' => 'Phần mềm theo yêu cầu', 'url' => '/bang-gia/phan-mem', 'icon' => 'chart-column'],
-                    ['title' => 'Hosting, tên miền, email', 'url' => '/bang-gia/hosting-ten-mien-email', 'icon' => 'server'],
-                    ['title' => 'Bảo trì website', 'url' => '/bang-gia/bao-tri-website', 'icon' => 'shield-check'],
+                    ['title' => 'Giá thiết kế website', 'url' => '/bang-gia#thiet-ke-website', 'icon' => 'app-window'],
+                    ['title' => 'Giá thuê website', 'url' => '/bang-gia#thue-website', 'icon' => 'refresh-cw'],
+                    ['title' => 'Giá landing page', 'url' => '/bang-gia#thiet-ke-landing-page', 'icon' => 'target'],
+                    ['title' => 'Giá hosting, tên miền, email', 'url' => '/bang-gia#ha-tang', 'icon' => 'server'],
+                    ['title' => 'Giá chăm sóc website', 'url' => '/bang-gia#cham-soc-website', 'icon' => 'shield-check'],
+                    ['title' => 'Giá phần mềm', 'url' => '/bang-gia#phan-mem-doanh-nghiep', 'icon' => 'brain'],
+                    ['title' => 'Giá SEO và quảng cáo', 'url' => '/bang-gia#seo-va-quang-cao', 'icon' => 'rocket'],
                 ]],
                 ['title' => 'Kiến thức', 'url' => '/kien-thuc'],
+                ['title' => 'Công cụ', 'url' => '/cong-cu'],
             ]],
             Menu::FOOTER_SERVICES => ['name' => 'Dịch vụ', 'items' => [
                 ['title' => 'Thiết kế Website', 'url' => '/dich-vu/website-doanh-nghiep'],
@@ -40,10 +42,10 @@ final class DefaultMenus
                 ['title' => 'Chăm sóc & Vận hành', 'url' => '/dich-vu/hosting-bao-tri-website'],
             ]],
             Menu::FOOTER_PRODUCTS => ['name' => 'Sản phẩm', 'items' => [
-                ['title' => 'Website Spa', 'url' => '/mau-website/spa'],
-                ['title' => 'Website Du lịch', 'url' => '/mau-website/du-lich'],
-                ['title' => 'Website Nội thất', 'url' => '/mau-website/noi-that'],
-                ['title' => 'Website Nhà hàng', 'url' => '/mau-website/nha-hang'],
+                ['title' => 'Website Spa', 'url' => '/dich-vu/website-spa'],
+                ['title' => 'Website Du lịch', 'url' => '/dich-vu/website-du-lich'],
+                ['title' => 'Website Nội thất', 'url' => '/dich-vu/website-noi-that'],
+                ['title' => 'Website Nhà hàng', 'url' => '/dich-vu/website-nha-hang'],
                 ['title' => 'CRM & Booking', 'url' => '/dich-vu/crm-booking'],
                 ['title' => 'Mini ERP', 'url' => '/dich-vu/phan-mem'],
             ]],
@@ -62,38 +64,65 @@ final class DefaultMenus
     /** Every service page, by what the visitor wants done. @return array<int, array<string, string>> */
     private static function services(): array
     {
-        $columns = [
-            'Thiết kế website' => [
-                ['Website doanh nghiệp', '/dich-vu/website-doanh-nghiep', 'building-2'],
-                ['Website bán hàng', '/dich-vu/website-ban-hang', 'shopping-cart'],
-                ['Landing page', '/dich-vu/landing-page', 'target'],
-                ['Thiết kế lại website', '/dich-vu/thiet-ke-lai-website', 'refresh-cw'],
-                ['Thuê website trọn gói', '/dich-vu/thue-website-tron-goi', 'cloud'],
-            ],
-            'Tối ưu chuyển đổi' => [
-                ['Landing page cho sale', '/landing/cho-sale', 'smartphone'],
-                ['Landing page cho nhóm sale', '/landing/cho-nhom-sale', 'users'],
-                ['SEO website', '/dich-vu/seo-website', 'search-check'],
-                ['SEO và quảng cáo', '/dich-vu/seo-quang-cao', 'rocket'],
-                ['Nội dung Facebook', '/dich-vu/noi-dung-facebook', 'brand-facebook'],
-            ],
-            'Chăm sóc website' => [
-                ['Bảo trì website', '/dich-vu/hosting-bao-tri-website', 'server'],
-                ['Hosting, tên miền, email', '/dich-vu/hosting-domain-email', 'globe'],
-                ['Quản trị nội dung website', '/dich-vu/quan-tri-dang-bai-website', 'file-pen'],
-                ['Đo lường và báo cáo', '/dich-vu/do-luong-bao-cao-website', 'chart-line'],
-            ],
-            'Phần mềm doanh nghiệp' => [
-                ['Phần mềm theo yêu cầu', '/dich-vu/phan-mem', 'brain'],
-                ['CRM và Booking', '/dich-vu/crm-booking', 'calendar-check'],
-                ['Nâng cấp, tích hợp tính năng', '/dich-vu/nang-cap-tich-hop-website', 'puzzle'],
-            ],
-        ];
+        $catalog = require database_path('data/service-catalog.php');
 
-        return collect($columns)->flatMap(fn (array $links, string $column): array => array_map(
-            fn (array $link): array => ['title' => $link[0], 'url' => $link[1], 'icon' => $link[2], 'column_title' => $column], $links,
-        ))->values()->all();
+        return collect(self::SERVICE_COLUMNS)->flatMap(fn (array $categories, string $column) => collect($categories)
+            ->flatMap(fn (string $category): array => $catalog[$category])
+            ->map(fn (string $name, string $slug): array => [
+                'title' => $name, 'url' => self::LANDINGS[$slug] ?? '/dich-vu/'.$slug, 'icon' => self::SERVICE_ICONS[$slug], 'column_title' => $column,
+            ])->values(),
+        )->all();
     }
+
+    /** Column of the services menu => the categories of services in it. */
+    private const SERVICE_COLUMNS = [
+        'Thiết kế website' => ['thiet-ke-website'],
+        'Landing page' => ['thiet-ke-landing-page'],
+        'Hosting, tên miền, email' => ['ha-tang'],
+        'Thuê và chăm sóc website' => ['thue-website', 'cham-soc-website'],
+        'SEO và quảng cáo' => ['seo-va-quang-cao'],
+        'Phần mềm' => ['phan-mem-doanh-nghiep'],
+    ];
+
+    /** Services sold by a landing page of their own. */
+    private const LANDINGS = [
+        'landing-page-cho-sale' => '/landing/cho-sale',
+        'landing-page-cho-nhom-sale' => '/landing/cho-nhom-sale',
+    ];
+
+    private const SERVICE_ICONS = [
+        'website-doanh-nghiep' => 'building-2',
+        'website-ban-hang' => 'shopping-cart',
+        'website-san-xuat' => 'factory',
+        'website-noi-that' => 'sofa',
+        'website-du-lich' => 'plane',
+        'website-nha-hang' => 'utensils',
+        'website-spa' => 'flower-2',
+        'website-giao-duc' => 'graduation-cap',
+        'thiet-ke-lai-website' => 'refresh-cw',
+        'thue-website-tron-goi' => 'app-window',
+        'landing-page' => 'target',
+        'landing-page-bat-dong-san' => 'house',
+        'landing-page-o-to' => 'car',
+        'landing-page-ban-san-pham' => 'shopping-bag',
+        'landing-page-cho-sale' => 'smartphone',
+        'landing-page-cho-nhom-sale' => 'users',
+        'hosting' => 'server',
+        'vps' => 'cloud',
+        'ten-mien' => 'globe',
+        'email-doanh-nghiep' => 'mail',
+        'chung-chi-ssl' => 'lock',
+        'sao-luu-du-lieu' => 'hard-drive',
+        'hosting-bao-tri-website' => 'shield-check',
+        'quan-tri-dang-bai-website' => 'file-pen',
+        'nang-cap-tich-hop-website' => 'puzzle',
+        'phan-mem' => 'brain',
+        'crm-booking' => 'calendar-check',
+        'seo-website' => 'search-check',
+        'seo-quang-cao' => 'rocket',
+        'noi-dung-facebook' => 'brand-facebook',
+        'do-luong-bao-cao-website' => 'chart-line',
+    ];
 
     /** @return array<int, array<string, string>> */
     private static function designWays(): array

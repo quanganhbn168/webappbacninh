@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Domain\Pages\SitePages;
-use App\Models\LandingPage;
-use App\Models\PricingGroup;
-use App\Models\PricingPlan;
 use App\Models\Project;
+use App\Models\Service;
 use App\Models\ServiceGroup;
+use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,60 +18,36 @@ class PageController extends FrontendController
     public function services(): View
     {
         return $this->sitePage('services', 'site.services.index', [
-            'groups' => ServiceGroup::query()->active()->with([
-                'services' => fn ($query) => $query->active()->ordered()->with(['plans', 'image']),
-            ])->get()->filter(fn (ServiceGroup $group): bool => $group->with_hosting_card || $group->services->isNotEmpty())->values(),
+            'groups' => $this->categories(fn (HasMany $services) => $services),
             'projects' => Project::query()->forCatalog()->where('is_featured', true)->take(3)->get(),
-            'plans' => PricingPlan::query()->inGroup('website')->take(4)->get(),
+            'plans' => Service::plansOf(['website-doanh-nghiep', 'thue-website-tron-goi']),
             'schemaType' => 'Service',
         ]);
     }
 
-    public function hosting(): View
-    {
-        return $this->sitePage('hosting', 'site.pages.hosting', [
-            'plans' => PricingPlan::query()->inGroup('hosting')->get(),
-            'addons' => PricingPlan::query()->inGroup('hosting_addon')->asRows()->get(),
-            'schemaType' => 'Service',
-        ]);
-    }
-
+    /** Where prices start, service by service; the plans themselves are on the page of each service. */
     public function pricing(): View
     {
         return $this->sitePage('pricing', 'site.pages.pricing', [
-            'groups' => $this->priceGroups(),
+            'groups' => $this->categories(fn (HasMany $services) => $services->priced()),
             'schemaType' => 'Service',
             'schemaFaqs' => self::PRICING_FAQS,
         ]);
     }
 
-    /** The price table of one kind of work. */
-    public function pricingGroup(string $path): View
+    /**
+     * The categories that have something to show, with their services and plans.
+     *
+     * @param  Closure(HasMany): mixed  $only  narrows the services
+     * @return Collection<int, ServiceGroup>
+     */
+    private function categories(Closure $only): Collection
     {
-        $groups = $this->priceGroups();
-        $group = $groups->firstWhere('path', $path) ?? abort(404);
-
-        return $this->page('site.pages.pricing-group', [
-            'group' => $group,
-            'comparison' => $group->comparisonTable($group->plans),
-            'extras' => $group->extraGroup ? PricingPlan::query()->inGroup($group->extraGroup->slug)->asRows()->get() : collect(),
-            'landing' => LandingPage::byPlanGroup()->get($group->slug),
-            'others' => $groups->reject(fn (PricingGroup $other): bool => $other->is($group)),
-            'pageTitle' => $group->page_title,
-            'pageDescription' => $group->summary ?: SitePages::description('pricing'),
-            'schemaType' => 'Service',
-            'breadcrumbs' => [
-                ['name' => 'Trang chủ', 'url' => route('home')],
-                ['name' => 'Bảng giá', 'url' => route('pricing')],
-                ['name' => $group->name, 'url' => $group->url],
-            ],
-        ]);
-    }
-
-    /** @return Collection<int, PricingGroup> */
-    private function priceGroups(): Collection
-    {
-        return PricingGroup::query()->withPage()->with(['extraGroup', 'plans' => fn ($plans) => $plans->inTable()])->get();
+        return ServiceGroup::query()->active()->with([
+            'services' => function (HasMany $services) use ($only): void {
+                $only($services->active()->ordered()->with('plans'));
+            },
+        ])->get()->filter(fn (ServiceGroup $group): bool => $group->services->isNotEmpty())->values();
     }
 
     public function contact(): View

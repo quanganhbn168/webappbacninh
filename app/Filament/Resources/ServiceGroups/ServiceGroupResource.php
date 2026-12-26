@@ -27,11 +27,11 @@ class ServiceGroupResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Services;
 
-    protected static ?string $navigationLabel = 'Nhóm dịch vụ';
+    protected static ?string $navigationLabel = 'Danh mục dịch vụ';
 
-    protected static ?string $modelLabel = 'nhóm dịch vụ';
+    protected static ?string $modelLabel = 'danh mục dịch vụ';
 
-    protected static ?string $pluralModelLabel = 'Nhóm dịch vụ';
+    protected static ?string $pluralModelLabel = 'Danh mục dịch vụ';
 
     protected static ?int $navigationSort = 5;
 
@@ -40,13 +40,12 @@ class ServiceGroupResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Tên nhóm')->required()->maxLength(255),
-            Textarea::make('description')->label('Câu mô tả dưới tên nhóm')->rows(2)->maxLength(255),
-            Toggle::make('shows_themes')->label('Trang dịch vụ trong nhóm có nút "Xem kho giao diện"')
-                ->helperText('Tắt thì nút đó là "Xem bảng giá".'),
-            Toggle::make('with_hosting_card')->label('Kèm thẻ Hosting / Domain / Email'),
+            TextInput::make('name')->label('Tên danh mục')->required()->maxLength(255),
+            Textarea::make('description')->label('Câu mô tả dưới tên danh mục')->rows(2)->maxLength(255),
+            Toggle::make('shows_themes')->label('Dịch vụ trong danh mục là làm website, landing page')
+                ->helperText('Bật thì trang dịch vụ có nút "Xem kho giao diện" và giới thiệu thêm hosting, tên miền, email. Tắt thì có nút "Xem bảng giá" và giới thiệu dịch vụ cùng danh mục.'),
             Toggle::make('is_active')->label('Đang hiển thị')->default(true)
-                ->helperText('Tắt thì cả nhóm biến khỏi trang Dịch vụ; trang của từng dịch vụ vẫn mở được.'),
+                ->helperText('Tắt thì cả danh mục không hiện ở trang Dịch vụ và Bảng giá; trang của từng dịch vụ vẫn mở được.'),
             TextInput::make('order')->label('Thứ tự')->numeric()->default(0),
         ])->columns(1);
     }
@@ -57,14 +56,15 @@ class ServiceGroupResource extends Resource
             ->defaultSort('order')
             ->reorderable('order')
             ->columns([
-                TextColumn::make('name')->label('Tên nhóm')->searchable(),
+                TextColumn::make('name')->label('Tên danh mục')->searchable(),
+                TextColumn::make('services_count')->label('Số dịch vụ')->counts('services'),
                 ToggleColumn::make('is_active')->label('Hiển thị'),
             ])
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()
                     ->hidden(fn (ServiceGroup $record): bool => $record->services()->exists())
-                    ->tooltip('Chỉ xoá được nhóm chưa có dịch vụ nào.'),
+                    ->tooltip('Chỉ xoá được danh mục chưa có dịch vụ nào.'),
             ]);
     }
 

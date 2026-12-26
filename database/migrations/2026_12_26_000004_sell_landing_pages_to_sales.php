@@ -3,11 +3,8 @@
 use App\Domain\Media\Actions\ImportLocalImage;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Models\PricingGroup;
-use App\Models\PricingPlan;
 use App\Models\Template;
 use Database\Seeders\LandingPageSeeder;
-use Database\Seeders\PricingPlanSeeder;
 use Database\Seeders\TemplateSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +30,10 @@ return new class extends Migration
         ['title' => 'Landing page cho nhóm sale', 'url' => '/landing/'.LandingPageSeeder::TEAM, 'icon' => 'users'],
     ];
 
+    private const FRAMEWORK = ['Giỏ hàng, voucher, đặt hàng COD', 'Làm trong 3 ngày một trang', 'Sửa 2 lần', 'Chưa gồm hosting và tên miền'];
+
+    private const TEAM_FEATURES = ['Làm trong 3 ngày một trang', 'Mỗi trang sửa 2 lần', 'Bán hàng thì có sẵn giỏ hàng, voucher, COD', 'Chưa gồm hosting và tên miền'];
+
     public function up(): void
     {
         foreach (self::RENAMED as $slug => [$before, $after]) {
@@ -40,17 +41,22 @@ return new class extends Migration
         }
 
         // Same order as the website group: they come right after it, before the software.
-        $sale = PricingGroup::query()->firstOrCreate(['slug' => 'landing_sale'], ['name' => 'Landing cho sale', 'is_tab' => true, 'order' => 1, 'is_active' => true]);
-        $team = PricingGroup::query()->firstOrCreate(['slug' => 'landing_team'], ['name' => 'Landing cho nhóm', 'is_tab' => true, 'order' => 1, 'is_active' => true]);
+        $sale = $this->group('landing_sale', 'Landing cho sale');
+        $team = $this->group('landing_team', 'Landing cho nhóm');
 
-        PricingPlan::query()->firstOrCreate(
-            ['pricing_group_id' => $sale->id, 'name' => PricingPlanSeeder::SALE_PLAN['name']],
-            PricingPlanSeeder::SALE_PLAN + ['order' => 1, 'is_active' => true],
-        );
-        PricingPlan::query()->whereNull('pricing_group_id')->where('show_in_table', false)
-            ->whereIn('name', ['Gói 10 trang theo khung', 'Gói 30 trang theo khung'])->get()
-            ->each(fn (PricingPlan $plan): bool => $plan->update(['pricing_group_id' => $team->id, 'show_in_table' => true]
-                + ($plan->features === PricingPlanSeeder::FRAMEWORK ? ['features' => PricingPlanSeeder::TEAM_FEATURES] : [])));
+        // On a new install there are no plans yet; the seeder makes them all.
+        if (DB::table('pricing_plans')->exists()) {
+            DB::table('pricing_plans')->insert([
+                'pricing_group_id' => $sale, 'show_in_table' => true, 'name' => 'Trọn gói cho sale', 'price' => '1.900.000đ', 'price_suffix' => 'năm đầu',
+                'summary' => 'Giá ưu đãi tới hết 31/01/2027 hoặc khi hết 20 suất, sau đó 3.000.000đ.',
+                'features' => json_encode(['Một trang theo mẫu có sẵn, làm trong 3 ngày, sửa 2 lần', 'Gồm tên miền và 12 tháng chạy trang', 'Từ năm thứ hai 700.000đ/năm, gồm gia hạn tên miền', 'Bán hết hàng, đổi sang dự án khác: 900.000đ/lần'], JSON_UNESCAPED_UNICODE),
+                'cta_label' => 'Giữ giá này', 'order' => 1, 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        foreach (DB::table('pricing_plans')->whereNull('pricing_group_id')->where('show_in_table', false)->whereIn('name', ['Gói 10 trang theo khung', 'Gói 30 trang theo khung'])->get() as $plan) {
+            DB::table('pricing_plans')->where('id', $plan->id)->update(['pricing_group_id' => $team, 'show_in_table' => true]
+                + (json_decode($plan->features, true) === self::FRAMEWORK ? ['features' => json_encode(self::TEAM_FEATURES, JSON_UNESCAPED_UNICODE)] : []));
+        }
 
         (new TemplateSeeder)->addRunningLandings(app(ImportLocalImage::class));
         (new LandingPageSeeder)->run();
@@ -74,13 +80,20 @@ return new class extends Migration
         DB::table('landing_pages')->whereIn('slug', [LandingPageSeeder::SALE, LandingPageSeeder::TEAM])->delete();
         Template::query()->whereIn('slug', array_column(TemplateSeeder::RUNNING_LANDINGS, 'slug'))->get()->each->delete();
 
-        $groups = PricingGroup::query()->whereIn('slug', ['landing_sale', 'landing_team'])->pluck('id', 'slug');
-        PricingPlan::query()->where('pricing_group_id', $groups['landing_team'] ?? 0)->update(['pricing_group_id' => null, 'show_in_table' => false]);
-        PricingPlan::query()->where('pricing_group_id', $groups['landing_sale'] ?? 0)->delete();
-        PricingGroup::query()->whereKey($groups->values())->delete();
+        $groups = DB::table('pricing_groups')->whereIn('slug', ['landing_sale', 'landing_team'])->pluck('id', 'slug');
+        DB::table('pricing_plans')->where('pricing_group_id', $groups['landing_team'] ?? 0)->update(['pricing_group_id' => null, 'show_in_table' => false]);
+        DB::table('pricing_plans')->where('pricing_group_id', $groups['landing_sale'] ?? 0)->delete();
+        DB::table('pricing_groups')->whereIn('id', $groups->values())->delete();
 
         foreach (self::RENAMED as $slug => [$before, $after]) {
             DB::table('pricing_groups')->where('slug', $slug)->where('name', $after)->update(['name' => $before]);
         }
+    }
+
+    private function group(string $slug, string $name): int
+    {
+        return DB::table('pricing_groups')->where('slug', $slug)->value('id') ?? DB::table('pricing_groups')->insertGetId([
+            'slug' => $slug, 'name' => $name, 'is_tab' => true, 'order' => 1, 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 };

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PricingPlans\Tables;
 
 use App\Models\PricingPlan;
+use App\Models\Service;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -27,14 +28,13 @@ class PricingPlansTable
         return $table
             ->defaultSort('order')
             ->reorderable('order')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'group']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['services', 'service']))
             ->columns([
                 TextInputColumn::make('name')->label('Gói')->searchable()->rules(['required', 'max:255']),
-                TextColumn::make('used_by')->label('Dịch vụ dùng')->wrap()->placeholder('—')
-                    ->state(fn (PricingPlan $record): array => $record->services->pluck('title')->all())
+                TextColumn::make('service.name')->label('Thuộc dịch vụ')->badge()->placeholder('Chưa chọn, chưa hiện'),
+                TextColumn::make('used_by')->label('Hiện thêm ở')->wrap()->placeholder('—')
+                    ->state(fn (PricingPlan $record): array => $record->services->where('id', '!=', $record->service_id)->pluck('name')->all())
                     ->listWithLineBreaks()->limitList(2),
-                TextColumn::make('group.name')->label('Bảng giá chung')->badge()->placeholder('Không hiện')
-                    ->state(fn (PricingPlan $record): ?string => $record->show_in_table ? $record->group?->name : null),
                 TextInputColumn::make('price_prefix')->label('Trước giá')->rules(['nullable', 'max:30']),
                 TextInputColumn::make('price')->label('Giá')->rules(['required', 'max:60']),
                 TextInputColumn::make('price_suffix')->label('Sau giá')->rules(['nullable', 'max:30']),
@@ -42,7 +42,8 @@ class PricingPlansTable
                 ToggleColumn::make('is_active')->label('Hiển thị'),
             ])
             ->filters([
-                SelectFilter::make('pricing_group_id')->label('Nhóm')->relationship('group', 'name'),
+                SelectFilter::make('service_id')->label('Dịch vụ')->searchable()
+                    ->options(fn (): array => Service::query()->ordered()->get()->pluck('name', 'id')->all()),
             ])
             ->recordActions([
                 ReplicateAction::make()->label('Nhân bản')

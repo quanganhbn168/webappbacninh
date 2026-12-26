@@ -39,7 +39,7 @@ class PagePicturesTest extends TestCase
 
     public function test_every_fixed_page_has_its_object(): void
     {
-        $pages = ['/dich-vu', '/dich-vu/hosting-domain-email', '/kho-giao-dien', '/bang-gia', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency',
+        $pages = ['/dich-vu', '/dich-vu/thiet-ke-website', '/dich-vu/hosting', '/kho-giao-dien', '/bang-gia', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency',
             '/chinh-sach-bao-mat', '/dieu-khoan-su-dung', '/chinh-sach-bao-hanh', '/quy-trinh-thanh-toan'];
 
         foreach ($pages as $page) {
@@ -50,7 +50,8 @@ class PagePicturesTest extends TestCase
     public function test_every_service_has_its_object_until_a_picture_is_chosen(): void
     {
         Service::query()->update(['image_id' => null]);
-        $services = Service::query()->where('is_active', true)->where('is_landing', true)->get();
+        // A service sold by a landing page shows that page, which has a hero of its own.
+        $services = Service::query()->where('is_active', true)->where('is_landing', true)->whereDoesntHave('landingPage')->get();
 
         $this->assertNotEmpty($services);
         foreach ($services as $service) {

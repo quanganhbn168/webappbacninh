@@ -1,12 +1,12 @@
 <?php
 
 /**
- * The admin account and price group of price-comparison.spec.js: "create" before it, "delete" after it.
+ * The admin account and service of price-comparison.spec.js: "create" before it, "delete" after it.
  * Run with DB_DATABASE=webappbacninh_test; any other database is refused.
  */
 
-use App\Models\PricingGroup;
 use App\Models\PricingPlan;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -24,9 +24,9 @@ if (DB::connection()->getDatabaseName() !== 'webappbacninh_test') {
 
 [, $action, $email] = $argv;
 
-PricingGroup::query()->where('slug', 'nhom_thu_e2e')->get()->each(function (PricingGroup $group): void {
-    PricingPlan::query()->where('pricing_group_id', $group->id)->delete();
-    $group->delete();
+Service::query()->where('slug', 'dich-vu-thu-e2e')->get()->each(function (Service $service): void {
+    $service->ownPlans()->delete();
+    $service->delete();
 });
 User::query()->where('email', $email)->get()->each(function (User $user): void {
     $user->syncRoles([]);
@@ -37,9 +37,9 @@ if ($action === 'create') {
     $user = User::factory()->createQuietly(['name' => 'Bảng giá e2e', 'email' => $email, 'password' => $argv[3]]);
     $user->assignRole(Role::findByName('super_admin', 'admin'));
 
-    $group = PricingGroup::query()->create(['slug' => 'nhom_thu_e2e', 'name' => 'Nhóm thử e2e', 'is_tab' => true, 'is_active' => true, 'order' => 90]);
+    $service = Service::query()->create(['slug' => 'dich-vu-thu-e2e', 'title' => 'Dịch vụ thử e2e', 'is_landing' => true, 'is_active' => true, 'order' => 900]);
     foreach (['Gói nhỏ e2e' => '100.000đ', 'Gói lớn e2e' => '200.000đ'] as $name => $price) {
-        PricingPlan::query()->create(['pricing_group_id' => $group->id, 'name' => $name, 'price' => $price, 'show_in_table' => true, 'is_active' => true]);
+        PricingPlan::query()->create(['service_id' => $service->id, 'name' => $name, 'price' => $price, 'is_active' => true]);
     }
 }
 

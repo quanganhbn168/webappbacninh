@@ -1,6 +1,5 @@
 <?php
 
-use Database\Seeders\PricingPlanSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -42,9 +41,7 @@ return new class extends Migration
         foreach (DB::table('pricing_groups')->whereNull('path')->where('is_tab', true)->pluck('slug', 'id') as $id => $slug) {
             DB::table('pricing_groups')->where('id', $id)->update(['path' => str_replace('_', '-', $slug)]);
         }
-
-        // On a new install there are no plans yet; the seeder fills the comparison after making them.
-        (new PricingPlanSeeder)->compareGroups();
+        // The comparisons are filled by the seeder, since 2026_12_26_000010 on the services.
     }
 
     public function down(): void

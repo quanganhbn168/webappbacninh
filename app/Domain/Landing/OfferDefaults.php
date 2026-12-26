@@ -4,7 +4,7 @@ namespace App\Domain\Landing;
 
 /**
  * Starting content of the layout that sells our own landing pages, in the look of the main site.
- * Prices are not typed here: "plan_group" names a group of the price table. A list left empty hides
+ * Prices are not typed here: they are the plans of the service the page sells. A list left empty hides
  * its block. The texts say only what the landing app does today.
  */
 final class OfferDefaults
@@ -37,7 +37,6 @@ final class OfferDefaults
     public static function content(): array
     {
         return [
-            'plan_group' => 'landing_sale',
             'theme_ids' => [],
 
             'hero_eyebrow' => 'Cho sale nhà đất, ô tô',
@@ -91,7 +90,6 @@ final class OfferDefaults
     public static function teamContent(): array
     {
         return [
-            'plan_group' => 'landing_team',
             'theme_ids' => [],
 
             'hero_eyebrow' => 'Cho nhóm sale, sàn, đại lý xe',

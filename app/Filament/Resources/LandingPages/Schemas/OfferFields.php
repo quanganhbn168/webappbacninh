@@ -4,7 +4,7 @@ namespace App\Filament\Resources\LandingPages\Schemas;
 
 use App\Enums\TemplateType;
 use App\Filament\Forms\IconPicker;
-use App\Models\PricingGroup;
+use App\Models\Service;
 use App\Models\Template;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,9 +17,9 @@ final class OfferFields
     {
         return [
             LandingFields::section('Giá và mẫu lấy từ đâu', [
-                Select::make('content.plan_group')->label('Nhóm bảng giá')->native(false)->required()
-                    ->options(fn (): array => PricingGroup::query()->active()->pluck('name', 'slug')->all())
-                    ->helperText('Giá hiện trên trang là các gói của nhóm này. Đổi giá ở mục Bảng giá.'),
+                Select::make('service_id')->label('Trang này bán dịch vụ nào')->native(false)->required()->searchable()
+                    ->options(fn (): array => Service::query()->ordered()->get()->pluck('name', 'id')->all())
+                    ->helperText('Giá hiện trên trang là các gói của dịch vụ này, đổi giá ở mục Bảng giá. Trang của dịch vụ sẽ dẫn sang đây.'),
                 Select::make('content.theme_ids')->label('Mẫu cho khách mở thử')->multiple()->native(false)->maxItems(6)
                     ->options(fn (): array => Template::query()->active()->ordered()->where('type', TemplateType::Landing)->pluck('name', 'id')->all())
                     ->helperText('Chọn từ Kho giao diện, theo thứ tự muốn hiện. Ảnh và link demo sửa ở Kho giao diện.'),

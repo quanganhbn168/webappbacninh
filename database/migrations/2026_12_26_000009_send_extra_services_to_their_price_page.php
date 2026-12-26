@@ -1,6 +1,5 @@
 <?php
 
-use Database\Seeders\PricingPlanSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -31,10 +30,7 @@ return new class extends Migration
         // This row said "Từ 350.000đ/năm" while the domain it sells was "Theo giá thị trường" on the hosting page.
         DB::table('pricing_plans')->where('name', 'Tên miền & Email')->where('price', '350.000đ')
             ->update(['price_prefix' => null, 'price' => 'Theo giá thị trường', 'price_suffix' => null]);
-
-        // On a new install there are no plans yet; the seeder does this after making them.
-        (new PricingPlanSeeder)->linkExtras();
-        (new PricingPlanSeeder)->describeHostingAddons();
+        // 2026_12_26_000010 gives each of these plans to a service, so nothing links them here any more.
     }
 
     public function down(): void

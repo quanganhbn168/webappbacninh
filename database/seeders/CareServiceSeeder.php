@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Service;
-use App\Models\ServiceGroup;
 use Illuminate\Database\Seeder;
 
 /** The services that look after a website once it is running. */
@@ -19,9 +18,8 @@ class CareServiceSeeder extends Seeder
                 continue;
             }
 
-            Service::query()->create($row + [
+            Service::query()->create(ServiceCatalogSeeder::placeOf($row['slug']) + $row + [
                 'is_landing' => true,
-                'service_group_id' => ServiceGroup::defaultIdFor('van-hanh-ha-tang'),
                 'is_active' => true,
             ]);
         }

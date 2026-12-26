@@ -10,6 +10,7 @@ use App\Filament\Forms\ServicePrices;
 use App\Rules\UniqueServicePath;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -38,8 +39,8 @@ class ServiceForm
                                 TextInput::make('slug')->label('Đường dẫn')->required()->maxLength(255)->alphaDash()
                                     ->prefix(url('/dich-vu').'/')
                                     ->rules(fn (?Model $record): array => [new UniqueServicePath($record)]),
-                                Toggle::make('is_landing')->label('Có trang landing riêng')->live()
-                                    ->helperText('Bật: trang thiết kế sẵn với gói giá, FAQ… Tắt: trang nội dung đơn giản. Cả hai đều ở /dich-vu/đường-dẫn.')
+                                Toggle::make('is_landing')->label('Trang đủ khối')->live()
+                                    ->helperText('Bật: trang có thêm vấn đề, tính năng, phạm vi, quy trình, câu hỏi thường gặp. Tắt: trang chỉ có bài viết và bảng giá.')
                                     ->columnSpanFull(),
                                 ServiceGroupSelect::make('thiet-ke-website')->columnSpanFull(),
                                 TextInput::make('menu_key')->label('Mã menu')->maxLength(100),
@@ -68,10 +69,12 @@ class ServiceForm
                             ])->columns(2),
                         ]),
                         Tab::make('Nội dung')->schema([
-                            Section::make('Nội dung trang')->hidden($isLanding)->schema([
-                                RichEditor::make('content')->hiddenLabel(),
+                            Section::make('Bài viết trong trang')->schema([
+                                RichEditor::make('content')->hiddenLabel()->helperText('Ví dụ: website ngành này nên có những trang nào, cần chuẩn bị nội dung gì.'),
+                                Select::make('template_category_id')->label('Ngành')->relationship('industry', 'name')->preload()->searchable()->visible($isLanding)
+                                    ->placeholder('Không gắn ngành')->helperText('Trang hiện các mẫu của ngành này trong Kho giao diện.'),
                             ]),
-                            Section::make('Trang landing')->visible($isLanding)->schema([
+                            Section::make('Các khối của trang')->visible($isLanding)->schema([
                                 TextInput::make('cta')->label('Nút kêu gọi')->maxLength(255)->placeholder('Nhận cấu trúc website doanh nghiệp'),
                                 TextInput::make('need_value')->label('Nhu cầu điền sẵn trong form')->maxLength(255),
                                 ServiceContentFields::textList('audiences', 'Phù hợp với ai?')->columnSpanFull(),
@@ -88,6 +91,7 @@ class ServiceForm
                             Section::make('SEO dịch vụ')->schema([
                                 SeoTitleInput::make('meta_title'),
                                 Textarea::make('meta_description')->label('Mô tả SEO')->rows(4),
+                                Toggle::make('noindex')->label('Chưa cho lên Google')->helperText('Bật khi trang chưa đủ nội dung. Khách vẫn mở được, trang không nằm trong sitemap.'),
                             ])->columns(1),
                         ]),
                     ])

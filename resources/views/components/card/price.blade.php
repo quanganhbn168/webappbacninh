@@ -24,8 +24,8 @@
     @else
         <button type="button" @class($button) data-bs-toggle="modal" data-bs-target="#consult-modal" data-consult-need="{{ $plan->name }}">{{ $plan->cta_label ?: 'Nhận tư vấn' }}</button>
     @endif
-    {{-- A group switched off as a price page has nowhere to go to. --}}
-    @if ($details && $plan->group?->is_tab)
-        <a class="link-arrow price-card__details" href="{{ $plan->group->url }}">Xem chi tiết <span class="visually-hidden">{{ $plan->name }}</span><x-icon name="arrow-right" /></a>
+    {{-- A plan whose service is hidden has nowhere to go to. --}}
+    @if ($details && $plan->detail_url)
+        <a class="link-arrow price-card__details" href="{{ $plan->detail_url }}">Xem chi tiết <span class="visually-hidden">{{ $plan->name }}</span><x-icon name="arrow-right" /></a>
     @endif
 </article>

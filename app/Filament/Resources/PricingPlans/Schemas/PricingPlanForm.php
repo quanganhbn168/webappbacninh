@@ -2,16 +2,14 @@
 
 namespace App\Filament\Resources\PricingPlans\Schemas;
 
-use App\Filament\Forms\IconPicker;
-use App\Models\PricingGroup;
+use App\Models\PricingPlan;
+use App\Models\Service;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class PricingPlanForm
@@ -37,35 +35,36 @@ class PricingPlanForm
                     ])->columns(1),
                 ])->columnSpan(['default' => 1, 'lg' => 2]),
                 Group::make([
-                    Section::make('Gói hiện ở đâu')->schema([
-                        Select::make('services')->label('Dịch vụ dùng gói này')
-                            ->relationship('services', 'title')->multiple()->preload(),
-                        Text::make('Một gói dùng được cho nhiều dịch vụ. Cũng có thể chọn gói ngay trong form dịch vụ.'),
-                        Toggle::make('show_in_table')->label('Hiện ở bảng giá chung')->default(true)->live(),
-                        Select::make('pricing_group_id')->label('Nhóm trong bảng giá')
-                            ->relationship('group', 'name', fn ($query) => $query->active())->native(false)->preload()
-                            ->createOptionForm([
-                                TextInput::make('name')->label('Tên nhóm')->required()->maxLength(255),
-                                TextInput::make('slug')->label('Mã nhóm')->required()->maxLength(30)->alphaDash()->unique('pricing_groups', 'slug'),
-                            ])
-                            ->required(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Tên miền, email, SSL và sao lưu ở cuối trang Hosting; Bảo trì website ở trang của các dịch vụ chăm sóc website; Landing cho sale và Landing cho nhóm ở hai trang bán landing.'),
-                        Select::make('detail_group_id')->label('Bấm vào thì mở trang giá')
-                            ->options(fn (): array => PricingGroup::query()->withPage()->pluck('name', 'id')->all())->native(false)
-                            ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->placeholder('Trang giá của nhóm này')
-                            ->helperText('Dùng cho Dịch vụ bổ sung dẫn sang nhóm khác. Chọn rồi thì giá hiện theo trang đó, ô Giá ở đây không dùng tới. Để trống thì mở trang giá của chính nhóm này; nhóm không có trang riêng thì mở form tư vấn.'),
+                    Section::make('Gói của dịch vụ nào')->schema([
+                        Select::make('service_id')->label('Thuộc dịch vụ')->required()->native(false)->searchable()
+                            ->options(self::services(...))
+                            ->helperText('Trang Bảng giá xếp gói theo dịch vụ này. Bấm "Xem chi tiết" ở trang chủ cũng mở trang của dịch vụ này.'),
+                        Select::make('services')->label('Hiện thêm ở dịch vụ khác')->multiple()->searchable()->native(false)
+                            ->options(self::services(...))
+                            ->dehydrated(false)
+                            ->afterStateHydrated(fn (Select $component, ?PricingPlan $record) => $component->state(
+                                $record?->services()->whereKeyNot($record->service_id ?? 0)->pluck('services.id')->map(strval(...))->all() ?? [],
+                            ))
+                            // The service the plan belongs to always shows it, whatever is picked here.
+                            ->saveRelationshipsUsing(fn (PricingPlan $record, ?array $state) => $record->services()->sync(array_filter([$record->service_id, ...$state ?? []])))
+                            ->helperText('Ví dụ gói Website Doanh nghiệp hiện cả ở Website du lịch, Website nội thất. Sửa giá một lần là đổi ở mọi nơi.'),
                     ]),
                     Section::make('Hiển thị')->schema([
                         Toggle::make('is_featured')->label('Gói nổi bật'),
                         TextInput::make('badge')->label('Nhãn gói nổi bật')->maxLength(60)->placeholder('Phổ biến nhất'),
                         TextInput::make('cta_label')->label('Chữ trên nút')->maxLength(60)->placeholder('Nhận tư vấn'),
-                        IconPicker::make('icon')->helperText('Dùng cho Dịch vụ bổ sung.'),
                         Toggle::make('is_active')->label('Đang hiển thị')->default(true),
                         TextInput::make('order')->label('Thứ tự')->numeric()->default(0),
                     ]),
                 ])->columnSpan(['default' => 1, 'lg' => 1]),
             ]);
+    }
+
+    /** @return array<string, array<int, string>> category => its services */
+    private static function services(): array
+    {
+        return Service::query()->ordered()->with('group')->get()
+            ->groupBy(fn (Service $service): string => $service->group?->name ?? 'Chưa có danh mục')
+            ->map(fn ($services): array => $services->pluck('name', 'id')->all())->all();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Models\Service;
+use App\Models\ServiceGroup;
 use App\Models\Template;
 use App\Models\TemplateCategory;
 use App\Models\ThemeFeature;
@@ -40,6 +41,7 @@ class ThemeController extends FrontendController
             'industry' => $industry,
             'heading' => $name,
             'themes' => $themes,
+            'service' => Service::query()->active()->ordered()->where('template_category_id', $industry->id)->first(),
             'projects' => $industry->projects()->forCatalog()->take(3)->get(),
             'otherIndustries' => TemplateCategory::query()->whereKeyNot($industry->id)->whereHas('templates', fn ($query) => $query->active())->orderBy('name')->get(),
             'pageTitle' => $industry->meta_title ?: $name.' | '.site_config('name'),
@@ -70,7 +72,7 @@ class ThemeController extends FrontendController
             'previousTheme' => $catalog->get($position - 1),
             'nextTheme' => $catalog->get($position + 1),
             'relatedThemes' => $theme->related(),
-            'careServices' => Service::query()->active()->whereRelation('group', 'slug', 'van-hanh-ha-tang')->ordered()->take(4)->get(),
+            'careServices' => Service::query()->active()->whereRelation('group', 'slug', ServiceGroup::CARE)->ordered()->take(4)->get(),
             'pageTitle' => $theme->meta_title ?: $theme->name.' | '.site_config('name'),
             'pageDescription' => trim($description.' Xem chi tiết phạm vi bàn giao, chức năng, thời gian và chi phí triển khai.'),
             'ogType' => 'product',

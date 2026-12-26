@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Lead;
 use App\Models\Page;
-use App\Models\PricingGroup;
 use App\Models\PricingPlan;
+use App\Models\Service;
 use App\Models\Project;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -143,6 +143,7 @@ class HomePageTest extends TestCase
 
         $this->assertStringContainsString('>Bảo trì website</button>', $prices);
         $this->assertStringContainsString('>Thiết kế và thuê website</button>', $prices);
+        $this->assertStringContainsString('>Landing page</button>', $prices);
         foreach (['600.000đ', '1.200.000đ', '2.500.000đ', '3.000.000đ', '10.000.000đ', '22.000.000đ', '1.500.000đ'] as $price) {
             $this->assertStringContainsString($price, $prices);
         }
@@ -152,7 +153,7 @@ class HomePageTest extends TestCase
         $this->get('/')->assertSee('777.000đ')->assertDontSee('600.000đ');
     }
 
-    public function test_every_plan_of_the_price_block_links_to_its_own_price_page(): void
+    public function test_every_plan_of_the_price_block_links_to_its_own_card_on_the_page_of_its_service(): void
     {
         $links = function (): array {
             preg_match_all('#<article class="price-card.*?</article>#s', $this->section($this->get('/')->assertOk()->getContent(), 'bang-gia'), $cards);
@@ -164,19 +165,28 @@ class HomePageTest extends TestCase
                 return [html_entity_decode($name[1]), $link[1] ?? null];
             }, $cards[0]);
         };
-        $expected = fn (string $slug, ?string $url): array => PricingPlan::query()->inGroup($slug)->pluck('name')
-            ->map(fn (string $name): array => [$name, $url])->all();
+        // plan => the page of the service it belongs to; a borrowed plan leads to its own service, not to the tab's.
+        $pages = [
+            'Bảo trì Cơ bản' => '/dich-vu/hosting-bao-tri-website', 'Bảo trì Tiêu chuẩn' => '/dich-vu/hosting-bao-tri-website', 'Bảo trì Toàn diện' => '/dich-vu/hosting-bao-tri-website',
+            'Website Doanh nghiệp B2B' => '/dich-vu/website-doanh-nghiep', 'Website Cao cấp / Hệ thống' => '/dich-vu/website-doanh-nghiep',
+            'Thuê Website trọn gói (WaaS)' => '/dich-vu/thue-website-tron-goi',
+            'Theo khung có sẵn' => '/dich-vu/landing-page', 'Gói 10 trang theo khung' => '/landing/cho-nhom-sale',
+            'Gói 30 trang theo khung' => '/landing/cho-nhom-sale', 'Thiết kế riêng' => '/dich-vu/landing-page',
+        ];
+        $expected = fn (array $pages): array => array_map(fn (string $name): array => [
+            $name, $pages[$name] ? url($pages[$name]).'#goi-'.PricingPlan::query()->where('name', $name)->value('id') : null,
+        ], array_keys($pages));
 
-        $care = $expected('care', url('/bang-gia/bao-tri-website'));
-        $website = url('/bang-gia/thiet-ke-website');
-        $this->assertNotEmpty($care);
-        $this->assertSame([...$care, ...$expected('website', $website)], $links());
-        $this->get($care[0][1])->assertOk()->assertDontSee('price-card__details');
-        $this->get($website)->assertOk();
+        $this->assertSame($expected($pages), $links());
+        foreach ($links() as [$name, $link]) {
+            [$url, $card] = explode('#', $link);
+            $this->get($url)->assertOk()->assertSee('id="'.$card.'"', false)->assertDontSee('price-card__details');
+        }
 
-        // Without a price page of its own, a group must not send visitors to a 404.
-        PricingGroup::query()->where('slug', 'website')->firstOrFail()->update(['is_tab' => false]);
-        $this->assertSame([...$care, ...$expected('website', null)], $links());
+        // A plan borrowed from a service that is hidden must not send visitors away from what they chose.
+        Service::query()->where('slug', 'landing-page-cho-nhom-sale')->firstOrFail()->update(['is_active' => false]);
+        $pages['Gói 10 trang theo khung'] = $pages['Gói 30 trang theo khung'] = null;
+        $this->assertSame($expected($pages), $links());
     }
 
     public function test_the_theme_block_has_three_industry_tabs_with_four_themes_at_most(): void

@@ -42,12 +42,12 @@ final class SeoBridgeController extends Controller
 
         $pricingPlans = PricingPlan::query()
             ->active()
-            ->with('group:id,name,slug')
+            ->with('service')
             ->get()
             ->map(fn (PricingPlan $plan): array => [
                 'id' => $plan->id,
-                'group' => $plan->group?->name,
-                'group_slug' => $plan->group?->slug,
+                'group' => $plan->service?->name,
+                'group_slug' => $plan->service?->slug,
                 'name' => $plan->name,
                 'price_label' => $plan->priceText(),
             ])

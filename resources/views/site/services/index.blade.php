@@ -16,19 +16,14 @@
                     @if ($group->description)
                         <p class="lead-text">{{ $group->description }}</p>
                     @endif
+                    @if ($group->services->count() > 1)
+                        <a class="link-arrow" href="{{ $group->url }}">Xem danh mục <span class="visually-hidden">{{ $group->name }}</span><x-icon name="arrow-right" /></a>
+                    @endif
                 </div>
                 <ul class="price-lines">
                     @foreach ($group->services as $service)
-                        @php($name = $service->card_title ?: $service->need_label)
-                        <li>
-                            {{-- Under the short name: the full service title, or the description when both are the same. --}}
-                            <x-price-line :href="$service->url" :icon="$service->icon_class" :title="$name" :price="$service->plans->first()?->priceText()"
-                                :text="$name === $service->title ? \Illuminate\Support\Str::limit((string) ($service->card_text ?: $service->description), 100, preserveWords: true) : $service->title" />
-                        </li>
+                        <li><x-price-line :href="$service->url" :icon="$service->icon_class" :title="$service->name" :price="$service->starting_price" :text="$service->card_line" /></li>
                     @endforeach
-                    @if ($group->with_hosting_card)
-                        <li><x-price-line :href="route('hosting')" icon="globe" title="Hosting, tên miền, email" text="Máy chủ, tên miền và email theo tên công ty." /></li>
-                    @endif
                 </ul>
             </div>
         </section>
@@ -47,7 +42,7 @@
         <section class="section section--soft" id="bang-gia">
             <div class="container">
                 <x-section-head title="Bảng giá tham khảo" lead="Chi phí chính thức được ghi trong báo giá sau khi thống nhất phạm vi công việc." :href="route('pricing')" link="Xem bảng giá đầy đủ" />
-                <x-plans :plans="$plans" />
+                <x-plans :plans="$plans" details />
             </div>
         </section>
     @endif

@@ -27,6 +27,11 @@ class ProjectSeeder extends Seeder
             $category = ProjectCategory::query()->firstOrCreate(['slug' => $categorySlug], ['name' => $categoryName]);
             $image = fn (string $path): ?int => $images->execute('images/'.$path, $row['title'])?->id;
 
+            // Projects added by a migration may already hold the code: this one then takes the next free one.
+            if (isset($row['code']) && Project::query()->where('code', $row['code'])->exists()) {
+                unset($row['code']);
+            }
+
             $project = Project::query()->create(Arr::except($row, ['category', 'image', 'gallery', 'industry', 'technologies', 'challenge', 'solution']) + [
                 'project_category_id' => $category->id,
                 'challenge' => $this->html($row['challenge']),

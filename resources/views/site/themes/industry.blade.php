@@ -16,6 +16,20 @@
         </div>
     </section>
 
+    @if ($service)
+        <section class="section section--soft" id="dich-vu">
+            <div class="container side-by-side">
+                <div class="side-by-side__head">
+                    <h2>{{ $service->name }}</h2>
+                </div>
+                <div>
+                    <p class="lead-text">{{ $service->description }}</p>
+                    <a class="btn btn-dark" href="{{ $service->url }}">Xem dịch vụ và bảng giá <x-icon name="arrow-right" /></a>
+                </div>
+            </div>
+        </section>
+    @endif
+
     @if (filled($industry->content) || $faqs !== [])
         <section class="section section--soft">
             <div class="container">

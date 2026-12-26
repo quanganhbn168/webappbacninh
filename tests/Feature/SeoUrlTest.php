@@ -42,7 +42,7 @@ class SeoUrlTest extends TestCase
         [$shown, $hidden, $elsewhere] = $this->publishPosts(3);
         $hidden->update(['data' => ['seo' => ['robots' => 'noindex, follow']]]);
         $elsewhere->update(['data' => ['seo' => ['canonical_url' => 'https://example.com/ban-goc']]]);
-        Cache::forget('sitemap:v5');
+        Cache::forget('sitemap:v6');
 
         $this->get('/sitemap.xml')->assertOk()
             ->assertSee('<loc>'.$shown->url.'</loc>', false)

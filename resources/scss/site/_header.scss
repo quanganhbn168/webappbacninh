@@ -301,11 +301,20 @@
         &:first-child { padding-left: 0; }
         &:last-child { padding-right: 0; }
     }
+    // Five lists or more: four columns, the first and longest one beside two rows of the others.
+    .site-mega__grid:has(> .site-mega__column:nth-child(5)) {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        row-gap: 1.75rem;
+
+        > .site-mega__column:first-child { grid-row: span 2; }
+        > .site-mega__column .site-mega__list { display: block; }
+    }
     .site-mega__column--described { flex: 1 1 17rem; }
     .site-mega__column--wide {
         flex: 2.6 1 34rem;
 
-        .site-mega__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
+        > .site-mega__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
     }
     .site-mega__foot { padding-block: 1.1rem; border-top: 1px solid $night-line; }
 

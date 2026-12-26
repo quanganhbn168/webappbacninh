@@ -95,7 +95,7 @@ final class PortfolioFeedController extends Controller
                 'slug' => $service->slug,
                 'title' => $service->card_title ?: $service->title,
                 'description' => $service->card_text ?: $service->description,
-                'url' => route('services.detail', $service->slug),
+                'url' => $service->url,
             ])
             ->values();
 
@@ -105,15 +105,14 @@ final class PortfolioFeedController extends Controller
     public function pricing(): JsonResponse
     {
         $plans = PricingPlan::query()
-            ->inTable()
-            // Chỉ các nhóm là tab của bảng giá chung; nhóm bổ sung và add-on hosting thuộc trang riêng.
-            ->whereHas('group', fn ($group) => $group->where('is_tab', true))
-            ->with('group:id,name,slug,order')
+            ->onSale()
+            ->with('service')
             ->get()
             ->map(fn (PricingPlan $plan): array => [
                 'id' => $plan->id,
-                'group' => $plan->group?->name,
-                'group_order' => $plan->group?->order,
+                // The portfolio groups the plans under these two; each group is a service.
+                'group' => $plan->service->name,
+                'group_order' => $plan->service->order,
                 'name' => $plan->name,
                 'summary' => $plan->summary,
                 'price_prefix' => $plan->price_prefix,

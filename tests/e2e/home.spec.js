@@ -51,10 +51,12 @@ for (const [name, viewport] of Object.entries(viewports)) {
             await expect(themeTabs.nth(1)).toHaveAttribute('aria-selected', 'true');
 
             const priceTabs = page.locator('section#bang-gia [role="tab"]');
-            await expect(priceTabs).toHaveCount(2);
+            await expect(priceTabs).toHaveCount(3);
             await expect(page.locator('section#bang-gia .tab-pane.active')).toContainText('600.000đ');
             await priceTabs.nth(1).click();
             await expect(page.locator('section#bang-gia .tab-pane.active')).toContainText('22.000.000đ');
+            await priceTabs.nth(2).click();
+            await expect(page.locator('section#bang-gia .tab-pane.active')).toContainText('54.000.000đ');
         });
 
         test('the free check form sends with three fields', async ({ page }) => {

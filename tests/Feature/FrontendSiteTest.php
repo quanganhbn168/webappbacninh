@@ -27,7 +27,7 @@ class FrontendSiteTest extends TestCase
 
     public function test_all_static_and_listing_pages_render(): void
     {
-        foreach (['/', '/dich-vu', '/dich-vu/hosting-domain-email', '/gioi-thieu', '/lien-he', '/bang-gia', '/hop-tac-agency', '/kho-giao-dien', '/du-an', '/kien-thuc', '/cong-cu', '/chinh-sach-bao-mat', '/dieu-khoan-su-dung', '/chinh-sach-bao-hanh', '/quy-trinh-thanh-toan'] as $uri) {
+        foreach (['/', '/dich-vu', '/dich-vu/thiet-ke-website', '/dich-vu/hosting', '/gioi-thieu', '/lien-he', '/bang-gia', '/hop-tac-agency', '/kho-giao-dien', '/du-an', '/kien-thuc', '/cong-cu', '/chinh-sach-bao-mat', '/dieu-khoan-su-dung', '/chinh-sach-bao-hanh', '/quy-trinh-thanh-toan'] as $uri) {
             $this->get($uri)->assertOk()->assertSee(site_config('name'));
         }
 
@@ -138,8 +138,10 @@ class FrontendSiteTest extends TestCase
         foreach (Post::query()->published()->pluck('slug') as $slug) {
             $this->get('/'.$slug)->assertOk();
         }
-        foreach (Service::query()->active()->pluck('slug') as $slug) {
-            $this->get('/dich-vu/'.$slug)->assertOk();
+        foreach (Service::query()->active()->get() as $service) {
+            $response = $this->get('/dich-vu/'.$service->slug);
+            // A service sold by a landing page leads there; that page was opened above.
+            $service->landingPage ? $response->assertRedirect($service->url) : $response->assertOk();
         }
         foreach (Page::query()->get() as $page) {
             $this->get($page->url)->assertOk();
@@ -313,8 +315,8 @@ class FrontendSiteTest extends TestCase
         $this->get('/kien-thuc')->assertOk()->assertSee($post->title);
 
         $care = Service::active()->where('slug', 'hosting-bao-tri-website')->firstOrFail();
-        $care->update(['title' => 'Vận hành quản trị '.$suffix]);
-        $this->get('/dich-vu')->assertOk()->assertSee($care->title);
+        $care->update(['title' => 'Vận hành quản trị '.$suffix, 'card_title' => 'Tên ngắn '.$suffix]);
+        $this->get('/dich-vu')->assertOk()->assertSee($care->card_title);
         $this->get('/dich-vu/'.$care->slug)->assertOk()->assertSee($care->title);
 
         $landing = Service::active()->firstOrFail();

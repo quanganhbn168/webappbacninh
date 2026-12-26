@@ -16,7 +16,6 @@ final class SitePages
     public const PAGES = [
         'home' => ['home', 'Trang chủ', 'WebApp Bắc Ninh thiết kế website, landing page, phát triển phần mềm, CRM, booking và đồng hành vận hành số cùng doanh nghiệp.'],
         'services' => ['services.overview', 'Dịch vụ', 'Dịch vụ thiết kế website, phần mềm doanh nghiệp, CRM & booking, SEO, quảng cáo, hosting và chăm sóc website tại Bắc Ninh.'],
-        'hosting' => ['hosting', 'Hosting, tên miền và email', 'Hosting tốc độ cao, tên miền .vn/.com và email theo tên miền doanh nghiệp, cài đặt và hỗ trợ kỹ thuật trọn gói.'],
         'themes' => ['themes.index', 'Kho giao diện', 'Kho giao diện website doanh nghiệp, bán hàng, landing page và website theo ngành. Lọc nhanh theo nhu cầu, lĩnh vực và mức đầu tư.'],
         'projects' => ['projects.index', 'Dự án', 'Các dự án website và phần mềm WebApp Bắc Ninh đã triển khai cho doanh nghiệp sản xuất, thương mại, giáo dục, du lịch.'],
         'pricing' => ['pricing', 'Bảng giá', 'Bảng giá thiết kế website, phần mềm, hosting và chăm sóc website minh bạch, tư vấn theo nhu cầu thực tế.'],

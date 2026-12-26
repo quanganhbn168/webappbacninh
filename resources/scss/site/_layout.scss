@@ -459,10 +459,15 @@
     .icon { width: 1.35rem; height: 1.35rem; }
 }
 .floating-action--phone { background: $gold-700; }
-.floating-action--zalo,
 .floating-action--messenger,
 .floating-action--telegram { background: $blue; }
-.floating-action--zalo .icon { width: 1.6rem; height: 1.6rem; } // the boxed mark needs more room to read
+.floating-action--zalo { // the brand mark: Zalo blue on white
+    border-color: $border;
+    background: #fff;
+    color: #0068ff;
+
+    .icon { width: 1.85rem; height: 1.85rem; } // the boxed mark needs more room to read
+}
 .floating-action--whatsapp { background: $green; }
 .floating-action--top {
     border-color: $border;

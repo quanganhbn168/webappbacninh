@@ -125,7 +125,7 @@
 
     @include('site.services._plans')
 
-    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" />
+    <x-project-showcase :projects="$showcase['projects']" :title="$showcase['title']" />
 
     @if ($service->faqItems())
         <section class="section" id="cau-hoi">

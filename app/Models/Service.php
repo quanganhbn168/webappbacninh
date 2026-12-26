@@ -155,17 +155,24 @@ class Service extends Model
     }
 
     /**
-     * Projects for the service page: its own ones, or the featured ones while none is marked.
+     * Projects for the service page: its own ones, else those of its category, else the featured ones.
+     * The title never claims more than that.
      *
-     * @return array{linked: bool, projects: Collection<int, Project>}
+     * @return array{title: string, projects: Collection<int, Project>}
      */
     public function showcase(int $limit = 3): array
     {
         $own = $this->projects()->forCatalog()->take($limit)->get();
+        if ($own->isNotEmpty()) {
+            return ['title' => 'Dự án đã làm cho dịch vụ này', 'projects' => $own];
+        }
 
-        return $own->isNotEmpty()
-            ? ['linked' => true, 'projects' => $own]
-            : ['linked' => false, 'projects' => Project::query()->forCatalog()->where('is_featured', true)->take($limit)->get()];
+        $ofCategory = $this->group ? Project::query()->forCatalog()->inServiceGroup($this->group)->take($limit)->get() : new Collection;
+        if ($ofCategory->isNotEmpty()) {
+            return ['title' => 'Dự án '.Words::inSentence($this->group->name).' đã triển khai', 'projects' => $ofCategory];
+        }
+
+        return ['title' => 'Dự án chúng tôi đã triển khai', 'projects' => Project::query()->forCatalog()->where('is_featured', true)->take($limit)->get()];
     }
 
     /**

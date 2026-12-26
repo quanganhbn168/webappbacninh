@@ -110,6 +110,12 @@ class Project extends Model
         return $query->active()->with(['category', 'image'])->orderByDesc('is_featured')->orderBy('order')->orderBy('id');
     }
 
+    /** Marked for any service of this category. */
+    public function scopeInServiceGroup(Builder $query, ServiceGroup $group): Builder
+    {
+        return $query->whereHas('services', fn (Builder $services) => $services->where('service_group_id', $group->id));
+    }
+
     /**
      * Other active projects, same group first, then featured ones.
      *

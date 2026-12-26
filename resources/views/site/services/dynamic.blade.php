@@ -24,7 +24,7 @@
 
     @include('site.services._plans')
 
-    <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" />
+    <x-project-showcase :projects="$showcase['projects']" :title="$showcase['title']" />
 
     @include('site.services._related')
 

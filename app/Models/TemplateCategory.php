@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Media\Actions\ResizeContentImages;
 use App\Traits\HasFaqs;
 use App\Traits\HasSlug;
+use App\Traits\ShownInMenus;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -16,6 +17,7 @@ class TemplateCategory extends Model
 {
     use HasFactory, HasFaqs;
     use HasSlug;
+    use ShownInMenus;
 
     protected $fillable = [
         'parent_id',

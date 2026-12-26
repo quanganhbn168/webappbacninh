@@ -7,7 +7,7 @@ use App\Models\MenuItem;
 use App\Models\ServiceGroup;
 
 /**
- * Ties items that only hold a typed link to the service, category or price list at that address.
+ * Ties items that only hold a typed link to what is at that address: a service, a category, an industry.
  * An item named like its target follows the target's name; any other name is kept as the editor's own.
  */
 final class ConnectMenuItems
@@ -44,7 +44,7 @@ final class ConnectMenuItems
         foreach (ServiceGroup::query()->pluck('id', 'slug') as $slug => $id) {
             $places['/dich-vu/'.$slug] = [MenuTargets::CATEGORY, $id];
         }
-        foreach ([MenuTargets::PRICE, MenuTargets::SERVICE] as $type) {
+        foreach ([MenuTargets::PRICE, MenuTargets::INDUSTRY, MenuTargets::ARTICLES, MenuTargets::SERVICE] as $type) {
             foreach ($targets[$type] as $id => $target) {
                 $places[$target['url']] = [$type, $id];
             }

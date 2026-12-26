@@ -37,6 +37,23 @@ class SeoUrlTest extends TestCase
         $this->get('/kien-thuc')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
 
+    public function test_every_address_in_the_sitemap_opens_may_be_indexed_and_has_a_title_of_its_own(): void
+    {
+        Cache::forget('sitemap:v6');
+        preg_match_all('#<loc>([^<]+)</loc>#', $this->get('/sitemap.xml')->assertOk()->getContent(), $addresses);
+        $this->assertGreaterThan(60, count($addresses[1]));
+        $titles = [];
+
+        foreach ($addresses[1] as $address) {
+            $html = $this->get($address)->assertOk()->getContent();
+            $this->assertStringContainsString('<link rel="canonical" href="'.$address.'">', $html, $address);
+            $this->assertDoesNotMatchRegularExpression('/<meta name="robots" content="[^"]*noindex/', $html, $address);
+            $this->assertSame(1, preg_match('#<title>([^<]+)</title>#', $html, $title), $address);
+            $this->assertNotContains($title[1], $titles, $address.' has the title of '.array_search($title[1], $titles, true));
+            $titles[$address] = $title[1];
+        }
+    }
+
     public function test_sitemap_lists_only_addresses_meant_for_search(): void
     {
         [$shown, $hidden, $elsewhere] = $this->publishPosts(3);

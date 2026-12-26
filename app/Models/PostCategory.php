@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSlug;
+use App\Traits\ShownInMenus;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PostCategory extends Model
 {
-    use HasFactory, HasSlug;
+    use HasFactory, HasSlug, ShownInMenus;
 
     protected $fillable = [
         'name',

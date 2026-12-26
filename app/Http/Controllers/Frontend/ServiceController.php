@@ -37,7 +37,8 @@ class ServiceController extends FrontendController
             'projects' => Project::query()->forCatalog()->whereHas('services', fn ($services) => $services->where('service_group_id', $category->id))->take(3)->get(),
             'others' => ServiceGroup::query()->active()->whereKeyNot($category->id)->with(['services' => fn ($services) => $services->active()->ordered()])
                 ->get()->filter(fn (ServiceGroup $other): bool => $other->services->isNotEmpty()),
-            'pageTitle' => $category->name.' tại Bắc Ninh',
+            // "… tại Bắc Ninh" is how the services in it are titled: two pages must not compete for one search.
+            'pageTitle' => $category->name.': dịch vụ và bảng giá',
             'pageDescription' => trim($category->description.' Gồm: '.$category->services->pluck('name')->implode(', ').'.'),
             'schemaType' => 'CollectionPage',
             'schemaItems' => $category->services->map(fn (Service $service): array => ['name' => $service->name, 'url' => $service->url])->all(),

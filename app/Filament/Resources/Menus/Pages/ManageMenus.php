@@ -7,8 +7,6 @@ use App\Domain\Pages\SitePages;
 use App\Filament\Resources\Menus\MenuResource;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Models\PostCategory;
-use App\Models\TemplateCategory;
 use App\Support\FrontendMenuCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -182,10 +180,8 @@ class ManageMenus extends Page
             'categories' => ['label' => 'Danh mục dịch vụ', 'links' => $targets(MenuTargets::CATEGORY)],
             'services' => ['label' => 'Dịch vụ', 'links' => $targets(MenuTargets::SERVICE)],
             'prices' => ['label' => 'Bảng giá theo danh mục', 'links' => $targets(MenuTargets::PRICE)],
-            'industries' => ['label' => 'Ngành giao diện', 'links' => TemplateCategory::query()->whereHas('templates', fn ($query) => $query->active())->orderBy('name')->get()
-                ->map(fn (TemplateCategory $category): array => ['title' => $category->name, 'url' => $path($category->url)])->all()],
-            'articles' => ['label' => 'Danh mục bài viết', 'links' => PostCategory::query()->where('is_active', true)->orderBy('name')->get()
-                ->map(fn (PostCategory $category): array => ['title' => $category->name, 'url' => $path($category->url)])->all()],
+            'industries' => ['label' => 'Ngành giao diện', 'links' => $targets(MenuTargets::INDUSTRY)],
+            'articles' => ['label' => 'Danh mục bài viết', 'links' => $targets(MenuTargets::ARTICLES)],
         ], fn (array $group): bool => $group['links'] !== []);
     }
 

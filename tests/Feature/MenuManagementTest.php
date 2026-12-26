@@ -9,8 +9,10 @@ use App\Filament\Resources\Menus\Pages\ManageMenus;
 use App\Models\LandingPage;
 use App\Models\Menu;
 use App\Models\MenuItem;
+use App\Models\PostCategory;
 use App\Models\Service;
 use App\Models\ServiceGroup;
+use App\Models\TemplateCategory;
 use App\Models\User;
 use App\Settings\WebsiteSettings;
 use Awcodes\Curator\Models\Media;
@@ -146,7 +148,7 @@ class MenuManagementTest extends TestCase
     public function test_shipped_items_are_tied_to_what_they_link_to(): void
     {
         $loose = MenuItem::query()->whereNull('target_type')
-            ->where(fn ($query) => $query->where('url', 'like', '/dich-vu/%')->orWhere('url', 'like', '/bang-gia#%')->orWhere('url', 'like', '/landing/%'))->pluck('url')->all();
+            ->where(fn ($query) => $query->where('url', 'like', '/dich-vu/%')->orWhere('url', 'like', '/bang-gia#%')->orWhere('url', 'like', '/landing/%')->orWhere('url', 'like', '/mau-website/%'))->pluck('url')->all();
 
         $this->assertSame([], $loose);
     }
@@ -185,6 +187,39 @@ class MenuManagementTest extends TestCase
         $this->assertArrayNotHasKey('', $header());
         $this->actingAs($this->admin(), 'admin')->get('/admin/menus')->assertOk()
             ->assertSee('Không hiện: dịch vụ đã xóa')->assertSee('Không hiện: dịch vụ đang tắt')->assertSee('Không hiện: danh mục đang tắt');
+    }
+
+    public function test_menus_follow_an_industry_until_its_last_design_is_hidden(): void
+    {
+        $industry = TemplateCategory::query()->where('slug', 'spa')->firstOrFail();
+        $industry->update(['name' => 'Spa và thẩm mỹ']);
+        $this->assertSame('/mau-website/spa', $this->flat(Menu::HEADER)['Spa và thẩm mỹ']);
+
+        $industry->templates()->get()->each->update(['is_active' => false]);
+        $this->assertArrayNotHasKey('Spa và thẩm mỹ', $this->flat(Menu::HEADER));
+    }
+
+    public function test_menus_follow_a_category_of_articles(): void
+    {
+        $category = PostCategory::query()->where('is_active', true)->firstOrFail();
+        Menu::query()->where('location', Menu::FOOTER_ABOUT)->firstOrFail()->allItems()
+            ->create(['title' => $category->name, 'url' => '/'.$category->slug, 'position' => 50]);
+        app(ConnectMenuItems::class)->execute();
+
+        $category->update(['name' => 'Chuyên mục đổi tên']);
+        $this->assertSame('/'.$category->slug, $this->flat(Menu::FOOTER_ABOUT)['Chuyên mục đổi tên']);
+        $category->update(['is_active' => false]);
+        $this->assertArrayNotHasKey('Chuyên mục đổi tên', $this->flat(Menu::FOOTER_ABOUT));
+    }
+
+    /** "Kho giao diện" lists a link to the contact page, which is not a part of the catalog. */
+    public function test_the_contact_page_marks_no_section_of_the_header(): void
+    {
+        $this->assertContains('/lien-he', $this->flat(Menu::HEADER));
+
+        $this->assertSame(0, preg_match_all('#class="nav-link active"#', $this->get('/lien-he')->assertOk()->getContent()));
+        // A page that only a list leads to still marks the section of that list.
+        $this->assertMatchesRegularExpression('#class="nav-link active" href="/dich-vu"#', $this->get('/landing/cho-sale')->assertOk()->getContent());
     }
 
     /** A service sold by a landing page has the address of that page, which can change too. */

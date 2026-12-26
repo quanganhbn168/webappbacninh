@@ -7,6 +7,7 @@ use App\Enums\LandingTemplate;
 use App\Enums\TemplateType;
 use App\Traits\HasCuratorGallery;
 use App\Traits\HasSlug;
+use App\Traits\ShownInMenus;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -21,6 +22,7 @@ class Template extends Model
     use HasCuratorGallery;
     use HasFactory;
     use HasSlug;
+    use ShownInMenus;
 
     protected $fillable = [
         'template_category_id',

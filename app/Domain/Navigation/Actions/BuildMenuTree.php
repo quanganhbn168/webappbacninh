@@ -3,6 +3,7 @@
 namespace App\Domain\Navigation\Actions;
 
 use App\Domain\Navigation\MenuTargets;
+use App\Domain\Pages\SitePages;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Support\FrontendMenuCache;
@@ -86,6 +87,9 @@ final class BuildMenuTree
         $currentPath ??= '/'.trim(request()->path(), '/');
         $best = null;
         $bestScore = 0;
+        // "Liên hệ" is a page of its own: a list that happens to link to it is not its section.
+        $standsAlone = collect(array_keys(SitePages::PAGES))
+            ->contains(fn (string $key): bool => '/'.trim((string) parse_url((string) SitePages::url($key), PHP_URL_PATH), '/') === $currentPath);
 
         foreach ($items as $index => $item) {
             // A page under the section counts even when no menu item links to it (a project, an article).
@@ -93,7 +97,7 @@ final class BuildMenuTree
             $score = match (true) {
                 self::isActive(['url' => $item['url'], 'children' => []], $currentPath) => 3,
                 parse_url($item['url'], PHP_URL_HOST) === null && str_starts_with($currentPath, $path.'/') => 2,
-                self::isActive($item, $currentPath) => 1,
+                ! $standsAlone && self::isActive($item, $currentPath) => 1,
                 default => 0,
             };
 

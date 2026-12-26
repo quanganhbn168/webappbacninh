@@ -6,7 +6,7 @@
     // The service or category the item stands for; null when it is gone.
     $linked = filled($item['target']);
     $target = $linked ? ($this->targets[$item['target'][0]][$item['target'][1]] ?? null) : null;
-    $kind = $linked ? ($item['target'][0] === \App\Domain\Navigation\MenuTargets::SERVICE ? 'dịch vụ' : 'danh mục') : null;
+    $kind = $linked ? (\App\Domain\Navigation\MenuTargets::LABELS[$item['target'][0]] ?? 'trang') : null;
     $missing = $linked && ! ($target['visible'] ?? false);
 @endphp
 <div @class([
@@ -28,7 +28,7 @@
         <button type="button" wire:click="edit('{{ $item['key'] }}')" class="min-w-0 flex-1 text-left">
             <span class="flex items-center gap-2">
                 <span class="truncate font-medium text-gray-950 dark:text-white">{{ $item['title'] ?: ($target['title'] ?? 'Chưa đặt tên') }}</span>
-                @if ($missing)<x-filament::badge color="danger" size="sm">{{ $target ? 'Không hiện: '.$kind.' đang tắt' : 'Không hiện: '.$kind.' đã xóa' }}</x-filament::badge>@endif
+                @if ($missing)<x-filament::badge color="danger" size="sm">{{ $target ? 'Không hiện: '.$kind.' đang tắt hoặc trống' : 'Không hiện: '.$kind.' đã xóa' }}</x-filament::badge>@endif
                 @if (! $child && ($item['is_mega'] ?? false))<x-filament::badge color="warning" size="sm">Mega menu</x-filament::badge>@endif
                 @unless ($item['is_active'])<x-filament::badge color="gray" size="sm">Đang ẩn</x-filament::badge>@endunless
                 @if ($item['open_in_new_tab'])<x-filament::badge color="info" size="sm">Tab mới</x-filament::badge>@endif

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PricingPlans\Schemas;
 
 use App\Filament\Forms\IconPicker;
+use App\Models\PricingGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -49,7 +50,12 @@ class PricingPlanForm
                             ])
                             ->required(fn (Get $get): bool => (bool) $get('show_in_table'))
                             ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Bảo trì website ở trang của các dịch vụ chăm sóc website; Landing cho sale và Landing cho nhóm ở hai trang bán landing.'),
+                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Tên miền, email, SSL và sao lưu ở cuối trang Hosting; Bảo trì website ở trang của các dịch vụ chăm sóc website; Landing cho sale và Landing cho nhóm ở hai trang bán landing.'),
+                        Select::make('detail_group_id')->label('Bấm vào thì mở trang giá')
+                            ->options(fn (): array => PricingGroup::query()->withPage()->pluck('name', 'id')->all())->native(false)
+                            ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
+                            ->placeholder('Trang giá của nhóm này')
+                            ->helperText('Dùng cho Dịch vụ bổ sung dẫn sang nhóm khác. Chọn rồi thì giá hiện theo trang đó, ô Giá ở đây không dùng tới. Để trống thì mở trang giá của chính nhóm này; nhóm không có trang riêng thì mở form tư vấn.'),
                     ]),
                     Section::make('Hiển thị')->schema([
                         Toggle::make('is_featured')->label('Gói nổi bật'),

@@ -16,7 +16,7 @@
                 @if ($service->content)
                     <div class="prose">{!! str($service->content)->sanitizeHtml() !!}</div>
                 @else
-                    <p class="empty-state">Phần chi tiết đang được viết. Anh chị gọi hoặc để lại số, chúng tôi tư vấn trực tiếp.</p>
+                    <p class="empty-state">Nội dung chi tiết đang được cập nhật. Vui lòng gọi hotline hoặc để lại số điện thoại để được tư vấn trực tiếp.</p>
                 @endif
             </article>
         </div>
@@ -24,5 +24,5 @@
 
     <x-project-showcase :projects="$showcase['projects']" :linked="$showcase['linked']" />
 
-    <x-lead-section id="lien-he-dich-vu" :title="'Trao đổi về '.$service->title" text="Kể việc anh chị cần và những gì đang có. Chúng tôi gọi lại, tư vấn phần nên làm và báo giá trước." :need="$service->title" />
+    <x-lead-section id="lien-he-dich-vu" :title="'Trao đổi về '.$service->title" text="Để lại thông tin, chúng tôi liên hệ tư vấn miễn phí, đề xuất giải pháp và gửi báo giá chi tiết." :need="$service->title" />
 @endsection

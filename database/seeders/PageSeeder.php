@@ -54,23 +54,23 @@ class PageSeeder extends Seeder
     ];
 
     /** The heading block at the top of each page; the title and highlight together are its H1. */
-    private const BANNERS = [
+    public const BANNERS = [
         'home' => [
-            'banner_eyebrow' => 'Web làm xong vẫn có người lo',
+            'banner_eyebrow' => 'Thiết kế, quản trị và bảo trì website',
             'banner_title' => 'Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói',
             'banner_highlight' => null,
-            'banner_subtitle' => 'Website đẹp, mở nhanh, làm đúng chuẩn Google. Bàn giao rồi chúng tôi vẫn lo tiếp: sao lưu, sửa lỗi, cập nhật nội dung, để anh chị yên tâm bán hàng.',
+            'banner_subtitle' => 'Website chuẩn SEO, tải nhanh, tối ưu chuyển đổi. Sau bàn giao, chúng tôi tiếp tục đồng hành: sao lưu dữ liệu, xử lý sự cố và cập nhật nội dung định kỳ.',
         ],
         'services' => [
-            'banner_eyebrow' => 'Cần việc nào lấy việc đó',
+            'banner_eyebrow' => 'Dịch vụ của WebApp Bắc Ninh',
             'banner_title' => 'Dịch vụ website và phần mềm',
             'banner_highlight' => 'cho doanh nghiệp Bắc Ninh',
-            'banner_subtitle' => 'Làm web, trông web, chạy quảng cáo, viết phần mềm riêng. Có hợp đồng, có người chịu trách nhiệm từ đầu tới cuối.',
+            'banner_subtitle' => 'Thiết kế website, quản trị và bảo trì, SEO, quảng cáo, phát triển phần mềm theo yêu cầu. Hợp đồng rõ ràng, một đầu mối phụ trách xuyên suốt dự án.',
         ],
         'hosting' => [
             'banner_title' => 'Hosting, tên miền và email doanh nghiệp',
             'banner_highlight' => 'tại Bắc Ninh',
-            'banner_subtitle' => 'Chỗ đặt web, địa chỉ web và email theo tên công ty, gom về một nơi trông. Có việc gì cũng chỉ gọi một số.',
+            'banner_subtitle' => 'Quản lý tập trung hosting, tên miền và email theo tên miền công ty. Cấu hình đồng bộ, một đầu mối hỗ trợ kỹ thuật.',
         ],
         'themes' => [
             'banner_eyebrow' => 'Kho giao diện website',
@@ -79,18 +79,18 @@ class PageSeeder extends Seeder
         ],
         'projects' => [
             'banner_title' => 'Dự án website và phần mềm',
-            'banner_highlight' => 'chúng tôi đã làm xong',
-            'banner_subtitle' => 'Web du lịch, web dịch vụ, landing page và phần mềm quản lý. Bấm vào từng dự án để xem chúng tôi đã làm những gì.',
+            'banner_highlight' => 'đã triển khai',
+            'banner_subtitle' => 'Website du lịch, dịch vụ, landing page và phần mềm quản lý. Xem chi tiết hạng mục và giải pháp trong từng dự án.',
         ],
         'pricing' => [
-            'banner_title' => 'Bảng giá làm website và trông website',
-            'banner_highlight' => 'để anh chị tính trước',
-            'banner_subtitle' => 'Gói nào gồm những gì đều ghi rõ. Phần nào phát sinh, chúng tôi báo trước, anh chị đồng ý mới làm.',
+            'banner_title' => 'Bảng giá thiết kế website',
+            'banner_highlight' => 'và dịch vụ quản trị, bảo trì',
+            'banner_subtitle' => 'Chi phí minh bạch, hạng mục rõ ràng trong từng gói. Mọi phát sinh đều được báo giá và xác nhận trước khi triển khai.',
         ],
         'articles' => [
-            'banner_title' => 'Kiến thức làm web',
-            'banner_highlight' => 'nên đọc trước khi bỏ tiền',
-            'banner_subtitle' => 'Tên miền, hosting, giá cả, SEO: viết cho người không rành kỹ thuật, đọc xong là tự quyết được.',
+            'banner_title' => 'Kiến thức website và SEO',
+            'banner_highlight' => 'dành cho doanh nghiệp',
+            'banner_subtitle' => 'Kinh nghiệm chọn tên miền, hosting, dự trù chi phí và làm SEO, trình bày dễ hiểu cho người không chuyên kỹ thuật.',
         ],
         'tools' => [
             'banner_eyebrow' => 'Miễn phí cho doanh nghiệp',
@@ -100,18 +100,18 @@ class PageSeeder extends Seeder
         ],
         'contact' => [
             'banner_title' => 'Liên hệ WebApp Bắc Ninh',
-            'banner_highlight' => 'kể việc anh chị cần làm',
-            'banner_subtitle' => 'Gọi, nhắn Zalo hoặc để lại số. Chúng tôi hỏi thêm vài câu rồi nói cách làm và báo giá.',
+            'banner_highlight' => 'để được tư vấn miễn phí',
+            'banner_subtitle' => 'Gọi hotline, nhắn Zalo hoặc để lại số điện thoại. Chúng tôi trao đổi nhu cầu, đề xuất giải pháp và gửi báo giá chi tiết.',
         ],
         'about' => [
             'banner_eyebrow' => 'Về WebApp Bắc Ninh',
-            'banner_title' => 'Chúng tôi làm website, rồi ở lại trông website.',
-            'banner_subtitle' => 'Web dễ hiểu, dễ dùng, anh chị tự sửa được. Xong rồi vẫn có người lo máy chủ, nội dung, SEO và viết thêm phần mềm khi cần tới.',
+            'banner_title' => 'Thiết kế website và đồng hành vận hành lâu dài.',
+            'banner_subtitle' => 'Website dễ sử dụng, dễ quản trị. Sau bàn giao, chúng tôi tiếp tục hỗ trợ hạ tầng, nội dung, SEO và phát triển thêm phần mềm khi doanh nghiệp cần.',
         ],
         'agency' => [
             'banner_eyebrow' => 'Dành cho agency, studio',
-            'banner_title' => 'Anh chị lo khách hàng. Chúng tôi lo phần website.',
-            'banner_subtitle' => 'Nhận làm web, landing page, sửa lỗi, trông web hoặc từng phần riêng, dưới tên thương hiệu của anh chị.',
+            'banner_title' => 'Đối tác kỹ thuật website cho agency.',
+            'banner_subtitle' => 'Triển khai website, landing page, bảo trì hoặc từng hạng mục riêng dưới thương hiệu của agency (white-label).',
         ],
         'privacy' => [
             'banner_title' => 'Chính sách bảo mật thông tin',

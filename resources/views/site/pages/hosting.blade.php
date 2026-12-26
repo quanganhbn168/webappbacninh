@@ -7,10 +7,10 @@
         <a class="btn btn-outline-light" href="#bang-gia-hosting">Xem giá hosting</a>
         <x-slot:after>
             <x-trust-row :items="[
-                ['icon' => 'server', 'title' => 'Máy chủ tự quản lý', 'text' => 'Không phải chờ bên thứ ba khi có lỗi'],
-                ['icon' => 'shield-check', 'title' => 'Có SSL', 'text' => 'Khách vào thấy ổ khóa an toàn'],
-                ['icon' => 'hard-drive', 'title' => 'Sao lưu định kỳ', 'text' => 'Hỏng thì lấy lại được'],
-                ['icon' => 'headset', 'title' => 'Một số để gọi', 'text' => 'Web, tên miền, email đều hỏi một nơi'],
+                ['icon' => 'server', 'title' => 'Trực tiếp quản trị máy chủ', 'text' => 'Xử lý sự cố không qua trung gian'],
+                ['icon' => 'shield-check', 'title' => 'Chứng chỉ SSL', 'text' => 'Kết nối bảo mật HTTPS'],
+                ['icon' => 'hard-drive', 'title' => 'Sao lưu định kỳ', 'text' => 'Khôi phục dữ liệu khi có sự cố'],
+                ['icon' => 'headset', 'title' => 'Một đầu mối hỗ trợ', 'text' => 'Website, tên miền và email'],
             ]" />
         </x-slot:after>
     </x-hero>
@@ -18,29 +18,29 @@
     <section class="section">
         <div class="container side-by-side">
             <div class="side-by-side__head">
-                <h2>Web chạy hay không, nằm ở phần khách không nhìn thấy.</h2>
-                <p class="lead-text">Máy chủ, tên miền và email mỗi thứ một nơi thì lúc hỏng không biết hỏi ai.</p>
-                <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Hỏi về web của tôi</button>
+                <h2>Hạ tầng quyết định độ ổn định của website</h2>
+                <p class="lead-text">Hosting, tên miền và email phân tán ở nhiều nhà cung cấp khiến việc xử lý sự cố chậm trễ, thiếu đầu mối chịu trách nhiệm.</p>
+                <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận tư vấn hạ tầng</button>
             </div>
             <x-line-list class="line-list--no" :items="[
-                ['Web chậm, hay lỗi', 'Khách chờ không được là đi chỗ khác.', 'gauge'],
-                ['Không ai lo bảo mật', 'Bị chèn mã lạ, mất dữ liệu mà không biết từ bao giờ.', 'shield'],
-                ['Email lúc được lúc không', 'Báo giá gửi đi rơi vào thư rác, khách bảo không nhận được.', 'mail'],
-                ['Tên miền sắp hết hạn', 'Quên gia hạn là người khác mua mất.', 'globe'],
+                ['Website chậm, thường xuyên gián đoạn', 'Khách hàng rời trang và chọn đối thủ.', 'gauge'],
+                ['Lỗ hổng bảo mật', 'Website bị chèn mã độc, mất dữ liệu mà không được phát hiện kịp thời.', 'shield'],
+                ['Email không ổn định', 'Báo giá, hợp đồng gửi đi rơi vào hộp thư rác.', 'mail'],
+                ['Tên miền hết hạn', 'Không gia hạn đúng thời điểm, nguy cơ mất tên miền thương hiệu.', 'globe'],
             ]" />
         </div>
     </section>
 
     <section class="section section--soft" id="ha-tang">
         <div class="container">
-            <x-section-head title="Chúng tôi lo những phần này" lead="Lấy trọn hoặc chỉ lấy phần đang thiếu." />
+            <x-section-head title="Dịch vụ hạ tầng" lead="Đăng ký trọn gói hoặc từng dịch vụ theo nhu cầu." />
             <x-line-list grid :items="[
-                ['Tên miền', 'Đăng ký, gia hạn, trỏ về web và email.', 'globe'],
-                ['Hosting', 'Chỗ đặt web, chọn theo lượng khách vào web.', 'server'],
-                ['Máy chủ riêng', 'Cho phần mềm quản lý, web nhiều người dùng cùng lúc.', 'cloud'],
-                ['SSL và bảo mật', 'Chứng chỉ SSL, tường lửa, sao lưu và theo dõi.', 'lock'],
-                ['Email theo tên công ty', 'ten@congty.vn, dùng Google Workspace hoặc Microsoft 365.', 'mail'],
-                ['Trông máy chủ', 'Cài đặt, theo dõi, sao lưu và xử lý khi có sự cố.', 'settings-2'],
+                ['Tên miền', 'Đăng ký, gia hạn, cấu hình DNS cho website và email.', 'globe'],
+                ['Hosting', 'Lưu trữ website, cấu hình theo lượng truy cập.', 'server'],
+                ['Máy chủ riêng (VPS)', 'Dành cho phần mềm quản lý và website có lượng truy cập lớn.', 'cloud'],
+                ['SSL và bảo mật', 'Chứng chỉ SSL, tường lửa, sao lưu và giám sát.', 'lock'],
+                ['Email doanh nghiệp', 'ten@congty.vn, sử dụng Google Workspace hoặc Microsoft 365.', 'mail'],
+                ['Quản trị máy chủ', 'Cài đặt, giám sát, sao lưu và xử lý sự cố.', 'settings-2'],
             ]" />
         </div>
     </section>
@@ -48,22 +48,22 @@
     @if ($plans->isNotEmpty())
         <section class="section" id="bang-gia-hosting">
             <div class="container">
-                <x-section-head title="Giá hosting" lead="Trả theo năm. Chưa biết web mình cần gói nào thì hỏi, chúng tôi xem giúp." />
+                <x-section-head title="Bảng giá hosting" lead="Thanh toán theo năm. Liên hệ để được tư vấn gói phù hợp với website." />
                 <x-plans :plans="$plans" />
             </div>
         </section>
     @endif
 
     @if ($addons->isNotEmpty())
-        <section class="section section--soft">
+        <section class="section section--soft" id="mua-them">
             <div class="container side-by-side">
                 <div class="side-by-side__head">
-                    <h2>Mua thêm khi cần</h2>
-                    <p class="lead-text">Bấm vào phần cần thêm, để lại số là có người gọi lại.</p>
+                    <h2>Dịch vụ bổ sung</h2>
+                    <p class="lead-text">Đăng ký thêm theo nhu cầu, không bắt buộc.</p>
                 </div>
                 <ul class="price-lines">
                     @foreach ($addons as $addon)
-                        <li><x-price-line :icon="$addon->icon ?: 'layers'" :title="$addon->name" :text="$addon->summary" :price="$addon->priceText()" /></li>
+                        <li><x-price-line :href="$addon->rowUrl()" :icon="$addon->icon ?: 'layers'" :title="$addon->name" :text="$addon->summary" :price="$addon->rowPrice()" /></li>
                     @endforeach
                 </ul>
             </div>
@@ -82,5 +82,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Web đang để ở nơi khác? Chúng tôi chuyển giúp." text="Sao lưu, chuyển sang, chạy thử rồi mới đổi địa chỉ." button="Hỏi về chuyển web" :secondary-href="route('services.overview')" secondary-label="Xem các dịch vụ khác" />
+    <x-cta-banner title="Chuyển website từ nhà cung cấp khác" text="Sao lưu, chuyển dữ liệu và kiểm thử đầy đủ trước khi đổi DNS." button="Tư vấn chuyển hosting" :secondary-href="route('services.overview')" secondary-label="Xem các dịch vụ khác" />
 @endsection

@@ -34,16 +34,7 @@ class SiteContentTest extends TestCase
         PricingPlan::query()->create(['pricing_group_id' => PricingGroup::query()->where('slug', 'website')->value('id'), 'name' => 'Gói ẩn', 'price' => '1đ', 'order' => 0, 'is_active' => false]);
 
         $this->get('/')->assertDontSee('Gói ẩn');
-        $this->get(route('pricing'))->assertDontSee('Gói ẩn');
-    }
-
-    public function test_pricing_page_groups_plans_into_tabs(): void
-    {
-        $this->get(route('pricing'))->assertOk()
-            ->assertSee('data-bs-target="#plans-website"', false)
-            ->assertSee('data-bs-target="#plans-hosting"', false)
-            ->assertSee('Ba loại website khác nhau ở đâu?')
-            ->assertSee('"@type":"FAQPage"', false);
+        $this->get(route('pricing.group', 'thiet-ke-website'))->assertOk()->assertDontSee('Gói ẩn');
     }
 
     public function test_tools_hub_lists_active_mini_apps_and_tool_pages_link_back(): void

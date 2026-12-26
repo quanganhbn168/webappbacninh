@@ -87,15 +87,13 @@ final class BuildMenuTree
         $bestScore = 0;
 
         foreach ($items as $index => $item) {
-            if (! self::isActive($item, $currentPath)) {
-                continue;
-            }
-
+            // A page under the section counts even when no menu item links to it (a project, an article).
             $path = '/'.trim((string) parse_url($item['url'], PHP_URL_PATH), '/');
             $score = match (true) {
                 self::isActive(['url' => $item['url'], 'children' => []], $currentPath) => 3,
-                str_starts_with($currentPath, $path.'/') => 2,
-                default => 1,
+                parse_url($item['url'], PHP_URL_HOST) === null && str_starts_with($currentPath, $path.'/') => 2,
+                self::isActive($item, $currentPath) => 1,
+                default => 0,
             };
 
             if ($score > $bestScore) {

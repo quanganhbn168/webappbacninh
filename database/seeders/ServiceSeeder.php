@@ -326,7 +326,7 @@ class ServiceSeeder extends Seeder
             ],
             [
                 'slug' => 'thiet-ke-lai-website',
-                'title' => 'Làm lại website cũ nhưng giữ phần dữ liệu còn giá trị',
+                'title' => 'Thiết kế lại website, giữ nguyên dữ liệu có giá trị',
                 'menu_key' => 'redesign',
                 'eyebrow' => 'THIẾT KẾ LẠI WEBSITE CŨ',
                 'highlight' => 'Cải thiện giao diện, tốc độ, quản trị và khả năng tạo khách hàng.',

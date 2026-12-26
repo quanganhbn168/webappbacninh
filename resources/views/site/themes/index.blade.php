@@ -65,7 +65,7 @@
                 </div>
                 <div class="empty-state" data-theme-empty hidden>
                     <h3>Chưa có mẫu phù hợp</h3>
-                    <p>Anh chị bỏ bớt bộ lọc, hoặc nhắn việc cần làm để chúng tôi tìm mẫu gần nhất.</p>
+                    <p>Vui lòng bỏ bớt bộ lọc hoặc liên hệ để được tư vấn mẫu phù hợp.</p>
                     <button class="btn btn-primary" type="button" data-theme-reset>Đặt lại bộ lọc</button>
                 </div>
                 <nav class="mt-4" aria-label="Phân trang kho giao diện"><ul class="pagination justify-content-center flex-wrap gap-1" data-theme-pager></ul></nav>
@@ -76,7 +76,7 @@
     @if ($industries->isNotEmpty())
         <section class="section section--soft">
             <div class="container">
-                <x-section-head title="Tìm theo ngành của anh chị" />
+                <x-section-head title="Giao diện theo ngành" />
                 <x-industry-links :industries="$industries" />
             </div>
         </section>
@@ -84,12 +84,12 @@
 
     <section class="section">
         <div class="container">
-            <x-section-head title="Chọn mẫu rồi vẫn đổi được" lead="Mẫu giúp anh chị chọn nhanh kiểu mình thích. Web bàn giao là web của riêng anh chị." />
+            <x-section-head title="Tùy chỉnh theo thương hiệu" lead="Bắt đầu từ mẫu có sẵn để rút ngắn thời gian, hoàn thiện theo nhận diện riêng của doanh nghiệp." />
             <div class="row g-4 row-cols-1 row-cols-md-3">
                 @foreach ([
-                    ['palette', 'Đổi logo, màu và ảnh', 'Dùng đúng bộ nhận diện và ảnh thật của công ty.'],
-                    ['layers', 'Đổi trang và bố cục', 'Thêm, bớt, xếp lại các phần theo thứ anh chị bán.'],
-                    ['puzzle', 'Thêm chức năng', 'Đặt lịch, báo giá, bán hàng, nối với phần mềm đang dùng.'],
+                    ['palette', 'Nhận diện thương hiệu', 'Áp dụng logo, màu sắc và hình ảnh thực tế của doanh nghiệp.'],
+                    ['layers', 'Bố cục và nội dung', 'Thêm, bớt, sắp xếp các phần theo sản phẩm và dịch vụ.'],
+                    ['puzzle', 'Mở rộng tính năng', 'Đặt lịch, báo giá, bán hàng, tích hợp phần mềm đang sử dụng.'],
                 ] as [$icon, $title, $text])
                     <div class="col"><x-feature-card :icon="$icon" :title="$title" :text="$text" /></div>
                 @endforeach
@@ -97,7 +97,7 @@
         </div>
     </section>
 
-    <x-lead-section id="tu-van-mau" title="Ưng mẫu nào, gửi mã cho chúng tôi."
-        text="Chưa thấy mẫu ưng thì gửi một web anh chị thích, hoặc tả kiểu mình muốn. Chúng tôi tìm mẫu gần nhất và báo giá phần cần đổi."
+    <x-lead-section id="tu-van-mau" title="Tư vấn chọn mẫu giao diện"
+        text="Gửi mã mẫu hoặc website tham khảo, chúng tôi tư vấn miễn phí phương án phù hợp và báo giá phần tùy chỉnh."
         need="Tư vấn mẫu giao diện" />
 @endsection

@@ -44,6 +44,8 @@ class ResponsiveImageTest extends TestCase
 
         Livewire::actingAs($this->admin(), 'admin')->test(ManageSettings::class)
             ->set('data.website.logo_wide_media_id', [$logo->toArray()])
+            // The header and footer are dark, so they show the logo for dark backgrounds.
+            ->set('data.website.logo_white_media_id', [$logo->toArray()])
             ->set('data.website.logo_square_media_id', [])
             ->call('save')->assertHasNoFormErrors();
         app()->forgetInstance('site.settings');

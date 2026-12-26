@@ -2,14 +2,14 @@
 
 @section('content')
     <x-hero object="manh-ghep">
-        <a class="btn btn-primary" href="#mo-hinh">Xem các cách hợp tác <x-icon name="arrow-right" /></a>
+        <a class="btn btn-primary" href="#mo-hinh">Xem hình thức hợp tác <x-icon name="arrow-right" /></a>
         <a class="btn btn-outline-light" href="#agency-contact">Trao đổi dự án</a>
         <x-slot:after>
             <x-trust-row :items="[
-                ['icon' => 'handshake', 'title' => 'Không giành khách', 'text' => 'Khách của anh chị vẫn là của anh chị'],
-                ['icon' => 'eye-off', 'title' => 'Làm dưới tên anh chị', 'text' => 'Không cần nhắc tới chúng tôi'],
-                ['icon' => 'list-checks', 'title' => 'Rõ đầu việc', 'text' => 'Thế nào là xong đều ghi trước'],
-                ['icon' => 'messages-square', 'title' => 'Báo tiến độ đều', 'text' => 'Nói chuyện thẳng với người làm'],
+                ['icon' => 'handshake', 'title' => 'Không tranh khách hàng', 'text' => 'Khách hàng thuộc về đối tác'],
+                ['icon' => 'eye-off', 'title' => 'White-label', 'text' => 'Triển khai dưới thương hiệu của agency'],
+                ['icon' => 'list-checks', 'title' => 'Phạm vi rõ ràng', 'text' => 'Thống nhất tiêu chí nghiệm thu từ đầu'],
+                ['icon' => 'messages-square', 'title' => 'Báo cáo tiến độ đều đặn', 'text' => 'Trao đổi trực tiếp với đội kỹ thuật'],
             ]" />
         </x-slot:after>
     </x-hero>
@@ -17,28 +17,28 @@
     <section class="section" id="mo-hinh">
         <div class="container side-by-side">
             <div class="side-by-side__head">
-                <h2>Bốn cách làm cùng nhau</h2>
-                <p class="lead-text">Chọn cách hợp với việc của anh chị, đổi cách theo từng dự án cũng được.</p>
+                <h2>Hình thức hợp tác</h2>
+                <p class="lead-text">Linh hoạt theo nhu cầu của agency và quy mô từng dự án.</p>
             </div>
             <x-line-list :items="[
-                ['Giới thiệu khách', 'Anh chị kết nối. Chúng tôi tư vấn, làm và báo tiến độ theo cách đã thống nhất.', 'users-round'],
-                ['Làm dưới tên anh chị', 'Anh chị đứng tên và nói chuyện với khách, chúng tôi làm phần kỹ thuật phía sau.', 'eye-off'],
-                ['Chia việc cùng làm', 'Anh chị lo chiến lược, nội dung hoặc thiết kế. Chúng tôi lo lập trình.', 'handshake'],
-                ['Nhận riêng từng phần', 'Giao diện, phần quản trị, landing page, kết nối phần mềm, sửa lỗi hoặc trông web đang chạy.', 'puzzle'],
+                ['Giới thiệu khách hàng', 'Agency kết nối, chúng tôi tư vấn, triển khai và báo cáo tiến độ theo thỏa thuận.', 'users-round'],
+                ['White-label', 'Agency đứng tên và làm việc với khách hàng, chúng tôi phụ trách kỹ thuật.', 'eye-off'],
+                ['Đồng triển khai', 'Agency phụ trách chiến lược, nội dung hoặc thiết kế, chúng tôi phụ trách lập trình.', 'handshake'],
+                ['Nhận từng hạng mục', 'Giao diện, trang quản trị, landing page, tích hợp phần mềm, sửa lỗi hoặc bảo trì website.', 'puzzle'],
             ]" />
         </div>
     </section>
 
     <section class="section section--soft">
         <div class="container">
-            <x-section-head title="Những phần chúng tôi nhận làm" lead="Trọn dự án hoặc tách ra từng phần, từng giai đoạn." />
+            <x-section-head title="Hạng mục triển khai" lead="Nhận trọn dự án hoặc theo từng hạng mục, từng giai đoạn." />
             <x-line-list grid :items="[
-                ['Website doanh nghiệp', 'Giao diện, trang quản trị, dịch vụ, dự án, bài viết, nhiều thứ tiếng.', 'building-2'],
+                ['Website doanh nghiệp', 'Giao diện, trang quản trị, dịch vụ, dự án, bài viết, đa ngôn ngữ.', 'building-2'],
                 ['Website bán hàng', 'Sản phẩm, giỏ hàng, đặt hàng, thanh toán và vận chuyển.', 'shopping-cart'],
-                ['Landing page', 'Trang chạy quảng cáo, form nhận khách, đo chuyển đổi.', 'app-window'],
-                ['Kết nối phần mềm', 'Zalo OA, CRM, thanh toán, dữ liệu hoặc dịch vụ của bên khác.', 'plug'],
-                ['Sửa lỗi và bảo trì', 'Nhận hệ thống đang chạy, sửa lỗi và trông về sau.', 'wrench'],
-                ['Chức năng riêng', 'Quản trị, form, bảng số liệu, quy trình theo yêu cầu.', 'puzzle'],
+                ['Landing page', 'Trang quảng cáo, form thu lead, đo lường chuyển đổi.', 'app-window'],
+                ['Tích hợp hệ thống', 'Zalo OA, CRM, cổng thanh toán, dữ liệu và API bên thứ ba.', 'plug'],
+                ['Sửa lỗi và bảo trì', 'Tiếp nhận hệ thống sẵn có, xử lý lỗi và bảo trì định kỳ.', 'wrench'],
+                ['Tính năng theo yêu cầu', 'Quản trị, biểu mẫu, báo cáo số liệu, quy trình nghiệp vụ.', 'puzzle'],
             ]" />
         </div>
     </section>
@@ -46,14 +46,14 @@
     <section class="section section--dark">
         <div class="container side-by-side">
             <div class="side-by-side__head">
-                <h2>Không nhận dự án bằng một câu “cứ làm đi”</h2>
-                <p class="lead-text">Trước khi bắt đầu phải có: việc cần làm, một người đầu mối và cách nghiệm thu.</p>
+                <h2>Quy trình phối hợp</h2>
+                <p class="lead-text">Mỗi dự án đều cần yêu cầu cụ thể, một đầu mối phụ trách và tiêu chí nghiệm thu trước khi bắt đầu.</p>
             </div>
             <x-service.timeline :items="[
-                ['Anh chị gửi yêu cầu', 'Mục tiêu, các trang cần có, bản thiết kế, chức năng và hạn xong.'],
-                ['Chúng tôi xem và trả lời', 'Phần nào làm được, phần nào rủi ro, còn thiếu dữ liệu gì.'],
-                ['Báo giá và ngày xong', 'Tách từng giai đoạn, từng đầu việc và điều kiện nghiệm thu.'],
-                ['Làm và bàn giao', 'Báo tiến độ đều, chạy thử và hỗ trợ sau khi bàn giao.'],
+                ['Tiếp nhận yêu cầu', 'Mục tiêu, sơ đồ trang, bản thiết kế, tính năng và thời hạn.'],
+                ['Đánh giá khả thi', 'Phản hồi phương án, rủi ro kỹ thuật và dữ liệu còn thiếu.'],
+                ['Báo giá và tiến độ', 'Chia theo giai đoạn, hạng mục và điều kiện nghiệm thu.'],
+                ['Triển khai và bàn giao', 'Báo cáo tiến độ, kiểm thử và hỗ trợ sau bàn giao.'],
             ]" />
         </div>
     </section>
@@ -62,24 +62,24 @@
         <div class="container">
             <div class="row gy-5 gx-lg-5">
                 <div class="col-lg-6">
-                    <h2 class="mb-4">Hợp với anh chị nếu</h2>
+                    <h2 class="mb-4">Phù hợp với</h2>
                     <x-line-list icon="circle-check" :items="[
-                        ['Là agency marketing, truyền thông', 'Có khách cần web nhưng không nuôi đội lập trình cố định.'],
-                        ['Là bên thiết kế thương hiệu', 'Cần người biến bản thiết kế thành web chạy thật.'],
-                        ['Làm tự do, bán hàng hoặc SEO', 'Cần người làm phần kỹ thuật và trông web về sau.'],
+                        ['Agency marketing, truyền thông', 'Có khách hàng cần website nhưng không duy trì đội lập trình cố định.'],
+                        ['Studio thiết kế thương hiệu', 'Cần đối tác lập trình từ bản thiết kế.'],
+                        ['Freelancer, đơn vị bán hàng hoặc SEO', 'Cần đội kỹ thuật triển khai và bảo trì website.'],
                     ]" />
                 </div>
                 <div class="col-lg-6">
-                    <h2 class="mb-4">Chưa làm được khi</h2>
+                    <h2 class="mb-4">Chưa phù hợp khi</h2>
                     <x-line-list icon="triangle-alert" class="line-list--no" :items="[
-                        ['Chưa rõ cần gì', 'Chưa biết có những trang nào, chức năng gì, lấy dữ liệu ở đâu.'],
-                        ['Cần xong ngay', 'Muốn hoàn thiện liền tay trong khi chưa có nội dung và thiết kế.'],
-                        ['Nhiều người cùng duyệt', 'Không có một người gom ý kiến và chốt cuối cùng.'],
+                        ['Yêu cầu chưa rõ ràng', 'Chưa xác định sơ đồ trang, tính năng và nguồn dữ liệu.'],
+                        ['Tiến độ quá gấp', 'Cần hoàn thiện ngay khi chưa có nội dung và thiết kế.'],
+                        ['Không có đầu mối phê duyệt', 'Nhiều người góp ý nhưng không có người quyết định cuối cùng.'],
                     ]" />
                 </div>
             </div>
         </div>
     </section>
 
-    <x-lead-section id="agency-contact" title="Trao đổi chính sách hợp tác" text="Cho chúng tôi biết loại dự án, cách anh chị muốn phối hợp và khối lượng dự kiến. Hai bên thống nhất rõ ai làm gì trước khi bắt đầu." need="Hợp tác Agency" />
+    <x-lead-section id="agency-contact" title="Trao đổi chính sách hợp tác" text="Gửi loại dự án, hình thức phối hợp mong muốn và khối lượng dự kiến. Hai bên thống nhất rõ trách nhiệm trước khi triển khai." need="Hợp tác Agency" />
 @endsection

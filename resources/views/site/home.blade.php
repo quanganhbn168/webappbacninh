@@ -16,10 +16,10 @@
         </x-slot:aside>
         <x-slot:after>
             <x-trust-row :items="[
-                ['icon' => 'server', 'title' => 'Web chạy ổn định', 'text' => 'Máy chủ do chúng tôi tự quản lý'],
-                ['icon' => 'hard-drive', 'title' => 'Tự động sao lưu', 'text' => 'Theo dõi lỗi cả ngày lẫn đêm'],
-                ['icon' => 'headset', 'title' => 'Có người hỗ trợ trực tiếp', 'text' => 'Xuất hóa đơn VAT đầy đủ'],
-                ['icon' => 'shield-check', 'title' => 'Web là của anh chị', 'text' => 'Bàn giao mã nguồn và dữ liệu'],
+                ['icon' => 'server', 'title' => 'Vận hành ổn định', 'text' => 'Trực tiếp quản trị máy chủ'],
+                ['icon' => 'hard-drive', 'title' => 'Sao lưu tự động', 'text' => 'Giám sát sự cố 24/7'],
+                ['icon' => 'headset', 'title' => 'Hỗ trợ kỹ thuật trực tiếp', 'text' => 'Xuất hóa đơn VAT đầy đủ'],
+                ['icon' => 'shield-check', 'title' => 'Toàn quyền sở hữu website', 'text' => 'Bàn giao mã nguồn và dữ liệu'],
             ]" />
         </x-slot:after>
     </x-hero>
@@ -29,15 +29,15 @@
     <section class="section" id="noi-dau">
         <div class="container side-by-side">
             <div class="side-by-side__head">
-                <h2>Vì sao nhiều website doanh nghiệp bỏ tiền làm xong nhưng không ra khách?</h2>
+                <h2>Vì sao nhiều website doanh nghiệp chưa mang lại khách hàng?</h2>
                 <x-object name="dien-thoai-ban" alt="Điện thoại bàn bị nhấc máy, không có ai nghe" class="object pains__image" loading="lazy" />
             </div>
             <ol class="pains__list">
                 @foreach ([
-                    ['Làm xong là mất hút', 'Web lỗi, tên miền hết hạn, gọi bên làm cũ thì chẳng ai nghe máy.', 'Có số gọi trực tiếp, bàn giao rồi vẫn có người hỗ trợ.'],
-                    ['Khách bấm quảng cáo rồi thoát', 'Tiền quảng cáo vẫn mất, mà trang tải 5–7 giây trên điện thoại, khách đi trước khi kịp xem hàng.', 'Trang làm cho điện thoại trước, ảnh nhẹ, mở nhanh.'],
-                    ['Biến mất khỏi Google mà không hay', 'Trang rớt khỏi kết quả tìm kiếm, khách điền form mà tin không về, mấy tháng sau mới biết.', 'Gói bảo trì có theo dõi tình trạng web trên Google.'],
-                    ['Sửa vài chữ cũng phải chờ', 'Đổi bảng giá, thay tấm ảnh cũng thêm ngày, thêm tiền.', 'Anh chị tự sửa trong trang quản trị, hoặc nhắn chúng tôi sửa giúp theo gói.'],
+                    ['Không được hỗ trợ sau bàn giao', 'Website gặp lỗi, tên miền hết hạn nhưng không liên hệ được đơn vị thiết kế.', 'Hotline kỹ thuật trực tiếp, hỗ trợ xuyên suốt sau bàn giao.'],
+                    ['Tốn ngân sách quảng cáo, tỷ lệ thoát cao', 'Trang tải 5–7 giây trên điện thoại, khách hàng rời đi trước khi xem sản phẩm.', 'Giao diện ưu tiên di động, tối ưu hình ảnh và tốc độ tải.'],
+                    ['Mất thứ hạng Google mà không biết', 'Trang rớt khỏi kết quả tìm kiếm, form liên hệ ngừng gửi thông báo, nhiều tháng sau mới phát hiện.', 'Gói bảo trì có theo dõi website trên Google Search Console.'],
+                    ['Cập nhật nội dung chậm và tốn phí', 'Đổi bảng giá, thay hình ảnh cũng phải chờ đợi và phát sinh chi phí.', 'Chủ động cập nhật trong trang quản trị, hoặc để chúng tôi thực hiện theo gói.'],
                 ] as [$pain, $detail, $answer])
                     <li class="pain">
                         <h3>{{ $pain }}</h3>
@@ -52,13 +52,13 @@
     {{-- 3. Three service pillars --}}
     <section class="section section--soft" id="dich-vu">
         <div class="container">
-            <x-section-head title="Ba việc chúng tôi làm" lead="Dùng riêng từng việc hay gộp lại đều được." :href="route('services.overview')" link="Xem tất cả dịch vụ" />
+            <x-section-head title="Dịch vụ chính" lead="Đăng ký riêng từng dịch vụ hoặc kết hợp thành giải pháp trọn gói." :href="route('services.overview')" link="Xem tất cả dịch vụ" />
             <div class="pillars">
                 <article class="pillar pillar--build">
                     <div class="pillar__copy">
                         <h3>Thiết kế website doanh nghiệp</h3>
-                        <p>Cho công ty sản xuất, thương mại, nhà thầu và dịch vụ. Khách vào là biết anh chị làm gì, mạnh ở đâu và để lại số ngay trên trang.</p>
-                        <a class="btn btn-primary" href="{{ $b2bService->url }}">Xem cách làm web <x-icon name="arrow-right" /></a>
+                        <p>Dành cho doanh nghiệp sản xuất, thương mại, xây dựng và dịch vụ. Thể hiện rõ năng lực, tăng nhận diện thương hiệu và chuyển đổi khách truy cập thành khách hàng liên hệ.</p>
+                        <a class="btn btn-primary" href="{{ $b2bService->url }}">Xem dịch vụ thiết kế website <x-icon name="arrow-right" /></a>
                     </div>
                     <div class="pillar__screen">
                         <img src="{{ asset('images/showcase/cnetpos-800.webp') }}" srcset="{{ asset('images/showcase/cnetpos-800.webp') }} 800w, {{ asset('images/showcase/cnetpos.webp') }} 1200w" sizes="(min-width: 992px) 600px, 92vw" alt="Website CNETPOS do chúng tôi thiết kế" width="1200" height="2250" loading="lazy" decoding="async">
@@ -67,16 +67,16 @@
                 <article class="pillar pillar--care">
                     <img class="pillar__photo" src="{{ asset('images/home/may-chu-dem.webp') }}" alt="" width="1200" height="800" loading="lazy" decoding="async">
                     <div class="pillar__copy">
-                        <h3>Bảo trì website</h3>
-                        <p>Web đang có mà không ai trông? Chúng tôi lo máy chủ, sao lưu, sửa lỗi và chỉnh nội dung hằng tháng.</p>
+                        <h3>Quản trị và bảo trì website</h3>
+                        <p>Quản trị máy chủ, sao lưu dữ liệu, xử lý sự cố và cập nhật nội dung hằng tháng.</p>
                         <a class="btn btn-outline-light" href="{{ route('services.detail', 'hosting-bao-tri-website') }}">Xem gói bảo trì</a>
                     </div>
                 </article>
                 <article class="pillar pillar--rent">
                     <div class="pillar__copy">
-                        <h3>Thuê website, làm landing page</h3>
-                        <p>Cần web sớm mà chưa muốn bỏ một khoản lớn thì trả theo tháng, đã gồm máy chủ và người trông web. Làm cả landing page để chạy quảng cáo.</p>
-                        <a class="btn btn-dark" href="{{ $waasService->url }}">Xem cách thuê web</a>
+                        <h3>Thuê website, thiết kế landing page</h3>
+                        <p>Có website ngay mà không cần đầu tư lớn ban đầu: chi phí theo tháng, đã gồm hosting và quản trị. Nhận thiết kế landing page cho chiến dịch quảng cáo.</p>
+                        <a class="btn btn-dark" href="{{ $waasService->url }}">Xem gói thuê website</a>
                     </div>
                 </article>
             </div>
@@ -103,7 +103,7 @@
     @if ($themeTabs->isNotEmpty())
         <section class="section" id="kho-giao-dien">
             <div class="container">
-                <x-section-head title="Chọn mẫu theo ngành của anh chị" lead="Ưng mẫu nào thì làm theo mẫu đó, hoặc lấy làm gợi ý để thiết kế riêng." :href="route('themes.index')" link="Xem cả kho giao diện" />
+                <x-section-head title="Kho giao diện theo ngành" lead="Triển khai theo mẫu có sẵn hoặc dùng làm cơ sở để thiết kế riêng." :href="route('themes.index')" link="Xem toàn bộ kho giao diện" />
                 <div class="chip-list mb-4 nav" role="tablist">
                     @foreach ($themeTabs as $title => $tabThemes)
                         <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="theme-tab-{{ $loop->index }}" data-bs-toggle="tab" data-bs-target="#theme-panel-{{ $loop->index }}" aria-controls="theme-panel-{{ $loop->index }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $title }}</button>
@@ -136,8 +136,8 @@
                                 @endforeach
                                 @if ($live->isEmpty())
                                     <div class="designs__ask">
-                                        <p>Thấy web nào ưng mắt, anh chị gửi cho chúng tôi. Chúng tôi làm theo kiểu đó, đúng ngành của mình.</p>
-                                        <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Gửi web anh chị thích</button>
+                                        <p>Anh chị đã có website tham khảo? Chúng tôi thiết kế theo phong cách đó, phù hợp với ngành và thương hiệu của doanh nghiệp.</p>
+                                        <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Gửi website tham khảo</button>
                                     </div>
                                 @endif
                             </div>
@@ -152,8 +152,8 @@
     @if ($carePlans->isNotEmpty() || $websitePlans->isNotEmpty())
         <section class="section section--soft" id="bang-gia">
             <div class="container">
-                <x-section-head title="Giá để anh chị tính trước" :href="route('pricing')" link="So sánh các gói" />
-                @php($priceTabs = collect(['Bảo trì hằng tháng' => $carePlans, 'Làm và thuê website' => $websitePlans])->filter(fn ($plans) => $plans->isNotEmpty()))
+                <x-section-head title="Bảng giá dịch vụ" :href="route('pricing')" link="Xem toàn bộ bảng giá" />
+                @php($priceTabs = collect(['Bảo trì website' => $carePlans, 'Thiết kế và thuê website' => $websitePlans])->filter(fn ($plans) => $plans->isNotEmpty()))
                 <div class="chip-list mb-4 nav" role="tablist">
                     @foreach ($priceTabs as $title => $plans)
                         <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="price-tab-{{ $loop->index }}" data-bs-toggle="tab" data-bs-target="#price-panel-{{ $loop->index }}" aria-controls="price-panel-{{ $loop->index }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $title }}</button>
@@ -162,7 +162,7 @@
                 <div class="tab-content">
                     @foreach ($priceTabs as $title => $plans)
                         <div @class(['tab-pane', 'fade', 'show active' => $loop->first]) id="price-panel-{{ $loop->index }}" role="tabpanel" aria-labelledby="price-tab-{{ $loop->index }}" tabindex="0">
-                            <x-plans :plans="$plans" />
+                            <x-plans :plans="$plans" details />
                         </div>
                     @endforeach
                 </div>
@@ -191,7 +191,7 @@
     @if ($posts->isNotEmpty())
         <section class="section" id="kien-thuc">
             <div class="container">
-                <x-section-head title="Đọc trước khi làm web" :href="route('articles.index')" link="Xem tất cả bài viết" />
+                <x-section-head title="Kiến thức website cho doanh nghiệp" :href="route('articles.index')" link="Xem tất cả bài viết" />
                 <x-reads :posts="$posts" />
             </div>
         </section>
@@ -201,8 +201,8 @@
     <section class="section section--dark lead-section" id="soi-loi-web">
         <div class="container closing">
             <div>
-                <h2>Web đang chậm hoặc ít ra đơn? Gửi chúng tôi xem giúp.</h2>
-                <p class="closing__lead">Trong vòng 24 giờ, chúng tôi kiểm tra tốc độ, cách hiển thị trên điện thoại và trên Google, rồi gửi lại <strong>video phân tích 3 phút</strong> qua Zalo. Miễn phí, không ràng buộc.</p>
+                <h2>Website tải chậm, ít chuyển đổi? Nhận kiểm tra miễn phí.</h2>
+                <p class="closing__lead">Trong vòng 24 giờ, chúng tôi kiểm tra tốc độ tải, khả năng hiển thị trên di động và trên Google, sau đó gửi <strong>video phân tích 3 phút</strong> qua Zalo. Miễn phí, không ràng buộc.</p>
                 <x-contacts />
             </div>
             <div class="closing__form">

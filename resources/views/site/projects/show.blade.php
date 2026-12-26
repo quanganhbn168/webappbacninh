@@ -31,7 +31,7 @@
     @if ($project->challenge_html || $project->solution_html)
         <section class="section">
             <div class="container">
-                @foreach (['Lúc đầu thế nào?' => $project->challenge_html, 'Chúng tôi đã làm gì?' => $project->solution_html] as $title => $html)
+                @foreach (['Bài toán' => $project->challenge_html, 'Giải pháp' => $project->solution_html] as $title => $html)
                     @if ($html)
                         <article class="story side-by-side">
                             <h2 class="side-by-side__head">{{ $title }}</h2>
@@ -49,7 +49,7 @@
                 <div class="row gy-5 gx-lg-5">
                     @if ($project->deliverables)
                         <div class="col-lg-7">
-                            <h2 class="mb-4">Những phần đã làm</h2>
+                            <h2 class="mb-4">Hạng mục triển khai</h2>
                             <ul class="check-list check-list--2col">
                                 @foreach ($project->deliverables as $item)
                                     <li>{{ $item }}</li>
@@ -59,7 +59,7 @@
                     @endif
                     @if ($project->technologies->isNotEmpty())
                         <div class="col-lg-5">
-                            <h2>Làm bằng gì?</h2>
+                            <h2>Công nghệ sử dụng</h2>
                             <ul class="tech-list">
                                 @foreach ($project->technologies as $technology)
                                     <li>{{ $technology->logoHtml('1.5rem') }}<span>{{ $technology->name }}</span></li>
@@ -94,7 +94,7 @@
         </section>
     @endif
 
-    <x-lead-section id="lam-du-an-tuong-tu" title="Muốn làm một cái tương tự?"
-        :text="'Nhắn tên dự án '.($project->code ?: $project->title).' kèm việc anh chị cần. Không phải giống hệt: phần nào hợp thì giữ, phần nào không thì đổi.'"
+    <x-lead-section id="lam-du-an-tuong-tu" title="Tư vấn dự án tương tự"
+        :text="'Tham khảo dự án '.($project->code ?: $project->title).' và để lại nhu cầu. Chúng tôi điều chỉnh giao diện, tính năng cho phù hợp với doanh nghiệp của anh chị.'"
         :need="'Dự án tương tự: '.($project->code ?: $project->title)" />
 @endsection

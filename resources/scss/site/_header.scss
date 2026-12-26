@@ -1,0 +1,383 @@
+// Header, brand and navigation, on night like the heroes under them.
+
+// Sticky navbar; the menu is an offcanvas below xl. No transform/filter on the header: they would
+// make it the containing block of the fixed offcanvas. z-index sits above the offcanvas backdrop
+// (1040) so the panel inside the header stays visible, and below modal backdrops (1050).
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1041;
+    border-bottom: 1px solid $night-line;
+    background: $night;
+    color: $night-text;
+    transition: top .3s ease;
+
+    // Set by js/site/header.js while scrolling down; scrolling up brings the header back.
+    &.is-hidden { top: calc(-1 * var(--header-height) - 1px); }
+    :focus-visible { outline-color: $gold; }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: .75rem; // the header is as tall as its content plus this
+
+    @include media-breakpoint-down(sm) { padding-block: .5rem; }
+
+    // Brand | menu | actions, with the menu centred in the container. Written as .navbar > …
+    // to outrank Bootstrap's `.navbar > .container { display: flex }`.
+    @include media-breakpoint-up(xl) {
+        .navbar > & { display: grid; }
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        gap: 1.5rem;
+        padding-block: 0; // here the menu links carry the padding, down to the edge of the header
+    }
+}
+.site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-left: auto;
+
+    .btn-primary {
+        --bs-btn-padding-x: 1.2rem;
+        --bs-btn-padding-y: .6rem;
+        --bs-btn-font-size: .87rem;
+        min-height: 2.75rem;
+    }
+
+    @include media-breakpoint-up(xl) { justify-self: end; }
+}
+.site-header__call {
+    align-items: center;
+    gap: .5rem;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+
+    .icon { width: 1.1rem; height: 1.1rem; color: $gold; }
+    &:hover { color: $gold; }
+}
+.site-header__open {
+    &, &:hover, &:active { color: #fff !important; }
+    .icon { width: 1.6rem; height: 1.6rem; }
+}
+
+// Brand: only ever on night (header and footer).
+.brand {
+    display: inline-flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    &, &:hover { color: #fff; }
+}
+.brand__name {
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: -.055em;
+    line-height: 1;
+    white-space: nowrap;
+
+    b { color: $gold; font-weight: 900; }
+}
+.brand__tagline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .28rem;
+    font-size: .47rem;
+    font-weight: 800;
+    letter-spacing: .025em;
+    line-height: 1.8;
+    white-space: nowrap;
+
+    i { width: 1.1rem; height: 1px; background: $gold; }
+}
+.brand__logo {
+    width: auto;
+    max-width: 200px;
+    height: auto;
+    max-height: 56px;
+}
+.brand--whiten .brand__logo { filter: brightness(0) invert(1); } // a logo drawn for white backgrounds
+@include media-breakpoint-down(sm) {
+    .brand__name { font-size: 1.45rem; }
+    .brand__logo { max-width: 175px; max-height: 46px; }
+}
+
+// Navigation
+.site-nav .nav-link {
+    color: $night-text;
+    font-size: .95rem;
+    font-weight: 550;
+
+    &:hover, &:focus-visible { color: #fff; }
+    &.active { color: $gold; }
+}
+.site-nav__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $night-text;
+
+    &::after { display: none; }
+}
+.site-nav__caret {
+    width: .95rem;
+    height: .95rem;
+    transition: transform .2s;
+
+    .site-nav__toggle[aria-expanded="true"] & { transform: rotate(180deg); }
+}
+.nav-badge {
+    margin-left: .45rem;
+    padding: .05rem .4rem;
+    border-radius: $radius-sm;
+    background: $gold;
+    color: $on-gold;
+    font-size: .68rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+// The panel under an item: columns divided by lines, no boxes.
+.site-mega {
+    --bs-dropdown-bg: #{$night};
+    --bs-dropdown-color: #{$night-text};
+    --bs-dropdown-border-radius: 0;
+    --bs-dropdown-border-color: #{$night-line};
+    --bs-dropdown-padding-x: 0;
+    --bs-dropdown-padding-y: 0;
+}
+.site-mega__heading {
+    margin-bottom: .9rem;
+    color: #fff;
+    font-family: $font-display;
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.site-mega__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.site-mega__link {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .5rem 0;
+    color: $night-text;
+    font-size: .95rem;
+    line-height: 1.4;
+    white-space: normal;
+
+    small { display: block; margin-top: .2rem; color: $night-text; font-size: .84rem; line-height: 1.45; }
+    &:hover .site-mega__title, &:focus-visible .site-mega__title { color: $gold; }
+}
+.site-mega__title { display: block; transition: color $transition; }
+.site-mega__column--described .site-mega__title { color: #fff; font-weight: 600; }
+.site-mega__icon {
+    flex-shrink: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: .08rem;
+    color: $gold;
+}
+.site-mega__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 2rem;
+
+    p { margin: 0; font-size: .92rem; }
+    p a { color: #fff; font-weight: 700; white-space: nowrap; }
+    .link-arrow { color: $gold; }
+    .link-arrow:hover, p a:hover { color: #fff; }
+}
+
+@include media-breakpoint-up(xl) {
+    // Menu items fill the whole header: any gap above a panel would close it under the mouse.
+    // (Bootstrap forces `height: auto` on the expanded offcanvas, so stretch instead.)
+    .site-nav {
+        align-self: stretch;
+
+        &.offcanvas .offcanvas-body { flex-grow: 1; } // outranks Bootstrap's `flex-grow: 0`
+        .nav-item { display: flex; }
+        // A long title (or a long menu from the admin) wraps onto a second line and the header grows.
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 1.5rem 0 !important;
+            text-align: center;
+        }
+    }
+    .site-nav__list {
+        align-items: stretch;
+        gap: 1.75rem;
+
+        @include media-breakpoint-only(xl) { gap: 1.25rem; }
+    }
+    // The underline belongs to the text, so it sits just under the word. It grows from the
+    // left on hover and stays drawn on the current page.
+    .site-nav__text {
+        position: relative;
+        display: inline-block;
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -6px;
+            left: 0;
+            height: 2px;
+            background: $gold;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .25s ease;
+        }
+
+        .nav-item:hover > .nav-link &::after,
+        .nav-link:focus-visible &::after,
+        .nav-link.active &::after { transform: scaleX(1); }
+    }
+    .site-nav__dropdown { position: relative; gap: .15rem; }
+    .site-nav__toggle { width: 1.2rem; }
+    .site-nav__dropdown:hover .site-nav__caret { transform: rotate(180deg); }
+
+    // Open on hover too; click and keyboard use Bootstrap's dropdown. A panel waits a moment before
+    // opening and closing, so a mouse that slips off or cuts a corner does not lose it.
+    .site-nav__dropdown > .site-mega {
+        top: 100%;
+        display: block;
+        max-height: calc(100vh - var(--header-height));
+        margin-top: 0;
+        overflow-y: auto;
+        border-width: 1px 0;
+        box-shadow: 0 2rem 3rem rgba(#000, .35);
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity .15s ease .3s, visibility 0s linear .45s;
+    }
+    .site-nav__dropdown:hover > .site-mega {
+        visibility: visible;
+        opacity: 1;
+        transition-delay: .1s;
+    }
+    // Moving on to another menu item swaps the panels at the same moment.
+    .site-nav__list:has(> .nav-item:hover) > .site-nav__dropdown:not(:hover) > .site-mega {
+        transition: opacity 0s linear .1s, visibility 0s linear .1s;
+    }
+    // No delay for the keyboard or a click: the links must be reachable at once.
+    .site-nav__dropdown:focus-within > .site-mega,
+    .site-nav__dropdown > .site-mega.show {
+        visibility: visible;
+        opacity: 1;
+        transition-delay: 0s;
+    }
+
+    // A mega panel spans the header, so its item must not be the positioning parent.
+    .site-nav .nav-item.site-nav__dropdown--mega { position: static; }
+    .site-nav__dropdown--mega > .site-mega { right: 0; left: 0; }
+    .site-mega__grid {
+        display: flex;
+        flex-wrap: wrap;
+        padding-block: 2.25rem 2rem;
+    }
+    .site-mega__column {
+        flex: 1 1 13rem;
+        padding-inline: 1.75rem;
+
+        & + & { border-left: 1px solid $night-line; }
+        &:first-child { padding-left: 0; }
+        &:last-child { padding-right: 0; }
+    }
+    .site-mega__column--described { flex: 1 1 17rem; }
+    .site-mega__column--wide {
+        flex: 2.6 1 34rem;
+
+        .site-mega__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
+    }
+    .site-mega__foot { padding-block: 1.1rem; border-top: 1px solid $night-line; }
+
+    // Under its word.
+    .site-nav__dropdown > .site-mega--narrow {
+        left: -1.5rem;
+        width: 19rem;
+        border-width: 1px;
+
+        .container { max-width: none; padding-inline: 1.5rem; }
+        .site-mega__grid { padding-block: 1.1rem; }
+        .site-mega__column { flex-basis: 100%; padding-inline: 0; border: 0; }
+        .site-mega__list { display: block; }
+    }
+}
+
+@include media-breakpoint-down(xl) {
+    .site-nav {
+        --bs-offcanvas-width: min(28rem, 100vw);
+        --bs-offcanvas-bg: #{$night};
+        --bs-offcanvas-color: #{$night-text};
+        --bs-offcanvas-border-color: #{$night-line};
+        --bs-offcanvas-padding-x: 1.25rem;
+
+        .offcanvas-title { color: #fff; font-weight: 700; }
+    }
+    // One row per item, divided by lines; the row opens its list in place.
+    .site-nav__list > .nav-item { border-bottom: 1px solid $night-line; }
+    .site-nav__list .nav-link {
+        padding: 1rem 0;
+        scroll-margin-block: .75rem; // js/site/header.js scrolls an opened row into view
+        color: #fff;
+        font-family: $font-display;
+        font-size: 1.15rem;
+        font-weight: 700;
+
+        &.active { color: $gold; }
+    }
+    .site-nav__dropdown {
+        display: flex;
+        flex-wrap: wrap;
+
+        > .nav-link { flex: 1; }
+    }
+    .site-nav__toggle { width: 3rem; justify-content: flex-end; }
+    .site-nav__caret { width: 1.3rem; height: 1.3rem; color: $gold; }
+    .site-mega {
+        position: static;
+        flex-basis: 100%;
+        width: 100%;
+        border: 0;
+
+        .container { max-width: none; padding: 0; }
+    }
+    .site-mega__grid { display: grid; gap: 1.25rem; }
+    .site-mega__heading { margin-bottom: .35rem; color: $gold; font-family: $font-sans; }
+    .site-mega__link { padding-block: .65rem; font-size: 1rem; }
+    // Short names, such as the industries, two to a row.
+    .site-mega__column--wide .site-mega__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+    .site-mega__foot {
+        padding-block: 1rem 1.5rem;
+
+        p { display: none; } // the phone number stands at the end of the menu
+    }
+    .site-nav__actions { display: grid; gap: 1.5rem; margin-block: 1.75rem 1rem; }
+    .site-nav__actions .site-nav__contacts { margin-top: 0; }
+}
+
+// The 1140px container: smaller logo and text.
+@include media-breakpoint-only(xl) {
+    .site-nav .nav-link { font-size: .9rem; }
+    .site-header__inner { gap: 1rem; }
+    .site-header .brand__name { font-size: 1.4rem; }
+    .site-header .brand__logo { max-width: 170px; }
+}

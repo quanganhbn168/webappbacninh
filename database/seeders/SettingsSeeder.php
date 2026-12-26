@@ -49,6 +49,7 @@ class SettingsSeeder extends Seeder
         $website = app(WebsiteSettings::class)->refresh();
         $logo = $images->execute('images/brand/logo.png', 'Logo '.SiteDefaults::get('name'));
         $website->logo_wide_media_id = $logo?->id;
+        $website->logo_white_media_id = $images->execute('images/brand/logo-nen-toi.png', 'Logo '.SiteDefaults::get('name'))?->id;
         $website->logo_square_media_id = $logo?->id;
         $website->site_favicon = $this->publish('favicon.png', 'site/branding/favicon/source.png');
         $website->save();

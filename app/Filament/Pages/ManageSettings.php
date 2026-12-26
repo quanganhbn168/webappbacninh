@@ -98,8 +98,8 @@ class ManageSettings extends Page
                                 Section::make('Logo website')
                                     ->description('Chọn từ thư viện ảnh hoặc tải lên ngay trong hộp chọn. Website tự thu ảnh về đúng cỡ.')
                                     ->schema([
-                                        self::logo('website.logo_wide_media_id', 'Logo ngang')->helperText('Hiện ở đầu và cuối trang.'),
-                                        self::logo('website.logo_white_media_id', 'Logo trắng / nền tối'),
+                                        self::logo('website.logo_wide_media_id', 'Logo ngang')->helperText('Dùng khi chưa có logo nền tối: đầu và cuối trang tự đổi nó thành màu trắng.'),
+                                        self::logo('website.logo_white_media_id', 'Logo trắng / nền tối')->helperText('Hiện ở đầu và cuối trang.'),
                                         self::logo('website.logo_square_media_id', 'Logo vuông')->helperText('Gửi cho Google; bỏ trống thì dùng logo ngang.'),
                                     ])
                                     ->columns(3),

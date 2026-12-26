@@ -19,5 +19,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Đọc xong muốn hỏi về web của mình?" text="Gửi địa chỉ web, chúng tôi xem giúp và chỉ ra phần nên sửa trước." />
+    <x-cta-banner title="Kiểm tra website miễn phí" text="Gửi địa chỉ website, chúng tôi đánh giá và đề xuất các hạng mục cần ưu tiên tối ưu." />
 @endsection

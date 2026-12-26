@@ -12,8 +12,8 @@
     <section class="section section--soft" id="gui-yeu-cau">
         <div class="container closing align-items-start">
             <div>
-                <h2>Để lại số, chúng tôi gọi lại</h2>
-                <p class="lead-text mt-3 mb-4">Ghi được càng rõ việc cần làm thì càng nhanh có báo giá. Chưa rõ cũng không sao, chúng tôi hỏi thêm khi gọi.</p>
+                <h2>Đăng ký tư vấn miễn phí</h2>
+                <p class="lead-text mt-3 mb-4">Để lại thông tin, chúng tôi sẽ liên hệ lại. Yêu cầu càng cụ thể, báo giá càng nhanh và chính xác.</p>
                 <h3 class="visually-hidden">Thông tin liên hệ</h3>
                 <ul class="price-lines contact-lines">
                     <li><x-icon name="phone" /><div><small>Hotline</small><strong>{{ site_config('phone') }}</strong>@if (site_config('phone_secondary'))<span>{{ site_config('phone_secondary') }}</span>@endif</div></li>
@@ -30,12 +30,12 @@
 
     <section class="section">
         <div class="container">
-            <x-section-head title="Hay được hỏi trước khi làm" />
+            <x-section-head title="Câu hỏi thường gặp" />
             <x-faq :items="[
-                ['Làm một website hoặc phần mềm mất bao lâu?', 'Tùy phần việc, nội dung và những gì cần kết nối. Ngày xong được ghi trong báo giá sau khi hai bên chốt yêu cầu.'],
-                ['Giá tính thế nào?', 'Theo số trang, thiết kế, chức năng và dịch vụ đi kèm. Anh chị xem trước ở trang bảng giá, hoặc gửi yêu cầu để nhận báo giá chi tiết.'],
-                ['Xong rồi có được hỗ trợ không?', 'Có. Thời gian và phần việc hỗ trợ được ghi trong hợp đồng.'],
-                ['Thanh toán thế nào?', 'Chia theo từng đợt, ghi rõ trong hợp đồng trước khi làm.'],
+                ['Thời gian triển khai website hoặc phần mềm là bao lâu?', 'Tùy phạm vi công việc, nội dung và mức độ tích hợp. Tiến độ được ghi trong báo giá sau khi hai bên thống nhất yêu cầu.'],
+                ['Chi phí được tính như thế nào?', 'Theo số trang, thiết kế, tính năng và dịch vụ đi kèm. Anh chị tham khảo trang bảng giá hoặc gửi yêu cầu để nhận báo giá chi tiết.'],
+                ['Sau khi bàn giao có được hỗ trợ không?', 'Có. Thời gian và phạm vi hỗ trợ được ghi trong hợp đồng.'],
+                ['Hình thức thanh toán như thế nào?', 'Thanh toán theo từng giai đoạn, quy định rõ trong hợp đồng trước khi triển khai.'],
             ]" />
         </div>
     </section>

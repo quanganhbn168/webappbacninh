@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const pages = ['/dich-vu', '/dich-vu/hosting-domain-email', '/kho-giao-dien', '/du-an', '/bang-gia', '/landing/cho-sale', '/landing/cho-nhom-sale', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency', '/chinh-sach-bao-mat'];
+const pages = ['/dich-vu', '/dich-vu/hosting-domain-email', '/kho-giao-dien', '/du-an', '/bang-gia', '/bang-gia/thiet-ke-website', '/bang-gia/landing-cho-sale', '/bang-gia/hosting-ten-mien-email', '/bang-gia/ten-mien-email-ssl','/landing/cho-sale', '/landing/cho-nhom-sale', '/kien-thuc', '/cong-cu', '/lien-he', '/gioi-thieu', '/hop-tac-agency', '/chinh-sach-bao-mat'];
 
 for (const width of [360, 1024, 1361]) {
     test(`no page scrolls sideways or breaks at ${width}px`, async ({ page }) => {
@@ -18,6 +18,38 @@ for (const width of [360, 1024, 1361]) {
         expect(errors).toEqual([]);
     });
 }
+
+test('extra services open their price page, and a plan sends a request that carries its name', async ({ page }) => {
+    await page.goto('/bang-gia/thiet-ke-website');
+    await page.locator('#mua-them').getByRole('link', { name: /Chăm sóc Website/ }).click();
+    await expect(page).toHaveURL(/\/bang-gia\/bao-tri-website$/);
+
+    await page.goto('/dich-vu/hosting-domain-email');
+    await page.locator('#mua-them').getByRole('link', { name: /SSL cao cấp/ }).click();
+    await expect(page).toHaveURL(/\/bang-gia\/ten-mien-email-ssl#goi-\d+$/);
+    const card = page.locator('.price-card', { hasText: 'SSL cao cấp' });
+    await expect(card.getByRole('heading')).toBeInViewport();
+    const sent = [];
+    await page.route('**/lien-he', (route) => {
+        sent.push(route.request().postData());
+        return route.fulfill({ status: 201, json: { message: 'Cảm ơn' } });
+    });
+    const dialog = page.locator('#consult-modal');
+    await card.getByRole('button', { name: 'Nhận tư vấn' }).click();
+    await expect(dialog.locator('.modal-title')).toHaveText('Đăng ký tư vấn: SSL cao cấp');
+    await dialog.getByLabel(/Họ và tên/).fill('Khách e2e');
+    await dialog.getByLabel(/Số điện thoại/).fill('0912345678');
+    await dialog.getByRole('checkbox').check();
+    await dialog.getByRole('button', { name: /Gửi yêu cầu/ }).click();
+    await expect(dialog).toBeHidden();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatch(/name="need"\s+SSL cao cấp\s/);
+
+    // A button that names nothing must not keep the last name.
+    await page.getByRole('button', { name: 'Nhận báo giá' }).first().click();
+    await expect(dialog.locator('.modal-title')).toHaveText('Đăng ký tư vấn');
+    await expect(dialog.locator('[data-lead-need]')).toHaveValue('');
+});
 
 test.describe('with a mouse', () => {
     test.use({ viewport: { width: 1361, height: 692 } });

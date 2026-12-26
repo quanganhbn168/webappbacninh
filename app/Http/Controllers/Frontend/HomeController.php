@@ -36,8 +36,8 @@ class HomeController extends FrontendController
             'themeTabs' => collect(self::THEME_TABS)
                 ->map(fn (array $slugs): Collection => $themes->filter(fn (Template $theme): bool => in_array($theme->category?->slug, $slugs, true))->take(4)->values())
                 ->filter(fn (Collection $tabThemes): bool => $tabThemes->isNotEmpty()),
-            'carePlans' => PricingPlan::query()->inGroup('care')->get(),
-            'websitePlans' => PricingPlan::query()->inGroup('website')->get(),
+            'carePlans' => PricingPlan::query()->inGroup('care')->with('group')->get(),
+            'websitePlans' => PricingPlan::query()->inGroup('website')->with('group')->get(),
             'testimonials' => Testimonial::query()->active()->take(3)->get(),
             'posts' => Post::query()->forCatalog()->take(4)->get(),
             'schemaType' => 'WebPage',

@@ -55,6 +55,17 @@ async function submit(event) {
     }
 }
 
+// The consult dialog names what was pressed (data-consult-need), and the request carries it.
+function nameConsultDialog(event) {
+    if (event.target.id !== 'consult-modal') return;
+    const need = event.relatedTarget?.dataset.consultNeed ?? '';
+    const title = event.target.querySelector('.modal-title');
+    title.dataset.plain ??= title.textContent;
+    title.textContent = need ? `${title.dataset.plain}: ${need}` : title.dataset.plain;
+    event.target.querySelector('[data-lead-need]').value = need;
+}
+
 export function initLeadForms() {
     document.addEventListener('submit', submit);
+    document.addEventListener('show.bs.modal', nameConsultDialog);
 }

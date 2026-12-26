@@ -78,10 +78,10 @@ class LandingOfferPagesTest extends TestCase
         PricingPlan::query()->where('name', 'Trọn gói cho sale')->firstOrFail()->update(['price' => '1.234.000đ']);
         PricingPlan::query()->where('name', 'Gói 10 trang theo khung')->firstOrFail()->update(['price' => '19.876.000đ']);
 
-        foreach ([self::SALE, '/bang-gia'] as $url) {
+        foreach ([self::SALE, '/bang-gia/landing-cho-sale'] as $url) {
             $this->assertStringContainsString('1.234.000đ', (string) $this->card($url, 'Trọn gói cho sale'), $url);
         }
-        foreach ([self::TEAM, '/bang-gia', Service::query()->where('slug', 'landing-page')->firstOrFail()->url] as $url) {
+        foreach ([self::TEAM, '/bang-gia/landing-cho-nhom', Service::query()->where('slug', 'landing-page')->firstOrFail()->url] as $url) {
             $this->assertStringContainsString('19.876.000đ', (string) $this->card($url, 'Gói 10 trang theo khung'), $url);
         }
     }
@@ -111,10 +111,10 @@ class LandingOfferPagesTest extends TestCase
         $this->assertStringContainsString('Trưởng nhóm hay hỏi', $main);
 
         // The price table follows the page to its new address, and drops the link once it is off.
-        $this->assertStringContainsString('href="'.url('/landing/nhom-sale-moi').'"', $this->main('/bang-gia'));
+        $this->assertStringContainsString('href="'.url('/landing/nhom-sale-moi').'"', $this->main('/bang-gia/landing-cho-nhom'));
         $page->refresh()->update(['is_active' => false]);
         $this->get('/landing/nhom-sale-moi')->assertNotFound();
-        $this->assertStringNotContainsString('/landing/nhom-sale-moi', $this->main('/bang-gia'));
+        $this->assertStringNotContainsString('/landing/nhom-sale-moi', $this->main('/bang-gia/landing-cho-nhom'));
     }
 
     public function test_an_admin_makes_another_page_from_the_layout_without_typing_a_price(): void

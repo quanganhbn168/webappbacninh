@@ -18,16 +18,17 @@ final class DefaultMenus
     {
         return [
             Menu::HEADER => ['name' => 'Menu chính', 'items' => [
-                ['title' => 'Dịch vụ', 'url' => '/dich-vu', 'is_mega' => true, 'children' => [
-                    ['title' => 'Hạ tầng & Bảo trì Website', 'url' => '/dich-vu/hosting-bao-tri-website', 'icon' => 'server'],
-                    ['title' => 'Thiết kế Website Doanh nghiệp B2B', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'building-2'],
-                    ['title' => 'Thuê Website trọn gói (WaaS)', 'url' => '/dich-vu/thue-website-tron-goi', 'icon' => 'cloud'],
-                    ['title' => 'Landing page cho sale', 'url' => '/landing/cho-sale', 'icon' => 'smartphone'],
-                    ['title' => 'Landing page cho nhóm sale', 'url' => '/landing/cho-nhom-sale', 'icon' => 'users'],
-                ]],
+                ['title' => 'Dịch vụ', 'url' => '/dich-vu', 'is_mega' => true, 'children' => self::services()],
                 ['title' => 'Kho giao diện', 'url' => '/kho-giao-dien', 'is_mega' => true, 'children' => [...self::designWays(), ...self::industries()]],
                 ['title' => 'Dự án', 'url' => '/du-an'],
-                ['title' => 'Bảng giá', 'url' => '/bang-gia'],
+                ['title' => 'Bảng giá', 'url' => '/bang-gia', 'children' => [
+                    ['title' => 'Thiết kế website', 'url' => '/bang-gia/thiet-ke-website', 'icon' => 'app-window'],
+                    ['title' => 'Landing page cho sale', 'url' => '/bang-gia/landing-cho-sale', 'icon' => 'smartphone'],
+                    ['title' => 'Landing page cho nhóm sale', 'url' => '/bang-gia/landing-cho-nhom', 'icon' => 'users'],
+                    ['title' => 'Phần mềm theo yêu cầu', 'url' => '/bang-gia/phan-mem', 'icon' => 'chart-column'],
+                    ['title' => 'Hosting, tên miền, email', 'url' => '/bang-gia/hosting-ten-mien-email', 'icon' => 'server'],
+                    ['title' => 'Bảo trì website', 'url' => '/bang-gia/bao-tri-website', 'icon' => 'shield-check'],
+                ]],
                 ['title' => 'Kiến thức', 'url' => '/kien-thuc'],
             ]],
             Menu::FOOTER_SERVICES => ['name' => 'Dịch vụ', 'items' => [
@@ -58,13 +59,49 @@ final class DefaultMenus
         ];
     }
 
+    /** Every service page, by what the visitor wants done. @return array<int, array<string, string>> */
+    private static function services(): array
+    {
+        $columns = [
+            'Thiết kế website' => [
+                ['Website doanh nghiệp', '/dich-vu/website-doanh-nghiep', 'building-2'],
+                ['Website bán hàng', '/dich-vu/website-ban-hang', 'shopping-cart'],
+                ['Landing page', '/dich-vu/landing-page', 'target'],
+                ['Thiết kế lại website', '/dich-vu/thiet-ke-lai-website', 'refresh-cw'],
+                ['Thuê website trọn gói', '/dich-vu/thue-website-tron-goi', 'cloud'],
+            ],
+            'Tối ưu chuyển đổi' => [
+                ['Landing page cho sale', '/landing/cho-sale', 'smartphone'],
+                ['Landing page cho nhóm sale', '/landing/cho-nhom-sale', 'users'],
+                ['SEO website', '/dich-vu/seo-website', 'search-check'],
+                ['SEO và quảng cáo', '/dich-vu/seo-quang-cao', 'rocket'],
+                ['Nội dung Facebook', '/dich-vu/noi-dung-facebook', 'brand-facebook'],
+            ],
+            'Chăm sóc website' => [
+                ['Bảo trì website', '/dich-vu/hosting-bao-tri-website', 'server'],
+                ['Hosting, tên miền, email', '/dich-vu/hosting-domain-email', 'globe'],
+                ['Quản trị nội dung website', '/dich-vu/quan-tri-dang-bai-website', 'file-pen'],
+                ['Đo lường và báo cáo', '/dich-vu/do-luong-bao-cao-website', 'chart-line'],
+            ],
+            'Phần mềm doanh nghiệp' => [
+                ['Phần mềm theo yêu cầu', '/dich-vu/phan-mem', 'brain'],
+                ['CRM và Booking', '/dich-vu/crm-booking', 'calendar-check'],
+                ['Nâng cấp, tích hợp tính năng', '/dich-vu/nang-cap-tich-hop-website', 'puzzle'],
+            ],
+        ];
+
+        return collect($columns)->flatMap(fn (array $links, string $column): array => array_map(
+            fn (array $link): array => ['title' => $link[0], 'url' => $link[1], 'icon' => $link[2], 'column_title' => $column], $links,
+        ))->values()->all();
+    }
+
     /** @return array<int, array<string, string>> */
     private static function designWays(): array
     {
         return array_map(fn (array $way): array => $way + ['column_title' => 'Hình thức thiết kế'], [
-            ['title' => 'Thiết kế theo mẫu có sẵn', 'url' => '/kho-giao-dien', 'icon' => 'layout-grid', 'description' => 'Chọn mẫu theo ngành, gửi logo và nội dung.', 'badge' => 'Nhanh nhất'],
-            ['title' => 'Thiết kế theo mẫu bạn thích', 'url' => '/lien-he', 'icon' => 'link', 'description' => 'Gửi link website tham khảo, chúng tôi làm theo thương hiệu của bạn.'],
-            ['title' => 'Thiết kế theo yêu cầu', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'pen-tool', 'description' => 'Giao diện riêng, chức năng theo quy trình vận hành.'],
+            ['title' => 'Thiết kế theo mẫu có sẵn', 'url' => '/kho-giao-dien', 'icon' => 'layout-grid', 'description' => 'Tùy chỉnh logo, màu sắc và nội dung theo thương hiệu.', 'badge' => 'Nhanh nhất'],
+            ['title' => 'Thiết kế theo website tham khảo', 'url' => '/lien-he', 'icon' => 'link', 'description' => 'Gửi website anh chị thích, chúng tôi phát triển theo nhận diện riêng.'],
+            ['title' => 'Thiết kế theo yêu cầu', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'pen-tool', 'description' => 'Giao diện độc quyền, tính năng theo quy trình doanh nghiệp.'],
         ]);
     }
 
@@ -72,6 +109,8 @@ final class DefaultMenus
     private static function industries(): array
     {
         $industries = [
+            'bat-dong-san' => ['Bất động sản', 'house'],
+            'o-to' => ['Ô tô', 'car'],
             'du-lich' => ['Du lịch', 'plane'],
             'dien-gia-dung' => ['Điện gia dụng', 'washing-machine'],
             'giao-duc' => ['Giáo dục', 'graduation-cap'],
@@ -84,7 +123,7 @@ final class DefaultMenus
         ];
 
         return array_map(fn (string $slug, array $industry): array => [
-            'title' => $industry[0], 'url' => '/mau-website/'.$slug, 'icon' => $industry[1], 'column_title' => 'Theo ngành',
+            'title' => $industry[0], 'url' => '/mau-website/'.$slug, 'icon' => $industry[1], 'column_title' => 'Giao diện theo ngành',
         ], array_keys($industries), $industries);
     }
 

@@ -36,13 +36,13 @@
 
     <section class="section section--soft">
         <div class="container">
-            <x-section-head title="Dự án nào cũng làm đủ bốn việc" />
+            <x-section-head title="Tiêu chuẩn trong mỗi dự án" />
             <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
                 @foreach ([
-                    ['palette', 'Đúng ngành', 'Nhìn vào là biết làm nghề gì, bán gì.'],
-                    ['mouse-pointer-click', 'Dễ tự sửa', 'Người không rành máy tính vẫn thay được chữ và ảnh.'],
-                    ['layers', 'Thêm được về sau', 'Cần đặt lịch, bán hàng hay nối phần mềm thì làm tiếp trên web cũ.'],
-                    ['handshake', 'Có người trông', 'Hỏng, chậm hay cần sửa đều có số để gọi.'],
+                    ['palette', 'Thiết kế theo ngành', 'Giao diện thể hiện đúng lĩnh vực và nhận diện thương hiệu.'],
+                    ['mouse-pointer-click', 'Dễ quản trị', 'Chủ động cập nhật nội dung, hình ảnh mà không cần kiến thức kỹ thuật.'],
+                    ['layers', 'Dễ mở rộng', 'Bổ sung đặt lịch, bán hàng hoặc tích hợp phần mềm trên nền tảng sẵn có.'],
+                    ['handshake', 'Hỗ trợ lâu dài', 'Xử lý sự cố, tối ưu và cập nhật sau khi bàn giao.'],
                 ] as [$icon, $title, $text])
                     <div class="col"><x-feature-card :icon="$icon" :title="$title" :text="$text" /></div>
                 @endforeach
@@ -50,5 +50,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Thấy dự án giống việc của mình?" text="Gửi tên dự án cho chúng tôi, kèm việc anh chị cần. Chúng tôi báo cách làm và giá." />
+    <x-cta-banner title="Triển khai dự án tương tự cho doanh nghiệp" text="Gửi dự án tham khảo và nhu cầu, chúng tôi tư vấn giải pháp và báo giá miễn phí." />
 @endsection

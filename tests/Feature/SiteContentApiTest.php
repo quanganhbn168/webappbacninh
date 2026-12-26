@@ -193,10 +193,10 @@ class SiteContentApiTest extends TestCase
     {
         $plan = PricingPlan::query()->inGroup('website')->firstOrFail();
         $code = $this->preview([['type' => 'price', 'key' => (string) $plan->id, 'fields' => ['price' => '7.654.321đ', 'features' => ['Hạng mục riêng của lần thử']]]])->json('review_code');
-        $this->get('/bang-gia')->assertDontSee('7.654.321đ');
+        $this->get('/bang-gia/thiet-ke-website')->assertDontSee('7.654.321đ');
 
         $this->apply($code)->assertOk();
-        $this->get('/bang-gia')->assertSee('7.654.321đ')->assertSee('Hạng mục riêng của lần thử');
+        $this->get('/bang-gia/thiet-ke-website')->assertSee('7.654.321đ')->assertSee('Hạng mục riêng của lần thử');
         $this->get('/')->assertSee('7.654.321đ');
     }
 

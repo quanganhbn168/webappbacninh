@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Domain\Navigation\Actions\BuildMenuTree;
+use App\Domain\Navigation\DefaultMenus;
 use App\Filament\Resources\Menus\Pages\ManageMenus;
 use App\Models\Menu;
 use App\Models\User;
+use App\Settings\WebsiteSettings;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -61,6 +64,74 @@ class MenuManagementTest extends TestCase
         $this->assertSame(1, BuildMenuTree::activeIndex($menu, '/dich-vu/a'));
         $this->assertSame(0, BuildMenuTree::activeIndex($menu, '/kho-giao-dien'));
         $this->assertNull(BuildMenuTree::activeIndex($menu, '/lien-he'));
+    }
+
+    /** A project, an article or a price table lights up its section, whether or not the menu links to it. */
+    public function test_a_page_under_a_section_marks_that_section(): void
+    {
+        $menu = [
+            ['url' => '/', 'children' => []],
+            ['url' => '/du-an', 'children' => []],
+            ['url' => 'https://noi-khac.vn/bang-gia', 'children' => []],
+        ];
+
+        $this->assertSame(1, BuildMenuTree::activeIndex($menu, '/du-an/hg-trip'));
+        $this->assertNull(BuildMenuTree::activeIndex($menu, '/du-an-khac'));
+        $this->assertNull(BuildMenuTree::activeIndex($menu, '/bang-gia/thiet-ke-website'));
+
+        $html = $this->get('/bang-gia/thiet-ke-website')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#class="nav-link active" href="/bang-gia"\s+aria-current="true"#', $html);
+    }
+
+    public function test_every_link_of_the_header_menu_opens_a_page(): void
+    {
+        $urls = collect(DefaultMenus::definitions()[Menu::HEADER]['items'])->flatMap(fn (array $item): array => [$item, ...($item['children'] ?? [])])->pluck('url')->unique();
+
+        $this->assertGreaterThan(30, $urls->count());
+        foreach ($urls as $url) {
+            $this->assertSame(200, $this->get($url)->getStatusCode(), $url);
+        }
+    }
+
+    public function test_regrouping_the_menu_leaves_a_list_the_admin_changed_alone(): void
+    {
+        $menu = Menu::query()->where('location', Menu::HEADER)->firstOrFail();
+        $services = $menu->allItems()->whereNull('parent_id')->where('url', '/dich-vu')->firstOrFail();
+        $prices = $menu->allItems()->whereNull('parent_id')->where('url', '/bang-gia')->firstOrFail();
+        $shipped = ['/dich-vu/hosting-bao-tri-website', '/dich-vu/website-doanh-nghiep', '/dich-vu/thue-website-tron-goi', '/landing/cho-sale', '/landing/cho-nhom-sale'];
+        $put = function (array $urls) use ($menu, $services): void {
+            $services->children()->get()->each->delete();
+            foreach ($urls as $position => $url) {
+                $menu->allItems()->create(['parent_id' => $services->id, 'title' => 'Cũ', 'url' => $url, 'position' => $position]);
+            }
+        };
+        $migration = require database_path('migrations/2026_12_26_000006_regroup_the_header_menu.php');
+
+        $put([...$shipped, '/lien-he']);
+        $prices->children()->get()->each->delete();
+        $migration->up();
+        $this->assertSame([...$shipped, '/lien-he'], $services->children()->orderBy('position')->pluck('url')->all());
+        $this->assertSame(6, $prices->children()->count());
+
+        $put($shipped);
+        $migration->up();
+        $this->assertSame(['Thiết kế website', 'Tối ưu chuyển đổi', 'Chăm sóc website', 'Phần mềm doanh nghiệp'], $services->children()->orderBy('position')->pluck('column_title')->unique()->values()->all());
+    }
+
+    /** The bar is night: the logo made for it is used as it is, any other is turned white. */
+    public function test_the_brand_uses_the_logo_for_dark_backgrounds(): void
+    {
+        $settings = app(WebsiteSettings::class);
+        $settings->logo_wide_media_id = Media::query()->firstOrFail()->id;
+        $settings->logo_white_media_id = null;
+        $settings->save();
+        app()->forgetInstance('site.settings');
+        $this->get('/')->assertSee('class="brand brand--whiten"', false);
+
+        $settings->logo_white_media_id = $settings->logo_wide_media_id;
+        $settings->save();
+        app()->forgetInstance('site.settings');
+        $this->get('/')->assertSee('class="brand"', false)->assertDontSee('brand--whiten', false);
     }
 
     public function test_menu_edited_in_the_admin_updates_the_site_immediately(): void

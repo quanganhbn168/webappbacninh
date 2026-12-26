@@ -62,6 +62,116 @@ class PricingPlanSeeder extends Seeder
         }
 
         $this->linkServices();
+        $this->linkExtras();
+        $this->describeHostingAddons();
+        $this->compareGroups();
+    }
+
+    /** What the services sold beside hosting include: name => summary, features. */
+    private const HOSTING_ADDONS = [
+        'Tên miền' => ['Địa chỉ website và email theo tên doanh nghiệp.',
+            ['Đăng ký mới và gia hạn', 'Cấu hình DNS cho website và email', 'Hỗ trợ chuyển tên miền từ nhà cung cấp khác']],
+        'Email doanh nghiệp' => ['Địa chỉ email theo tên miền công ty.',
+            ['Địa chỉ dạng ten@congty.vn', 'Quản lý tài khoản nhân viên', 'Cấu hình SPF, DKIM, DMARC, hạn chế vào thư rác']],
+        'SSL cao cấp' => ['Phù hợp website cần chứng chỉ riêng. Các gói hosting đã có SSL miễn phí.',
+            ['Kết nối bảo mật HTTPS', 'Cài đặt và cấu hình trên website']],
+        'Sao lưu dữ liệu' => ['Phù hợp website cần lưu thêm bản dự phòng.',
+            ['Sao lưu mã nguồn và cơ sở dữ liệu', 'Khôi phục dữ liệu khi có sự cố']],
+    ];
+
+    /** Fills empty texts only. */
+    public function describeHostingAddons(): void
+    {
+        $plans = PricingPlan::query()->whereIn('name', array_keys(self::HOSTING_ADDONS))
+            ->whereRelation('group', 'slug', 'hosting_addon')->get();
+
+        foreach ($plans as $plan) {
+            [$summary, $features] = self::HOSTING_ADDONS[$plan->name];
+            $plan->update(['summary' => $plan->summary ?: $summary, 'features' => $plan->features ?: $features]);
+        }
+    }
+
+    /** Extra services sold beside a website => the group whose price page tells more. */
+    private const EXTRA_PAGES = [
+        'Hosting Website' => 'hosting',
+        'Tên miền & Email' => 'hosting_addon',
+        'Chăm sóc Website' => 'care',
+        'CRM & Phần mềm riêng' => 'software',
+    ];
+
+    /** Fills empty links only; a page chosen in the admin stays. */
+    public function linkExtras(): void
+    {
+        $groups = PricingGroup::query()->pluck('id', 'slug');
+
+        foreach (self::EXTRA_PAGES as $name => $slug) {
+            PricingPlan::query()->where('pricing_group_id', $groups['addon'] ?? null)->where('name', $name)
+                ->whereNull('detail_group_id')->update(['detail_group_id' => $groups[$slug] ?? null]);
+        }
+    }
+
+    /** What sets the plans of a group apart: [question, answer for each plan in the order of "plans"]. */
+    private const COMPARISONS = [
+        'website' => [
+            'plans' => ['Landing Page', 'Website Doanh nghiệp B2B', 'Website Cao cấp / Hệ thống'],
+            'rows' => [
+                ['Hợp với', 'Chạy quảng cáo', 'Doanh nghiệp vừa và nhỏ', 'Nghiệp vụ riêng'],
+                ['Thiết kế theo yêu cầu', 'Theo gói', 'Có', 'Có'],
+                ['Xem tốt trên điện thoại', 'Có', 'Có', 'Có'],
+                ['Form nhận khách', 'Có', 'Có', 'Có'],
+                ['Chuẩn SEO cơ bản', 'Có', 'Có', 'Có'],
+                ['Tính năng nâng cao', null, 'Theo gói', 'Có'],
+                ['Nối với phần mềm khác', null, null, 'Có'],
+                ['Bảo mật nâng cao', null, null, 'Có'],
+                ['Hỗ trợ kỹ thuật', 'Theo hợp đồng', '12 tháng', 'Theo hợp đồng'],
+            ],
+        ],
+        'hosting' => [
+            'plans' => ['Hosting Basic', 'Hosting Business', 'Hosting Pro'],
+            'rows' => [
+                ['Hợp với', 'Landing page, web nhỏ', 'Web doanh nghiệp', 'Web lớn, đông khách'],
+                ['Dung lượng SSD', '5GB', '15GB', '30GB'],
+                ['Băng thông', 'Không giới hạn', 'Không giới hạn', 'Không giới hạn'],
+                ['SSL miễn phí', 'Có', 'Có', 'Có'],
+                ['Email theo tên công ty', null, '5 tài khoản', '10 tài khoản'],
+                ['Sao lưu', 'Định kỳ', 'Hằng ngày', 'Nhiều phiên bản'],
+            ],
+        ],
+        'care' => [
+            'plans' => ['Bảo trì Cơ bản', 'Bảo trì Tiêu chuẩn', 'Bảo trì Toàn diện'],
+            'rows' => [
+                ['Hợp với', 'Web ít cập nhật', 'Có nội dung mới mỗi tháng', 'Chạy quảng cáo, cần SEO'],
+                ['Sao lưu dữ liệu định kỳ', 'Có', 'Có', 'Có'],
+                ['Theo dõi web hoạt động', 'Có', 'Có', 'Có'],
+                ['Xử lý lỗi kỹ thuật', 'Có', 'Có', 'Có'],
+                ['Sửa nội dung', 'Cập nhật nhỏ', 'Hằng tháng', 'Hằng tháng'],
+                ['Quản trị VPS tốc độ cao', null, 'Có', 'Có'],
+                ['Theo dõi Search Console', null, 'Có', 'Có'],
+                ['Tối ưu tốc độ, SEO kỹ thuật', null, null, 'Có'],
+                ['Báo cáo hằng tháng', null, null, 'Có'],
+                ['Ưu tiên hỗ trợ', null, null, 'Có'],
+            ],
+        ],
+    ];
+
+    /** Fills the comparison of the groups that have none; one edited in the admin is left alone. */
+    public function compareGroups(): void
+    {
+        foreach (self::COMPARISONS as $slug => ['plans' => $names, 'rows' => $rows]) {
+            $group = PricingGroup::query()->where('slug', $slug)->whereNull('comparison')->first();
+            $ids = $group?->plans()->whereIn('name', $names)->pluck('id', 'name');
+            if (! $ids || $ids->count() !== count($names)) {
+                continue;
+            }
+
+            $group->update(['comparison' => array_map(fn (array $row): array => [
+                'label' => $row[0],
+                'values' => array_combine(
+                    array_map(fn (string $name): string => PricingGroup::cellKey($ids[$name]), $names),
+                    array_slice($row, 1),
+                ),
+            ], $rows)]);
+        }
     }
 
     /** Gives the website and landing services their plans; a service that already has plans is left alone. */
@@ -130,7 +240,7 @@ class PricingPlanSeeder extends Seeder
                 'features' => ['Toàn bộ gói Tiêu chuẩn', 'Tối ưu tốc độ và SEO kỹ thuật', 'Báo cáo hằng tháng', 'Ưu tiên hỗ trợ']],
             ['group' => 'addon', 'name' => 'Hosting Website', 'icon' => 'server', 'price_prefix' => 'Từ', 'price' => '1.500.000đ', 'price_suffix' => '/năm',
                 'summary' => 'Tốc độ cao, ổn định, bảo mật dữ liệu, sao lưu định kỳ.'],
-            ['group' => 'addon', 'name' => 'Tên miền & Email', 'icon' => 'globe', 'price_prefix' => 'Từ', 'price' => '350.000đ', 'price_suffix' => '/năm',
+            ['group' => 'addon', 'name' => 'Tên miền & Email', 'icon' => 'globe', 'price' => 'Theo giá thị trường',
                 'summary' => 'Đăng ký tên miền, email doanh nghiệp chuyên nghiệp.'],
             ['group' => 'addon', 'name' => 'Chăm sóc Website', 'icon' => 'shield-check', 'price_prefix' => 'Từ', 'price' => '600.000đ', 'price_suffix' => '/tháng',
                 'summary' => 'Cập nhật nội dung, backup, kiểm tra bảo mật định kỳ.'],

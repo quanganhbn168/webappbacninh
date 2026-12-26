@@ -47,4 +47,4 @@
     </div>
 </section>
 
-<x-cta-banner title="Có điểm nào chưa rõ, anh chị cứ hỏi." text="Gọi, nhắn Zalo hoặc để lại số, chúng tôi giải thích từng mục." button="Hỏi chúng tôi" :secondary-href="route('contact')" secondary-label="Trang liên hệ" />
+<x-cta-banner title="Cần giải đáp thêm về chính sách?" text="Gọi hotline, nhắn Zalo hoặc để lại số điện thoại để được hỗ trợ." button="Liên hệ hỗ trợ" :secondary-href="route('contact')" secondary-label="Trang liên hệ" />

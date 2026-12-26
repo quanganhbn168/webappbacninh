@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Domain\Pages\SitePages;
 use App\Models\LandingPage;
 use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\ServiceGroup;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 
 /**
  * Fixed pages whose content is written in their Blade views (resources/views/site/pages).
@@ -30,22 +32,47 @@ class PageController extends FrontendController
     {
         return $this->sitePage('hosting', 'site.pages.hosting', [
             'plans' => PricingPlan::query()->inGroup('hosting')->get(),
-            'addons' => PricingPlan::query()->inGroup('hosting_addon')->get(),
+            'addons' => PricingPlan::query()->inGroup('hosting_addon')->asRows()->get(),
             'schemaType' => 'Service',
         ]);
     }
 
     public function pricing(): View
     {
-        $plans = PricingPlan::query()->inTable()->with('group')->get()->groupBy(fn (PricingPlan $plan): string => $plan->group->slug);
-
         return $this->sitePage('pricing', 'site.pages.pricing', [
-            'plans' => $plans,
-            'tabs' => PricingGroup::query()->tabs()->get()->filter(fn (PricingGroup $group): bool => $plans->has($group->slug))->values(),
-            'landings' => LandingPage::byPlanGroup(),
+            'groups' => $this->priceGroups(),
             'schemaType' => 'Service',
             'schemaFaqs' => self::PRICING_FAQS,
         ]);
+    }
+
+    /** The price table of one kind of work. */
+    public function pricingGroup(string $path): View
+    {
+        $groups = $this->priceGroups();
+        $group = $groups->firstWhere('path', $path) ?? abort(404);
+
+        return $this->page('site.pages.pricing-group', [
+            'group' => $group,
+            'comparison' => $group->comparisonTable($group->plans),
+            'extras' => $group->extraGroup ? PricingPlan::query()->inGroup($group->extraGroup->slug)->asRows()->get() : collect(),
+            'landing' => LandingPage::byPlanGroup()->get($group->slug),
+            'others' => $groups->reject(fn (PricingGroup $other): bool => $other->is($group)),
+            'pageTitle' => $group->page_title,
+            'pageDescription' => $group->summary ?: SitePages::description('pricing'),
+            'schemaType' => 'Service',
+            'breadcrumbs' => [
+                ['name' => 'Trang chủ', 'url' => route('home')],
+                ['name' => 'Bảng giá', 'url' => route('pricing')],
+                ['name' => $group->name, 'url' => $group->url],
+            ],
+        ]);
+    }
+
+    /** @return Collection<int, PricingGroup> */
+    private function priceGroups(): Collection
+    {
+        return PricingGroup::query()->withPage()->with(['extraGroup', 'plans' => fn ($plans) => $plans->inTable()])->get();
     }
 
     public function contact(): View

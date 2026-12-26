@@ -22,5 +22,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Cần một công cụ riêng cho công ty?" text="Tính giá, đặt lịch, quản lý khách hàng: chúng tôi làm theo đúng cách anh chị đang làm việc." :secondary-href="route('services.detail', 'phan-mem')" secondary-label="Xem phần mềm theo yêu cầu" />
+    <x-cta-banner title="Phát triển công cụ riêng cho doanh nghiệp" text="Tính giá, đặt lịch, quản lý khách hàng theo đúng quy trình vận hành của doanh nghiệp." :secondary-href="route('services.detail', 'phan-mem')" secondary-label="Xem phần mềm theo yêu cầu" />
 @endsection

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Lead;
 use App\Models\Page;
+use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Project;
 use Awcodes\Curator\Models\Media;
@@ -35,7 +36,7 @@ class HomePageTest extends TestCase
 
         // One h1, and the small line above it is a paragraph, not a heading.
         $this->assertSame(1, preg_match_all('#<h1[ >]#', $html));
-        $this->assertStringContainsString('<p class="eyebrow">Web làm xong vẫn có người lo</p>', $html);
+        $this->assertStringContainsString('<p class="eyebrow">Thiết kế, quản trị và bảo trì website</p>', $html);
         $this->assertStringContainsString('<h1>Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói</h1>', $html);
     }
 
@@ -94,7 +95,7 @@ class HomePageTest extends TestCase
         // It used to pick up the title of the last service pillar.
         $agency = $this->section($this->get('/')->assertOk()->getContent(), 'agency');
 
-        $this->assertSame(1, preg_match('#<h2>Anh chị là agency#', $agency));
+        $this->assertSame(1, preg_match('#<h2>Đối tác kỹ thuật cho agency#', $agency));
     }
 
     public function test_the_pictures_drawn_for_the_home_page_exist(): void
@@ -116,9 +117,9 @@ class HomePageTest extends TestCase
 
         $this->assertCount(3, $panes);
         foreach ($panes as $pane) {
-            $this->assertSame(! str_contains($pane, 'Mở xem thử'), str_contains($pane, 'Gửi web anh chị thích'));
+            $this->assertSame(! str_contains($pane, 'Mở xem thử'), str_contains($pane, 'Gửi website tham khảo'));
         }
-        $this->assertStringContainsString('Gửi web anh chị thích', $themes);
+        $this->assertStringContainsString('Gửi website tham khảo', $themes);
         $this->assertStringContainsString('Mở xem thử', $themes);
     }
 
@@ -140,8 +141,8 @@ class HomePageTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $prices = $this->section($html, 'bang-gia');
 
-        $this->assertStringContainsString('Bảo trì hằng tháng', $prices);
-        $this->assertStringContainsString('Làm và thuê website', $prices);
+        $this->assertStringContainsString('>Bảo trì website</button>', $prices);
+        $this->assertStringContainsString('>Thiết kế và thuê website</button>', $prices);
         foreach (['600.000đ', '1.200.000đ', '2.500.000đ', '3.000.000đ', '10.000.000đ', '22.000.000đ', '1.500.000đ'] as $price) {
             $this->assertStringContainsString($price, $prices);
         }
@@ -149,6 +150,33 @@ class HomePageTest extends TestCase
 
         PricingPlan::query()->where('name', 'Bảo trì Cơ bản')->update(['price' => '777.000đ']);
         $this->get('/')->assertSee('777.000đ')->assertDontSee('600.000đ');
+    }
+
+    public function test_every_plan_of_the_price_block_links_to_its_own_price_page(): void
+    {
+        $links = function (): array {
+            preg_match_all('#<article class="price-card.*?</article>#s', $this->section($this->get('/')->assertOk()->getContent(), 'bang-gia'), $cards);
+
+            return array_map(function (string $card): array {
+                preg_match('#<h3>(.*?)</h3>#', $card, $name);
+                preg_match('#<a class="link-arrow price-card__details" href="([^"]+)">Xem chi tiết#', $card, $link);
+
+                return [html_entity_decode($name[1]), $link[1] ?? null];
+            }, $cards[0]);
+        };
+        $expected = fn (string $slug, ?string $url): array => PricingPlan::query()->inGroup($slug)->pluck('name')
+            ->map(fn (string $name): array => [$name, $url])->all();
+
+        $care = $expected('care', url('/bang-gia/bao-tri-website'));
+        $website = url('/bang-gia/thiet-ke-website');
+        $this->assertNotEmpty($care);
+        $this->assertSame([...$care, ...$expected('website', $website)], $links());
+        $this->get($care[0][1])->assertOk()->assertDontSee('price-card__details');
+        $this->get($website)->assertOk();
+
+        // Without a price page of its own, a group must not send visitors to a 404.
+        PricingGroup::query()->where('slug', 'website')->firstOrFail()->update(['is_tab' => false]);
+        $this->assertSame([...$care, ...$expected('website', null)], $links());
     }
 
     public function test_the_theme_block_has_three_industry_tabs_with_four_themes_at_most(): void

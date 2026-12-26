@@ -2,12 +2,12 @@
 
 @php
     $links = array_filter([
-        'phu-hop' => $service->audiences ? 'Phù hợp với ai' : null,
-        'bai-toan' => $service->problems ? 'Khi nào nên làm' : null,
-        'hang-muc' => $service->scope || $service->pages ? 'Chúng tôi làm gì' : null,
-        'gia-tri' => $service->features || $service->deliverables ? 'Anh chị nhận được' : null,
-        'quy-trinh' => 'Các bước',
-        'bang-gia' => $service->plans->isNotEmpty() ? 'Giá' : null,
+        'phu-hop' => $service->audiences ? 'Đối tượng phù hợp' : null,
+        'bai-toan' => $service->problems ? 'Vấn đề thường gặp' : null,
+        'hang-muc' => $service->scope || $service->pages ? 'Hạng mục dịch vụ' : null,
+        'gia-tri' => $service->features || $service->deliverables ? 'Kết quả bàn giao' : null,
+        'quy-trinh' => 'Quy trình',
+        'bang-gia' => $service->plans->isNotEmpty() ? 'Bảng giá' : null,
         'du-an' => $showcase['projects']->isNotEmpty() ? 'Dự án' : null,
         'cau-hoi' => $service->faqItems() ? 'Câu hỏi' : null,
     ]);
@@ -44,7 +44,7 @@
 
                 @if ($service->problems)
                     <section class="service-block" id="bai-toan">
-                        <h2>Anh chị nên làm khi gặp những việc này</h2>
+                        <h2>Vấn đề doanh nghiệp thường gặp</h2>
                         @if ($service->secondary_cover)
                             <x-img class="service-block__image" :src="$service->secondary_cover" sizes="(min-width: 992px) 66vw, 100vw" alt="Minh họa {{ $service->eyebrow_label }}" width="960" height="420" loading="lazy" />
                         @endif
@@ -54,8 +54,8 @@
 
                 @if ($service->scope || $service->pages)
                     <section class="service-block" id="hang-muc">
-                        <h2>Chúng tôi làm những gì?</h2>
-                        <p class="lead-text">Phần nào anh chị không dùng tới thì bỏ ra, không phải mua cả gói.</p>
+                        <h2>Hạng mục dịch vụ</h2>
+                        <p class="lead-text">Lựa chọn linh hoạt từng hạng mục, không bắt buộc đăng ký trọn gói.</p>
                         @if ($service->scope)
                             <x-line-list :items="$lines($service->scope, 'check')" grid />
                         @endif
@@ -67,7 +67,7 @@
 
                 @if ($service->features || $service->deliverables)
                     <section class="service-block" id="gia-tri">
-                        <h2>Xong việc, anh chị nhận được</h2>
+                        <h2>Kết quả bàn giao</h2>
                         @if (! $service->problems && $service->secondary_cover)
                             <x-img class="service-block__image" :src="$service->secondary_cover" sizes="(min-width: 992px) 66vw, 100vw" alt="Minh họa {{ $service->eyebrow_label }}" width="960" height="420" loading="lazy" />
                         @endif
@@ -81,15 +81,15 @@
                 @endif
 
                 <section class="service-block" id="quy-trinh">
-                    <h2>Các bước làm</h2>
+                    <h2>Quy trình thực hiện</h2>
                     <x-service.timeline :items="$service->process
                         ? array_map(fn (array $step): array => [$step['title'], $step['text'] ?? null], $service->process)
                         : [
-                            ['Khảo sát nhu cầu', 'Mục tiêu, khách hàng, dữ liệu đang có và việc cần xử lý.'],
-                            ['Chốt cấu trúc', 'Gồm những trang nào, chức năng gì, trình bày ra sao.'],
-                            ['Thiết kế và làm web', 'Dựng giao diện, chức năng, đưa nội dung mẫu vào cho anh chị xem.'],
-                            ['Kiểm tra', 'Xem trên điện thoại và máy tính, thử form, tốc độ, cách hiện trên Google.'],
-                            ['Bàn giao', 'Đưa web lên máy chủ, chỉ cách tự sửa bài và chốt phần bảo hành.'],
+                            ['Khảo sát nhu cầu', 'Xác định mục tiêu, khách hàng, dữ liệu hiện có và bài toán cần giải quyết.'],
+                            ['Thống nhất cấu trúc', 'Sơ đồ trang, tính năng và bố cục nội dung.'],
+                            ['Thiết kế và lập trình', 'Xây dựng giao diện, tính năng và nhập nội dung mẫu để duyệt.'],
+                            ['Kiểm thử', 'Kiểm tra hiển thị đa thiết bị, form liên hệ, tốc độ tải và SEO.'],
+                            ['Bàn giao', 'Triển khai lên máy chủ, hướng dẫn quản trị và xác nhận phạm vi bảo hành.'],
                         ]" />
                 </section>
             </div>
@@ -99,7 +99,7 @@
     @if ($service->plans->isNotEmpty())
         <section class="section section--soft" id="bang-gia">
             <div class="container">
-                <x-section-head title="Giá để anh chị tính trước" lead="Giá cuối cùng ghi trong báo giá, sau khi chốt nội dung, chức năng và ngày xong." />
+                <x-section-head title="Bảng giá tham khảo" lead="Chi phí chính thức được ghi trong báo giá sau khi thống nhất nội dung, tính năng và tiến độ." />
                 <x-plans :plans="$service->plans" anchor="#lien-he-dich-vu" />
             </div>
         </section>
@@ -112,7 +112,7 @@
             <div class="container side-by-side">
                 <div class="side-by-side__head">
                     <h2>Câu hỏi thường gặp</h2>
-                    <p class="lead-text">Chưa thấy câu của mình ở đây thì anh chị cứ hỏi thẳng.</p>
+                    <p class="lead-text">Gửi câu hỏi để được tư vấn trực tiếp và miễn phí.</p>
                     <button class="btn btn-outline-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Gửi câu hỏi khác</button>
                 </div>
                 <x-faq :items="$service->faqItems()" :columns="1" />
@@ -120,5 +120,5 @@
         </section>
     @endif
 
-    <x-lead-section id="lien-he-dich-vu" :title="$service->cta_label" text="Cho chúng tôi biết anh chị làm ngành gì, cần gì và đang có gì. Chúng tôi gọi lại, nói rõ nên làm phần nào, bao lâu xong và hết bao nhiêu." :need="$service->need_label" />
+    <x-lead-section id="lien-he-dich-vu" :title="$service->cta_label" text="Để lại thông tin về ngành nghề và nhu cầu, chúng tôi liên hệ tư vấn miễn phí, đề xuất giải pháp, tiến độ và chi phí cụ thể." :need="$service->need_label" />
 @endsection

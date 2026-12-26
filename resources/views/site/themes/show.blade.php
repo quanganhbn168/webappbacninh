@@ -62,7 +62,7 @@
                                 <x-gallery :slides="$slides" :title="$theme->name" sizes="(min-width: 992px) 60vw, 100vw" width="960" height="600" scroll />
                             @else
                                 <x-theme-picture :theme="$theme" large />
-                                <p class="small text-muted mt-3 mb-0">Mẫu này chưa có ảnh chụp trang thật. Anh chị để lại số, chúng tôi nói rõ cách trình bày theo ngành của mình.</p>
+                                <p class="small text-muted mt-3 mb-0">Mẫu này chưa có ảnh chụp trang thật. Để lại số điện thoại để được tư vấn bố cục theo ngành.</p>
                             @endif
                         </div>
                         @isset($tabs['tinh-nang'])
@@ -92,8 +92,8 @@
                     </div>
                     <div class="theme-cta">
                         <div>
-                            <h2>Cần thêm chức năng riêng?</h2>
-                            <p>Mẫu là chỗ bắt đầu. Thiếu phần nào chúng tôi làm thêm phần đó.</p>
+                            <h2>Cần tính năng theo yêu cầu?</h2>
+                            <p>Mẫu giao diện có thể mở rộng thêm tính năng theo nghiệp vụ của doanh nghiệp.</p>
                         </div>
                         <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Hỏi thêm <x-icon name="arrow-right" /></button>
                     </div>
@@ -119,8 +119,8 @@
         <section class="section section--dark">
             <div class="container side-by-side">
                 <div class="side-by-side__head">
-                    <h2>Có web rồi, ai trông?</h2>
-                    <p class="lead-text">Thiếu phần nào thì lấy phần đó, không phải mua cùng lúc với web.</p>
+                    <h2>Dịch vụ chăm sóc website</h2>
+                    <p class="lead-text">Đăng ký riêng từng dịch vụ sau khi website đi vào hoạt động.</p>
                 </div>
                 <ul class="price-lines">
                     @foreach ($careServices as $service)
@@ -131,7 +131,7 @@
         </section>
     @endif
 
-    <x-lead-section id="chon-mau" :title="'Làm theo mẫu '.$theme->code"
-        text="Để lại số, chúng tôi gọi lại hỏi phần nào giữ, phần nào đổi, cần thêm chức năng gì, rồi mới báo giá."
+    <x-lead-section id="chon-mau" :title="'Đăng ký tư vấn mẫu '.$theme->code"
+        text="Để lại số điện thoại, chúng tôi tư vấn miễn phí phần tùy chỉnh, tính năng bổ sung và gửi báo giá chi tiết."
         :need="'Mẫu giao diện '.$theme->code" />
 @endsection

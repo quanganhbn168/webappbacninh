@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\PostCategory;
 use App\Models\Service;
+use App\Models\PricingGroup;
 use App\Models\TemplateCategory;
 use App\Support\FrontendMenuCache;
 use Filament\Actions\Action;
@@ -172,6 +173,8 @@ class ManageMenus extends Page
                 ->map(fn (array $page): array => ['title' => $page[1], 'url' => $path(route($page[0]))])->values()->all()],
             'services' => ['label' => 'Dịch vụ', 'links' => Service::query()->active()->ordered()->get()
                 ->map(fn (Service $service): array => ['title' => $service->title, 'url' => $path($service->url)])->all()],
+            'prices' => ['label' => 'Bảng giá từng loại', 'links' => PricingGroup::query()->withPage()->get()
+                ->map(fn (PricingGroup $group): array => ['title' => $group->page_title, 'url' => $path($group->url)])->all()],
             'industries' => ['label' => 'Ngành giao diện', 'links' => TemplateCategory::query()->whereHas('templates', fn ($query) => $query->active())->orderBy('name')->get()
                 ->map(fn (TemplateCategory $category): array => ['title' => $category->name, 'url' => $path($category->url)])->all()],
             'articles' => ['label' => 'Danh mục bài viết', 'links' => PostCategory::query()->where('is_active', true)->orderBy('name')->get()

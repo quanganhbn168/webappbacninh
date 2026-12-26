@@ -4,7 +4,7 @@
         <div class="row gy-4 site-footer__grid">
             <div class="col-lg-3 col-md-6">
                 @include('site.partials.brand')
-                <p class="site-footer__about">Làm website, phần mềm và trông web giúp doanh nghiệp tại Bắc Ninh. Cần gì anh chị cứ gọi.</p>
+                <p class="site-footer__about">Thiết kế website, phát triển phần mềm và quản trị website cho doanh nghiệp tại Bắc Ninh. Gọi ngay để được tư vấn miễn phí.</p>
                 <a class="site-footer__call" href="tel:{{ site_config('phone_href') }}">{{ site_config('phone') }}</a>
                 @if ($socialChannels['footer'] !== [])
                     <div class="site-footer__social">

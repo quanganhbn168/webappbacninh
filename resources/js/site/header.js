@@ -31,4 +31,22 @@ export function initHeader() {
     }, { passive: true });
 
     header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+
+    // In the phone menu the whole row opens its list, not only the small arrow; the list ends with
+    // a link to the page itself.
+    const wide = window.matchMedia('(min-width: 1200px)');
+    header.querySelectorAll('.site-nav__dropdown > .nav-link').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (wide.matches) return;
+            event.preventDefault();
+            event.stopPropagation(); // Bootstrap closes open lists on a click that reaches the document
+            link.parentElement.querySelector('.site-nav__toggle').click();
+        });
+    });
+    // Opening one list closes the one above it, which would carry the tapped row off the screen.
+    header.addEventListener('shown.bs.dropdown', (event) => {
+        const row = event.target.closest('.nav-item')?.querySelector('.nav-link');
+        // On the next frame, once the other list is closed too.
+        if (row && !wide.matches) requestAnimationFrame(() => row.scrollIntoView({ block: 'nearest' }));
+    });
 }

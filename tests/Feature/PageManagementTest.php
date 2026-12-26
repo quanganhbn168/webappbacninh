@@ -60,6 +60,20 @@ class PageManagementTest extends TestCase
             ->assertDontSee('Minh bạch – Linh hoạt – Phù hợp');
     }
 
+    public function test_the_new_wording_replaces_the_old_and_keeps_what_the_admin_wrote(): void
+    {
+        $about = Page::query()->where('key', 'about')->firstOrFail();
+        $contact = Page::query()->where('key', 'contact')->firstOrFail();
+        $about->update(['banner_title' => 'Chúng tôi làm website, rồi ở lại trông website.']);
+        $contact->update(['banner_highlight' => 'câu anh chủ tự viết']);
+
+        (require database_path('migrations/2026_12_26_000008_word_the_site_like_the_trade.php'))->up();
+
+        $this->assertSame('Thiết kế website và đồng hành vận hành lâu dài.', $about->fresh()->banner_title);
+        $this->assertSame('câu anh chủ tự viết', $contact->fresh()->banner_highlight);
+        $this->get(route('about'))->assertSee('Thiết kế website và đồng hành vận hành lâu dài.');
+    }
+
     public function test_admin_can_edit_but_not_create_or_delete_pages(): void
     {
         $admin = $this->admin();

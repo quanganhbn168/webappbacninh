@@ -191,10 +191,10 @@ class ProjectManagementTest extends TestCase
             ->assertSee('<mark>chú ý</mark>', false)
             ->assertSee('<table', false)
             ->assertSee('<summary>Xem thêm</summary>', false)
-            ->assertSee('<h2 class="side-by-side__head">Lúc đầu thế nào?</h2>', false)
+            ->assertSee('<h2 class="side-by-side__head">Bài toán</h2>', false)
             ->assertSee('grid-layout-col', false)
             ->assertDontSee('javascript:alert', false)
-            ->assertDontSee('Chúng tôi đã làm gì?');
+            ->assertDontSee('<h2 class="side-by-side__head">Giải pháp</h2>', false);
     }
 
     public function test_admin_lists_render(): void

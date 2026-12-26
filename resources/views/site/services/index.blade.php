@@ -38,7 +38,7 @@
 
     <section class="section" id="quy-trinh">
         <div class="container">
-            <x-section-head title="Làm việc với chúng tôi thế nào?" lead="Năm bước, bước nào cũng nói rõ làm gì và bao giờ xong." />
+            <x-section-head title="Quy trình triển khai" lead="Năm bước, mỗi bước đều có hạng mục và thời hạn cụ thể." />
             <x-steps />
         </div>
     </section>
@@ -46,7 +46,7 @@
     @if ($plans->isNotEmpty())
         <section class="section section--soft" id="bang-gia">
             <div class="container">
-                <x-section-head title="Giá để anh chị tính trước" lead="Giá cuối cùng ghi trong báo giá, sau khi hai bên chốt phần việc." :href="route('pricing')" link="Xem bảng giá đầy đủ" />
+                <x-section-head title="Bảng giá tham khảo" lead="Chi phí chính thức được ghi trong báo giá sau khi thống nhất phạm vi công việc." :href="route('pricing')" link="Xem bảng giá đầy đủ" />
                 <x-plans :plans="$plans" />
             </div>
         </section>
@@ -58,14 +58,14 @@
         <div class="container">
             <x-section-head title="Câu hỏi thường gặp" />
             <x-faq :items="[
-                ['Làm một website mất bao lâu?', 'Tùy số trang và chức năng. Chốt xong yêu cầu, chúng tôi ghi rõ ngày xong từng phần trong báo giá và hợp đồng.'],
-                ['Mã nguồn có được bàn giao không?', 'Có. Bàn giao những gì (mã nguồn, cơ sở dữ liệu, tài khoản) được ghi rõ trong hợp đồng.'],
-                ['Chúng tôi chưa có nội dung thì sao?', 'Chúng tôi biên tập và nhập nội dung giúp theo phần đã thống nhất. Phần thêm ngoài đó được báo giá riêng trước khi làm.'],
-                ['Bàn giao xong có hỗ trợ nữa không?', 'Có. Thời gian và phần việc hỗ trợ tùy dịch vụ anh chị chọn. Cần người trông web hằng tháng thì có gói bảo trì.'],
-                ['Sau này muốn thêm chức năng thì sao?', 'Làm thêm được: đặt lịch, quản lý khách hàng, bán hàng, nối với phần mềm đang dùng. Chúng tôi xem web hiện tại rồi báo giá.'],
+                ['Thời gian thiết kế một website là bao lâu?', 'Tùy số trang và tính năng. Sau khi thống nhất yêu cầu, tiến độ từng giai đoạn được ghi rõ trong báo giá và hợp đồng.'],
+                ['Mã nguồn có được bàn giao không?', 'Có. Phạm vi bàn giao (mã nguồn, cơ sở dữ liệu, tài khoản) được ghi rõ trong hợp đồng.'],
+                ['Doanh nghiệp chưa có nội dung thì sao?', 'Chúng tôi hỗ trợ biên tập và nhập nội dung theo phạm vi đã thống nhất. Phần phát sinh được báo giá riêng trước khi thực hiện.'],
+                ['Sau khi bàn giao có được hỗ trợ không?', 'Có. Thời gian và phạm vi hỗ trợ tùy theo dịch vụ. Nếu cần quản trị website hằng tháng, anh chị có thể chọn gói bảo trì.'],
+                ['Có thể nâng cấp thêm tính năng sau này không?', 'Có. Website có thể bổ sung đặt lịch, quản lý khách hàng, bán hàng hoặc tích hợp phần mềm đang dùng. Chúng tôi khảo sát hệ thống hiện tại rồi gửi báo giá.'],
             ]" />
         </div>
     </section>
 
-    <x-cta-banner title="Chưa biết nên bắt đầu từ đâu?" text="Kể việc anh chị đang làm, chúng tôi gợi ý cách làm vừa đủ và báo giá trước." />
+    <x-cta-banner title="Tư vấn giải pháp phù hợp cho doanh nghiệp" text="Tư vấn miễn phí, đề xuất đúng nhu cầu và báo giá trước khi triển khai." />
 @endsection

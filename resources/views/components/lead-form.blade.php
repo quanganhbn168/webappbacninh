@@ -47,6 +47,8 @@
                 <input class="form-control" id="{{ $id }}-need" name="need" maxlength="255" value="{{ $need }}" data-lead-need placeholder="Website, phần mềm…">
             @endif
         </div>
+        @else
+            <input type="hidden" name="need" value="{{ $need }}" data-lead-need>
         @endif
         @if (in_array('message', $fields, true))
             <div class="col-12">

@@ -45,7 +45,7 @@
         </section>
     @endif
 
-    <x-lead-section id="tu-van-mau" :title="'Cần '.mb_strtolower($heading).'?'"
-        text="Nói cho chúng tôi biết anh chị bán gì, khách là ai. Chúng tôi chọn mẫu gần nhất, chỉ ra phần cần đổi rồi báo giá."
+    <x-lead-section id="tu-van-mau" :title="'Tư vấn '.mb_strtolower($heading)"
+        text="Để lại thông tin về sản phẩm và khách hàng mục tiêu, chúng tôi đề xuất mẫu phù hợp và gửi báo giá miễn phí."
         :need="$heading" />
 @endsection

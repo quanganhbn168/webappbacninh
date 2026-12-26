@@ -1,20 +1,24 @@
 // Public site stylesheet (layouts/master.blade.php): Bootstrap plus the site components.
 //   _tokens.scss           colours, radii, shadows, fonts
+//   _fonts.scss            Roboto and Unbounded, cut down to what Vietnamese needs
 //   _bootstrap.scss        Bootstrap configured from the tokens
 //   _common.scss           surface() mixin, icons, dark panel (shared with basic.scss)
 //   site/_base.scss        typography, buttons, sections, tags, lists
 //   site/_layout.scss      header, nav, footer, floating buttons, page hero
+//   site/_showcase.scss    top of the home page: our websites running in a browser and a phone
 //   site/_components.scss  cards and content blocks
 //   site/_content.scss     long text from the admin, ad banners
 //   site/_gallery.scss     image slider (<x-gallery>)
+//   site/_home.scss        the home page below its hero
 //   one file per part of the site: _articles, _policies, _themes, _projects, _tools
-@import '@fontsource-variable/roboto/index.css';
 @import '@fontsource-variable/dancing-script/index.css';
 
+@import 'fonts';
 @import 'bootstrap';
 @import 'common';
 @import 'site/base';
 @import 'site/layout';
+@import 'site/showcase';
 @import 'site/components';
 @import 'site/content';
 @import 'site/gallery';
@@ -24,3 +28,4 @@
 @import 'site/projects';
 @import 'site/services';
 @import 'site/tools';
+@import 'site/home';

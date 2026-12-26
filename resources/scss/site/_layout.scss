@@ -359,15 +359,29 @@
 // Footer
 .site-footer {
     padding-top: 3.5rem;
-    border-top: 1px solid $border;
-    background: #fff;
+    border-top: 1px solid $night-line;
+    background: $night;
+    color: $night-text;
     font-size: .92rem;
+
+    .brand__logo { filter: brightness(0) invert(1); } // the logo is drawn for white backgrounds
+    .brand__name, .brand__tagline { color: #fff; }
+    :focus-visible { outline-color: $gold; }
 }
 .site-footer__about {
     max-width: 20rem;
     margin: 1.25rem 0 0;
-    color: $muted;
     line-height: 1.6;
+}
+.site-footer__call {
+    display: inline-block;
+    margin-top: 1.1rem;
+    color: $gold;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+
+    &:hover { color: #fff; }
 }
 .site-footer__social {
     display: flex;
@@ -381,21 +395,32 @@
         width: 2.4rem;
         height: 2.4rem;
         border-radius: 50%;
-        background: $cream;
-        color: $ink;
+        background: rgba(#fff, .1);
+        color: #fff;
 
-        &:hover { background: $gold; }
+        &:hover { background: $gold; color: $night; }
     }
     .icon { width: 1.1rem; height: 1.1rem; }
+    .site-footer__zalo { // the brand mark: Zalo blue on white
+        &, &:hover { background: #fff; color: #0068ff; }
+        .icon { width: 1.45rem; height: 1.45rem; }
+    }
 }
 .site-footer__column {
     display: flex;
     flex-direction: column;
     gap: .6rem;
 
-    h2 { margin-bottom: .5rem; font-size: 1rem; font-weight: 700; }
-    a, span { color: $muted; }
-    a:hover { color: $gold-800; }
+    h2 {
+        margin-bottom: .5rem;
+        color: #fff;
+        font-family: $font-sans;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+    a, span { color: $night-text; }
+    a:hover { color: $gold; }
 }
 .site-footer__contact {
     a, span {
@@ -404,7 +429,7 @@
         gap: .6rem;
         overflow-wrap: anywhere;
     }
-    .icon { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: $gold-600; }
+    .icon { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: $gold; }
 }
 .site-footer__bottom {
     display: flex;
@@ -413,13 +438,13 @@
     gap: .75rem 2rem;
     margin-top: 2.5rem;
     padding-block: 1.25rem;
-    border-top: 1px solid $border;
-    color: $muted;
+    border-top: 1px solid $night-line;
     font-size: .85rem;
 
     p { margin: 0; }
     nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
-    a:hover { color: $gold-800; }
+    a { color: $night-text; }
+    a:hover { color: $gold; }
 
     // On a phone the floating buttons cover the bottom right corner: keep the links clear of it.
     @include media-breakpoint-down(md) { padding-right: 4rem; }

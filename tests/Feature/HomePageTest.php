@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Lead;
+use App\Models\Page;
 use App\Models\PricingPlan;
+use App\Models\Project;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
@@ -31,8 +35,89 @@ class HomePageTest extends TestCase
 
         // One h1, and the small line above it is a paragraph, not a heading.
         $this->assertSame(1, preg_match_all('#<h1[ >]#', $html));
-        $this->assertStringContainsString('<p class="eyebrow">Đối tác Kỹ thuật Website và Hạ tầng Doanh nghiệp tại Bắc Ninh</p>', $html);
+        $this->assertStringContainsString('<p class="eyebrow">Web làm xong vẫn có người lo</p>', $html);
         $this->assertStringContainsString('<h1>Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói</h1>', $html);
+    }
+
+    public function test_the_websites_shown_at_the_top_have_all_their_pictures(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(4, substr_count($html, 'data-showcase-pick='));
+        preg_match_all('#/(images/showcase/[a-z0-9-]+\.webp)#', $html, $pictures);
+        $pictures = array_unique($pictures[1]);
+        $this->assertCount(15, $pictures); // four sites: two computer sizes and one phone, plus the opening screen
+        // Only the opening screen may slow the page down: the long pictures wait for the script.
+        preg_match_all('#\s(?:src|srcset)="[^"]*images/showcase/hgtrip([a-z0-9-]*)\.webp#', $this->section($html, 'dau-trang'), $loaded);
+        $this->assertSame(['-top', '-top', '-top'], array_map(fn (string $name): string => substr($name, 0, 4), $loaded[1]));
+        foreach ($pictures as $picture) {
+            $this->assertFileExists(public_path($picture));
+        }
+    }
+
+    public function test_a_banner_picture_chosen_in_the_admin_replaces_the_websites(): void
+    {
+        $picture = Media::query()->create([
+            'disk' => 'public', 'directory' => 'media', 'visibility' => 'public', 'name' => 'banner-moi', 'path' => 'media/banner-moi.webp',
+            'width' => 1600, 'height' => 900, 'size' => 1000, 'type' => 'image/webp', 'ext' => 'webp',
+        ]);
+        Page::query()->where('key', 'home')->firstOrFail()->update(['banner_image_id' => $picture->id]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('#<div class="page-hero__art">.*?banner-moi.*?</div>#s', $html));
+        $this->assertStringNotContainsString('data-showcase', $html);
+        $this->assertStringNotContainsString('page-hero--showcase', $html);
+    }
+
+    public function test_projects_already_running_at_the_top_are_not_repeated_below(): void
+    {
+        Project::query()->update(['is_active' => false]);
+        $add = fn (string $title, ?string $link): Project => Project::query()->create([
+            'title' => $title, 'slug' => Str::slug($title), 'link' => $link, 'is_active' => true, 'is_featured' => true,
+        ]);
+        $add('Web ở đầu trang', 'https://www.hgtrip.vn/');
+        $add('Dự án thứ hai', 'https://example.com');
+        $add('Dự án thứ ba', null);
+
+        // Too few others: every project shows, none is held back.
+        $projects = $this->section($this->get('/')->assertOk()->getContent(), 'du-an');
+        $this->assertStringContainsString('Web ở đầu trang', $projects);
+
+        $add('Dự án thứ tư', 'https://example.org');
+        $projects = $this->section($this->get('/')->assertOk()->getContent(), 'du-an');
+        $this->assertStringNotContainsString('Web ở đầu trang', $projects);
+        $this->assertSame(3, substr_count($projects, '<article'));
+    }
+
+    public function test_the_agency_block_speaks_about_agencies(): void
+    {
+        // It used to pick up the title of the last service pillar.
+        $agency = $this->section($this->get('/')->assertOk()->getContent(), 'agency');
+
+        $this->assertSame(1, preg_match('#<h2>Anh chị là agency#', $agency));
+    }
+
+    public function test_the_pictures_drawn_for_the_home_page_exist(): void
+    {
+        preg_match_all('#/(images/home/[a-z0-9-]+\.webp)#', $this->get('/')->assertOk()->getContent(), $pictures);
+
+        $this->assertCount(2, $pictures[1]);
+        foreach ($pictures[1] as $picture) {
+            $this->assertFileExists(public_path($picture));
+        }
+    }
+
+    public function test_an_industry_without_a_theme_to_try_invites_the_visitor_to_send_a_website(): void
+    {
+        $themes = $this->section($this->get('/')->assertOk()->getContent(), 'kho-giao-dien');
+        $panes = array_slice(explode('<div class="tab-pane', $themes), 1);
+
+        $this->assertCount(3, $panes);
+        foreach ($panes as $pane) {
+            $this->assertSame(! str_contains($pane, 'Mở xem thử'), str_contains($pane, 'Gửi web anh chị thích'));
+        }
+        $this->assertStringContainsString('Gửi web anh chị thích', $themes);
+        $this->assertStringContainsString('Mở xem thử', $themes);
     }
 
     public function test_the_three_pillars_link_to_pages_that_exist(): void
@@ -53,8 +138,8 @@ class HomePageTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $prices = $this->section($html, 'bang-gia');
 
-        $this->assertStringContainsString('Hạ tầng &amp; Bảo trì định kỳ', $prices);
-        $this->assertStringContainsString('Thiết kế Website &amp; WaaS', $prices);
+        $this->assertStringContainsString('Bảo trì hằng tháng', $prices);
+        $this->assertStringContainsString('Làm và thuê website', $prices);
         foreach (['600.000đ', '1.200.000đ', '2.500.000đ', '3.000.000đ', '10.000.000đ', '22.000.000đ', '1.500.000đ'] as $price) {
             $this->assertStringContainsString($price, $prices);
         }

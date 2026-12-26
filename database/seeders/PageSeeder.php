@@ -56,10 +56,10 @@ class PageSeeder extends Seeder
     /** The heading block at the top of each page; the title and highlight together are its H1. */
     private const BANNERS = [
         'home' => [
-            'banner_eyebrow' => 'Đối tác Kỹ thuật Website và Hạ tầng Doanh nghiệp tại Bắc Ninh',
+            'banner_eyebrow' => 'Web làm xong vẫn có người lo',
             'banner_title' => 'Thiết kế website tại Bắc Ninh cho doanh nghiệp, vận hành trọn gói',
             'banner_highlight' => null,
-            'banner_subtitle' => 'Không dừng lại ở việc làm xong rồi bàn giao. Chúng tôi xây dựng website chuẩn SEO kỹ thuật, tốc độ tải nhanh và đồng hành quản trị hạ tầng, bảo trì định kỳ để doanh nghiệp yên tâm khai thác khách hàng.',
+            'banner_subtitle' => 'Website đẹp, mở nhanh, làm đúng chuẩn Google. Bàn giao rồi chúng tôi vẫn lo tiếp: sao lưu, sửa lỗi, cập nhật nội dung, để anh chị yên tâm bán hàng.',
         ],
         'services' => [
             'banner_eyebrow' => 'Dịch vụ WebApp Bắc Ninh',

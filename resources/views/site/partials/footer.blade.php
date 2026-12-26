@@ -4,11 +4,12 @@
         <div class="row gy-4 site-footer__grid">
             <div class="col-lg-3 col-md-6">
                 @include('site.partials.brand')
-                <p class="site-footer__about">Đồng hành cùng doanh nghiệp trong hành trình chuyển đổi số với những giải pháp website, phần mềm và vận hành hiệu quả.</p>
+                <p class="site-footer__about">Làm website, phần mềm và trông web giúp doanh nghiệp tại Bắc Ninh. Cần gì anh chị cứ gọi.</p>
+                <a class="site-footer__call" href="tel:{{ site_config('phone_href') }}">{{ site_config('phone') }}</a>
                 @if ($socialChannels['footer'] !== [])
                     <div class="site-footer__social">
                         @foreach ($socialChannels['footer'] as $channel)
-                            <a href="{{ $channel['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $channel['label'] }}" title="{{ $channel['label'] }}"><x-icon :name="$channel['icon']" /></a>
+                            <a class="site-footer__{{ $channel['key'] }}" href="{{ $channel['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $channel['label'] }}" title="{{ $channel['label'] }}"><x-icon :name="$channel['icon']" /></a>
                         @endforeach
                     </div>
                 @endif

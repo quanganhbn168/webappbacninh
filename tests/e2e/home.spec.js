@@ -68,5 +68,51 @@ for (const [name, viewport] of Object.entries(viewports)) {
 
             await expect(form.locator('[data-lead-status]')).toContainText('Cảm ơn');
         });
+
+        test('the websites at the top scroll, pause and change', async ({ page }) => {
+            await page.goto('/');
+
+            const showcase = page.locator('[data-showcase]');
+            const screen = showcase.locator('.showcase__browser');
+            const shift = () => screen.locator('img.is-active').evaluate((image) => new DOMMatrix(getComputedStyle(image).transform).m42);
+            await showcase.scrollIntoViewIfNeeded();
+            await expect.poll(shift, { timeout: 8000 }).toBeLessThan(-20);
+
+            await showcase.getByRole('button', { name: 'Dừng chuyển động' }).click();
+            await page.waitForTimeout(200); // the browser stops it at the next frame, not at the click
+            const stopped = await shift();
+            await page.waitForTimeout(600);
+            expect(await shift()).toBe(stopped);
+
+            await showcase.getByRole('button', { name: 'CNETPOS' }).click();
+            await expect(showcase.locator('[data-showcase-address]')).toHaveText('cnetpos.vn');
+            const shown = screen.locator('img.is-active');
+            await expect(shown).toHaveCount(1);
+            await expect(shown).toHaveAttribute('alt', /CNETPOS/);
+            expect(await shown.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+        });
     });
 }
+
+test('visitors who ask for less motion get still pages', async ({ browser }) => {
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: viewports.desktop });
+    await page.goto('/');
+    await expect(page.locator('[data-showcase]')).toHaveClass(/is-ready/);
+    await page.waitForTimeout(2500);
+
+    expect(await page.locator('[data-showcase] img').evaluateAll((images) => images.flatMap((image) => image.getAnimations()).length)).toBe(0);
+    await expect(page.locator('[data-showcase-pause]')).toBeHidden();
+    await page.close();
+});
+
+test('on a phone the contact buttons make way for the pictures, then come back', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: viewports.mobile });
+    await page.goto('/');
+    const buttons = page.locator('.floating-actions');
+
+    await page.locator('.showcase__stage').evaluate((stage) => stage.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(buttons).toBeHidden();
+    await page.locator('section#noi-dau').evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(buttons).toBeVisible();
+    await page.close();
+});

@@ -20,7 +20,7 @@ git-branch globe graduation-cap grid-2x2 hand-coins handshake hard-drive headpho
 hotel house image images info key-round landmark languages laptop layers layout-dashboard layout-grid
 layout-template leaf lightbulb link list list-checks list-ordered loader-circle lock log-in log-out luggage mail map map-pin maximize megaphone
 menu message-circle message-circle-more messages-square minimize minus monitor monitor-smartphone moon mouse-pointer-click
-network newspaper package package-open palette panels-top-left paperclip pen-tool pencil pencil-ruler percent
+network newspaper package package-open palette panels-top-left paperclip pause pen-tool pencil pencil-ruler percent
 phone phone-call pie-chart plane play plug plus puzzle qr-code quote receipt refresh-cw repeat rocket rotate-ccw rotate-cw
 route scale school search search-check send server settings settings-2 share-2 shield shield-check shield-user shirt shuffle
 shopping-bag shopping-cart smartphone sofa sparkles sprout square-pen star stethoscope store sun tablet tag tags

@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero eyebrow="Kiến thức" :title="$category->name" :lead="$category->description" :image="$category->image ? app(\App\Domain\Media\Actions\BuildResponsiveImage::class)->execute($category->image, [480, 800, 1200]) : null" :image-alt="$category->name" class="page-hero--compact" />
+    <x-hero eyebrow="Kiến thức" :title="$category->name" :lead="$category->description" :image="$category->image ? app(\App\Domain\Media\Actions\BuildResponsiveImage::class)->execute($category->image, [480, 800, 1200]) : null" :image-alt="$category->name" object="sach" class="page-hero--compact" />
 
     <section class="section">
         <div class="container">
@@ -9,7 +9,7 @@
             @if ($posts->isEmpty())
                 <p class="empty-state">Danh mục này chưa có bài viết.</p>
             @else
-                <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+                <div class="row g-4 gy-5 row-cols-1 row-cols-md-2 row-cols-lg-3">
                     @foreach ($posts as $post)
                         <div class="col"><x-card.post :post="$post" heading="h2" /></div>
                     @endforeach
@@ -19,5 +19,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Cần tư vấn cho website của bạn?" text="Trao đổi với WebApp Bắc Ninh để nhận đề xuất phù hợp với doanh nghiệp." />
+    <x-cta-banner title="Đọc xong muốn hỏi về web của mình?" text="Gửi địa chỉ web, chúng tôi xem giúp và chỉ ra phần nên sửa trước." />
 @endsection

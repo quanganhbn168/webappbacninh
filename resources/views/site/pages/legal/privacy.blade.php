@@ -3,7 +3,7 @@
 @section('content')
     <x-legal-document
         notice="Website chỉ thu thập thông tin do khách hàng chủ động gửi qua biểu mẫu, điện thoại, email hoặc các kênh liên hệ được công bố."
-        icon="shield-check"
+        object="khien"
         updated="2026-07-11"
         :sections="[
             ['heading' => '1. Thông tin được tiếp nhận', 'content' => 'Tùy từng biểu mẫu hoặc nội dung trao đổi, WebApp Bắc Ninh có thể tiếp nhận các thông tin sau:', 'items' => ['Họ tên, số điện thoại, email và tên doanh nghiệp.', 'Lĩnh vực hoạt động, nhu cầu thiết kế website hoặc sử dụng dịch vụ.', 'Mức ngân sách, thời gian triển khai và nội dung khách hàng tự nguyện cung cấp.', 'Thông tin kỹ thuật cơ bản như trang gửi biểu mẫu, nguồn truy cập hoặc mã chiến dịch khi được cấu hình.']],

@@ -4,18 +4,12 @@
     'sme' => ['route' => 'tools.tax.sme', 'icon' => 'building-2', 'title' => 'Tính thuế Doanh nghiệp', 'text' => 'TNDN 15%/17%/20%, miễn 3 năm đầu'],
 ])
 <section class="mt-5" aria-labelledby="tax-links-title">
-    <h2 class="h5 fw-bold mb-3" id="tax-links-title"><x-icon name="calculator" class="text-primary me-2" />Công cụ tính thuế khác</h2>
+    <h2 class="h5 fw-bold mb-3" id="tax-links-title">Công cụ tính thuế khác</h2>
     <div class="row g-4">
         @foreach ($taxTools as $key => $tool)
             @continue($key === $current)
             <div class="col-md-6">
-                <a href="{{ route($tool['route']) }}" class="feature-card feature-card--link feature-card--row align-items-center">
-                    <span class="icon-tile"><x-icon :name="$tool['icon']" /></span>
-                    <span>
-                        <span class="d-block fw-bold text-dark">{{ $tool['title'] }}</span>
-                        <small class="text-secondary">{{ $tool['text'] }}</small>
-                    </span>
-                </a>
+                <x-feature-card :icon="$tool['icon']" :title="$tool['title']" :text="$tool['text']" :href="route($tool['route'])" class="feature-card--row" />
             </div>
         @endforeach
     </div>

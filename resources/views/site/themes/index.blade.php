@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero variant="catalog" />
+    <x-hero object="con-lan" class="page-hero--compact" />
 
     <div data-theme-library>
         <section class="section theme-library" id="kho">
@@ -60,12 +60,12 @@
                 </div>
                 <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3" data-theme-list aria-live="polite">
                     @foreach ($themes as $theme)
-                        <div class="col" data-theme-card-wrapper><x-card.theme :theme="$theme" /></div>
+                        <div class="col" data-theme-card-wrapper><x-card.theme :theme="$theme" :first="$loop->first" /></div>
                     @endforeach
                 </div>
                 <div class="empty-state" data-theme-empty hidden>
                     <h3>Chưa có mẫu phù hợp</h3>
-                    <p>Hãy bỏ bớt bộ lọc hoặc gửi nhu cầu để WebApp Bắc Ninh tư vấn mẫu gần nhất.</p>
+                    <p>Anh chị bỏ bớt bộ lọc, hoặc nhắn việc cần làm để chúng tôi tìm mẫu gần nhất.</p>
                     <button class="btn btn-primary" type="button" data-theme-reset>Đặt lại bộ lọc</button>
                 </div>
                 <nav class="mt-4" aria-label="Phân trang kho giao diện"><ul class="pagination justify-content-center flex-wrap gap-1" data-theme-pager></ul></nav>
@@ -76,7 +76,7 @@
     @if ($industries->isNotEmpty())
         <section class="section section--soft">
             <div class="container">
-                <x-section-head eyebrow="Theo ngành" title="Mẫu website theo lĩnh vực kinh doanh" />
+                <x-section-head title="Tìm theo ngành của anh chị" />
                 <x-industry-links :industries="$industries" />
             </div>
         </section>
@@ -84,19 +84,20 @@
 
     <section class="section">
         <div class="container">
-            <div class="note-box">
-                <span class="icon-tile icon-tile--lg"><x-icon name="pencil-ruler" /></span>
-                <div>
-                    <p class="eyebrow mb-1">Không phải mẫu đóng khung</p>
-                    <h2 class="h3">Mỗi giao diện đều được tùy chỉnh theo nhận diện và nội dung của doanh nghiệp.</h2>
-                    <p class="mb-0 text-muted">Kho giao diện chỉ giúp rút ngắn thời gian chọn phong cách. Website bàn giao vẫn được thay logo, màu sắc, hình ảnh, bố cục nội dung, danh mục và chức năng phù hợp với dự án thực tế.</p>
-                </div>
-                <a class="btn btn-primary" href="#tu-van-mau">Trao đổi nhu cầu</a>
+            <x-section-head title="Chọn mẫu rồi vẫn đổi được" lead="Mẫu giúp anh chị chọn nhanh kiểu mình thích. Web bàn giao là web của riêng anh chị." />
+            <div class="row g-4 row-cols-1 row-cols-md-3">
+                @foreach ([
+                    ['palette', 'Đổi logo, màu và ảnh', 'Dùng đúng bộ nhận diện và ảnh thật của công ty.'],
+                    ['layers', 'Đổi trang và bố cục', 'Thêm, bớt, xếp lại các phần theo thứ anh chị bán.'],
+                    ['puzzle', 'Thêm chức năng', 'Đặt lịch, báo giá, bán hàng, nối với phần mềm đang dùng.'],
+                ] as [$icon, $title, $text])
+                    <div class="col"><x-feature-card :icon="$icon" :title="$title" :text="$text" /></div>
+                @endforeach
             </div>
         </div>
     </section>
 
-    <x-lead-section id="tu-van-mau" eyebrow="Nhận tư vấn mẫu" title="Gửi mã giao diện hoặc mô tả phong cách anh/chị thích."
-        text="Chúng tôi sẽ kiểm tra nhu cầu, đề xuất mẫu phù hợp và báo chi phí tùy chỉnh theo nội dung, tính năng và tiến độ. Không bắt buộc dùng nguyên mẫu, có thể kết hợp nhiều bố cục."
+    <x-lead-section id="tu-van-mau" title="Ưng mẫu nào, gửi mã cho chúng tôi."
+        text="Chưa thấy mẫu ưng thì gửi một web anh chị thích, hoặc tả kiểu mình muốn. Chúng tôi tìm mẫu gần nhất và báo giá phần cần đổi."
         need="Tư vấn mẫu giao diện" />
 @endsection

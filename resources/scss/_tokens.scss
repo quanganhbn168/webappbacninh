@@ -1,57 +1,51 @@
-// WebApp Bắc Ninh design tokens: the only place colours, radii, shadows and fonts are defined.
-// _bootstrap.scss feeds them to Bootstrap; the site and basic stylesheets read them directly.
+// WebApp Bắc Ninh design tokens: colours, radii, shadows and fonts. _bootstrap.scss feeds them to
+// Bootstrap. The public site loads _night.scss first, and its values win over these defaults;
+// the sale landing pages (scss/landing) read this brown set as it is.
 
 // Gold
-$gold-50: #fff8ea;
-$gold-100: #fff2d8;
-$gold-200: #ffe1a3;
-$gold: #ffac00;
-$gold-600: #ed9900;
-$gold-700: #b86e00; // icons and large text on white (3:1)
-$gold-800: #985e00; // body-size text and links on white (4.5:1)
-$gold-900: #6f4400; // link hover
+$gold-50: #fff8ea !default;
+$gold-100: #fff2d8 !default;
+$gold-200: #ffe1a3 !default;
+$gold: #ffac00 !default;
+$gold-600: #ed9900 !default;
+$gold-700: #b86e00 !default; // icons and large text on white (3:1)
+$gold-800: #985e00 !default; // body-size text and links on white (4.5:1)
+$gold-900: #6f4400 !default; // link hover
 
 // Browns
-$ink: #342219; // headings, dark buttons
-$on-gold: #261c0e; // text on a gold background
-$brown: #3a2418; // dark sections
-$brown-2: #56361f;
-$on-dark: #eadbd0; // text on brown
-$on-dark-muted: #cdb9aa;
-$note: #6e5846; // handwritten notes
-
-// Night: the home page and the footer, the same colours as landingpage.webappbacninh.vn
-$night: #071519;
-$night-line: rgba(#fff, .14);
-$night-text: #b9c7c9;
+$ink: #342219 !default; // headings, dark buttons
+$on-gold: #261c0e !default; // text on a gold background
+$brown: #3a2418 !default; // dark sections
+$brown-2: #56361f !default;
+$on-dark: #eadbd0 !default; // text on a dark section
+$on-dark-muted: #cdb9aa !default;
 
 // Neutrals
-$text: #242a31;
-$text-soft: #4c4843;
-$muted: #6b7079;
-$cream: #fcf7ef;
-$paper: #fbfaf8;
-$sand: #f4efe8; // image placeholders, neutral tags
-$border: #eeeae5;
-$border-strong: #cbbcb0;
+$text: #242a31 !default;
+$text-soft: #4c4843 !default;
+$muted: #6b7079 !default;
+$cream: #fcf7ef !default;
+$paper: #fbfaf8 !default;
+$sand: #f4efe8 !default; // image placeholders, neutral tags
+$border: #eeeae5 !default;
+$border-strong: #cbbcb0 !default;
 
 // States and channels
-$green: #1e8a55;
-$red: #d83b32;
-$blue: #086bd8;
+$green: #1e8a55 !default;
+$red: #d83b32 !default;
+$blue: #086bd8 !default;
 
-$radius-sm: .43rem;
-$radius: .65rem;
-$radius-lg: 1rem;
+$radius-sm: .43rem !default;
+$radius: .65rem !default;
+$radius-lg: 1rem !default;
 
-$shadow-sm: 0 .18rem .8rem rgba(#352213, .05);
-$shadow: 0 .6rem 1.8rem rgba(#352213, .1);
-$shadow-lg: 0 1rem 3rem rgba(#321e0a, .14);
+$shadow-sm: 0 .18rem .8rem rgba(#352213, .05) !default;
+$shadow: 0 .6rem 1.8rem rgba(#352213, .1) !default;
+$shadow-lg: 0 1rem 3rem rgba(#321e0a, .14) !default;
 
-$section-space: clamp(3rem, 6vw, 4.5rem);
-$header-height: 4.25rem;
-$header-height-sm: 3.75rem;
+$section-space: clamp(3rem, 6vw, 4.5rem) !default;
+$header-height: 4.25rem !default;
+$header-height-sm: 3.75rem !default;
 
-$font-sans: 'Roboto Variable', Arial, sans-serif;
-$font-hand: 'Dancing Script Variable', cursive;
-$transition: .18s ease;
+$font-sans: 'Roboto Variable', Arial, sans-serif !default;
+$transition: .18s ease !default;

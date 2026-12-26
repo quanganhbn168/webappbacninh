@@ -4,7 +4,7 @@
     the first site also its first screen: {key}-top.webp, {key}-top-640.webp and {key}-top-phone.webp.
     Only those first screens are downloaded with the page; the script asks for the long pictures later.
 --}}
-@props(['sites'])
+@props(['sites' => \App\Domain\Site\Showcase::SITES])
 @php($top = asset('images/showcase/'.$sites[0]['key'].'-top'))
 <div {{ $attributes->class('showcase') }} data-showcase role="group" aria-label="Website chúng tôi đã làm">
     <div class="showcase__stage">

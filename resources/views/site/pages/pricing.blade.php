@@ -1,23 +1,15 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero
-        :image="asset('images/prices-hero.webp')" image-alt="Bảng điều khiển doanh thu trên laptop">
+    <x-hero object="the-gia">
         <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Nhận báo giá theo yêu cầu <x-icon name="arrow-right" /></button>
-        <x-slot:after>
-            <x-trust-row :items="[
-                ['icon' => 'database', 'title' => 'Chi phí rõ ràng', 'text' => 'Công khai, minh bạch'],
-                ['icon' => 'file-text', 'title' => 'Báo giá chi tiết', 'text' => 'Tư vấn cụ thể theo nhu cầu'],
-                ['icon' => 'settings', 'title' => 'Tùy chỉnh linh hoạt', 'text' => 'Phù hợp quy mô và ngân sách'],
-                ['icon' => 'headset', 'title' => 'Hỗ trợ lâu dài', 'text' => 'Đồng hành trong quá trình sử dụng'],
-            ]" />
-        </x-slot:after>
+        <a class="btn btn-outline-light" href="#bang-gia">Xem các gói</a>
     </x-hero>
 
     @if ($tabs->isNotEmpty())
-        <section class="section" id="bang-gia">
+        <section class="section section--soft" id="bang-gia">
             <div class="container">
-                <x-section-head title="Chi phí dịch vụ" lead="Lựa chọn gói phù hợp với nhu cầu và định hướng phát triển của bạn." />
+                <x-section-head title="Chọn việc anh chị cần" />
                 <div class="chip-list mb-4 nav" role="tablist">
                     @foreach ($tabs as $group)
                         <button @class(['chip', 'active' => $loop->first]) type="button" role="tab" id="tab-{{ $group->slug }}" data-bs-toggle="tab" data-bs-target="#plans-{{ $group->slug }}" aria-controls="plans-{{ $group->slug }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $group->name }}</button>
@@ -26,15 +18,15 @@
                 <div class="tab-content">
                     @foreach ($tabs as $group)
                         <div @class(['tab-pane', 'fade', 'show active' => $loop->first]) id="plans-{{ $group->slug }}" role="tabpanel" aria-labelledby="tab-{{ $group->slug }}" tabindex="0">
-                            <div class="row g-4 pt-2 row-cols-1 row-cols-sm-2 row-cols-xl-4 justify-content-center">
-                                @foreach ($plans[$group->slug] as $plan)
-                                    <div class="col"><x-card.price :plan="$plan" /></div>
-                                @endforeach
-                            </div>
+                            <x-plans :plans="$plans[$group->slug]" />
+                            {{-- The landing page that sells this group, when the admin has one switched on. --}}
+                            @if ($landing = $landings->get($group->slug))
+                                <p class="mt-4 mb-0"><a class="link-arrow" href="{{ $landing->url() }}">Xem mẫu và cách làm: {{ $landing->name }}<x-icon name="arrow-right" /></a></p>
+                            @endif
                         </div>
                     @endforeach
                 </div>
-                <p class="small text-muted text-center mt-4 mb-0">Lưu ý: Giá trên là giá tham khảo. Giá thực tế, phạm vi và thuế được xác nhận trong báo giá chính thức.</p>
+                <p class="small text-muted mt-4 mb-0">Đây là giá để tính trước. Giá thực tế, phần việc và thuế được ghi trong báo giá chính thức.</p>
             </div>
         </section>
     @endif
@@ -42,26 +34,26 @@
     {{-- The three kinds of website somebody buys; renting one is a way to pay, not a fourth kind. --}}
     @php($websitePlans = $plans->get('website', collect())->take(3)->values())
     @if ($websitePlans->count() === 3)
-        <section class="section section--soft">
+        <section class="section">
             <div class="container">
-                <x-section-head title="So sánh nhanh các gói Website" lead="Bảng so sánh giúp bạn dễ dàng lựa chọn gói dịch vụ phù hợp nhất." />
+                <x-section-head title="Ba loại website khác nhau ở đâu?" />
                 @php($yes = true)
                 @php($rows = [
+                    ['Hợp với', ['Chạy quảng cáo', 'Doanh nghiệp vừa và nhỏ', 'Nghiệp vụ riêng']],
                     ['Thiết kế theo yêu cầu', ['Theo gói', $yes, $yes]],
-                    ['Chuẩn Responsive (mọi thiết bị)', [$yes, $yes, $yes]],
-                    ['Tích hợp form liên hệ', [$yes, $yes, $yes]],
+                    ['Xem tốt trên điện thoại', [$yes, $yes, $yes]],
+                    ['Form nhận khách', [$yes, $yes, $yes]],
                     ['Chuẩn SEO cơ bản', [$yes, $yes, $yes]],
                     ['Tính năng nâng cao', ['—', 'Theo gói', $yes]],
-                    ['Tích hợp API / Phần mềm', ['—', '—', $yes]],
+                    ['Nối với phần mềm khác', ['—', '—', $yes]],
                     ['Bảo mật nâng cao', ['—', '—', $yes]],
                     ['Hỗ trợ kỹ thuật', ['Theo hợp đồng', '12 tháng', 'Theo hợp đồng']],
-                    ['Phù hợp với', ['Chiến dịch quảng cáo', 'Doanh nghiệp vừa', 'Nghiệp vụ riêng / WebApp']],
                 ])
-                <div class="table-responsive rounded-3 border">
+                <div class="table-responsive">
                     <table class="table compare-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="text-start">Tính năng / Gói dịch vụ</th>
+                                <th scope="col"><span class="visually-hidden">Nội dung</span></th>
                                 @foreach ($websitePlans as $plan)<th scope="col">{{ $plan->name }}</th>@endforeach
                             </tr>
                         </thead>
@@ -86,39 +78,34 @@
     @endif
 
     @if ($plans->has('addon'))
-        <section class="section">
-            <div class="container">
-                <x-section-head title="Dịch vụ bổ sung" lead="Các dịch vụ đi kèm giúp website vận hành ổn định, hiệu quả và an toàn." />
-                <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($plans['addon'] as $addon)
-                        <div class="col">
-                            <article class="addon-card">
-                                <span class="icon-tile"><x-icon :name="$addon->icon ?: 'layers'" /></span>
-                                <h3>{{ $addon->name }}</h3>
-                                <strong>{{ $addon->priceText() }}</strong>
-                                @if ($addon->summary)<p>{{ $addon->summary }}</p>@endif
-                                <button class="btn btn-link" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">{{ $addon->cta_label ?: 'Nhận tư vấn' }} <x-icon name="arrow-right" /></button>
-                            </article>
-                        </div>
-                    @endforeach
+        <section class="section section--soft">
+            <div class="container side-by-side">
+                <div class="side-by-side__head">
+                    <h2>Mua thêm khi cần</h2>
+                    <p class="lead-text">Có web rồi thì thêm máy chủ, tên miền, người trông web hoặc phần mềm riêng.</p>
                 </div>
+                <ul class="price-lines">
+                    @foreach ($plans['addon'] as $addon)
+                        <li><x-price-line :icon="$addon->icon ?: 'layers'" :title="$addon->name" :text="$addon->summary" :price="$addon->priceText()" /></li>
+                    @endforeach
+                </ul>
             </div>
         </section>
     @endif
 
-    <section class="section section--soft">
+    <section class="section section--dark">
         <div class="container">
-            <x-section-head title="Quy trình báo giá & triển khai" lead="Quy trình minh bạch, rõ ràng, giúp bạn dễ dàng nắm bắt tiến độ." />
-            @include('site.partials.process')
+            <x-section-head title="Từ lúc hỏi giá tới lúc có web" />
+            <x-steps />
         </div>
     </section>
 
     <section class="section">
         <div class="container">
-            <x-section-head title="Câu hỏi thường gặp về chi phí" lead="Giải đáp những thắc mắc phổ biến của khách hàng." />
+            <x-section-head title="Câu hỏi về chi phí" />
             <x-faq :items="\App\Http\Controllers\Frontend\PageController::PRICING_FAQS" />
         </div>
     </section>
 
-    <x-cta-banner title="Bạn cần một báo giá đúng với nhu cầu?" text="Chúng tôi luôn sẵn sàng tư vấn và đồng hành cùng doanh nghiệp của bạn." need="Nhận báo giá" />
+    <x-cta-banner title="Muốn biết đúng giá cho việc của mình?" text="Kể việc cần làm, chúng tôi gửi báo giá ghi rõ từng phần." button="Nhận báo giá" />
 @endsection

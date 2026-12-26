@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Domain\Site\Showcase;
 use App\Models\Post;
 use App\Models\PricingPlan;
 use App\Models\Project;
@@ -20,14 +21,6 @@ class HomeController extends FrontendController
         'Thương mại – Dịch vụ' => ['thuong-mai', 'dich-vu', 'dien-gia-dung'],
     ];
 
-    /** Websites running at the top of the page; "key" names their pictures in public/images/showcase. */
-    private const SHOWCASE = [
-        ['key' => 'hgtrip', 'name' => 'HG Trip', 'address' => 'hgtrip.vn'],
-        ['key' => 'camkhetravel', 'name' => 'CamKheTravel', 'address' => 'camkhetravel.vn'],
-        ['key' => 'cnetpos', 'name' => 'CNETPOS', 'address' => 'cnetpos.vn'],
-        ['key' => 'cam-khe-xanh', 'name' => 'Cẩm Khê Xanh', 'address' => 'xeghepcamkhexanh.com'],
-    ];
-
     private const PROJECTS = 3;
 
     public function __invoke(): View
@@ -37,7 +30,6 @@ class HomeController extends FrontendController
 
         return $this->sitePage('home', 'site.home', [
             'bodyClass' => 'page-home',
-            'showcaseSites' => self::SHOWCASE,
             'b2bService' => Service::query()->where('slug', 'website-doanh-nghiep')->firstOrFail(),
             'waasService' => Service::query()->where('slug', 'thue-website-tron-goi')->firstOrFail(),
             'projects' => $this->projects(),
@@ -61,7 +53,7 @@ class HomeController extends FrontendController
     private function projects(): Collection
     {
         $projects = Project::query()->forCatalog()->get();
-        $shown = array_column(self::SHOWCASE, 'address');
+        $shown = array_column(Showcase::SITES, 'address');
         $others = $projects->reject(fn (Project $project): bool => in_array(
             preg_replace('/^www\./', '',(string) parse_url((string) $project->link, PHP_URL_HOST)), $shown, true,
         ));

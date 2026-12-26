@@ -1,33 +1,25 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero
-        :image="asset('images/news-hero.webp')" image-alt="Bài viết kiến thức trên laptop và máy tính bảng" />
+    <x-hero object="sach" class="page-hero--compact" />
 
     @if ($featured->isNotEmpty())
         <section class="section">
             <div class="container">
-                <x-section-head title="Bài viết nổi bật" lead="Những bài viết mang đến góc nhìn thực tế và giá trị ứng dụng cho doanh nghiệp." />
-                <div class="row g-4">
-                    <div class="col-lg-6"><x-card.post :post="$featured->first()" variant="featured" /></div>
-                    <div class="col-lg-6 d-grid gap-3 align-content-start">
-                        @foreach ($featured->skip(1) as $post)
-                            <x-card.post :post="$post" variant="row" />
-                        @endforeach
-                    </div>
-                </div>
+                <x-section-head title="Nên đọc trước" />
+                <x-reads :posts="$featured" />
             </div>
         </section>
     @endif
 
     <section @class(['section', 'section--soft' => $featured->isNotEmpty()]) id="bai-viet">
         <div class="container">
-            <x-section-head :title="$search !== '' ? 'Kết quả cho “'.$search.'”' : 'Bài viết mới nhất'" lead="Cập nhật những kiến thức, xu hướng và kinh nghiệm mới nhất về website, phần mềm và chuyển đổi số." />
+            <x-section-head :title="$search !== '' ? 'Kết quả cho “'.$search.'”' : 'Bài viết mới nhất'" />
             @include('site.articles._filters')
             @if ($posts->isEmpty())
-                <p class="empty-state">Không có bài viết phù hợp. Hãy đổi từ khóa hoặc danh mục.</p>
+                <p class="empty-state">Không có bài viết phù hợp. Anh chị thử từ khác hoặc chọn danh mục khác.</p>
             @else
-                <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+                <div class="row g-4 gy-5 row-cols-1 row-cols-md-2 row-cols-lg-3">
                     @foreach ($posts as $post)
                         <div class="col"><x-card.post :post="$post" /></div>
                     @endforeach
@@ -37,5 +29,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Cần áp dụng kiến thức này cho website của bạn?" text="WebApp Bắc Ninh có thể kiểm tra hiện trạng website và đề xuất phạm vi cải thiện thực tế." need="Tư vấn cải thiện website" />
+    <x-cta-banner title="Đọc xong muốn hỏi về web của mình?" text="Gửi địa chỉ web, chúng tôi xem giúp và chỉ ra phần nên sửa trước." />
 @endsection

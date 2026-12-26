@@ -42,7 +42,7 @@ class SiteContentTest extends TestCase
         $this->get(route('pricing'))->assertOk()
             ->assertSee('data-bs-target="#plans-website"', false)
             ->assertSee('data-bs-target="#plans-hosting"', false)
-            ->assertSee('So sánh nhanh các gói Website')
+            ->assertSee('Ba loại website khác nhau ở đâu?')
             ->assertSee('"@type":"FAQPage"', false);
     }
 

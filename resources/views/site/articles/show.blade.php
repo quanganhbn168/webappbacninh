@@ -6,6 +6,7 @@
         $contents = collect($article->tableOfContents())->mapWithKeys(fn (string $heading, int $anchor): array => ['section-'.$anchor => $heading])
             ->when($faqs !== [], fn ($list) => $list->put('cau-hoi-thuong-gap', 'Câu hỏi thường gặp'))->all();
     @endphp
+    <div class="read-progress" aria-hidden="true"></div>
     <section class="section article-section">
         <div class="container article-layout">
             <article class="article-main">
@@ -112,7 +113,7 @@
     @if ($relatedItems->isNotEmpty())
         <section class="section section--soft">
             <div class="container">
-                <x-section-head eyebrow="Bài viết liên quan" title="Đọc tiếp theo chủ đề" :href="route('articles.index')" link="Xem tất cả" />
+                <x-section-head title="Đọc tiếp" :href="route('articles.index')" link="Xem tất cả" />
                 <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
                     @foreach ($relatedItems as $item)
                         {{-- No other dates on an article page, so Google reads only the article's own. --}}

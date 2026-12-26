@@ -48,6 +48,19 @@ class LandingPage extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * The page that sells each group of the price table, by the group's slug.
+     *
+     * @return Collection<string, self>
+     */
+    public static function byPlanGroup(): Collection
+    {
+        return self::query()->active()->where('template', LandingTemplate::Offer)->oldest('id')->get()
+            ->filter(fn (self $page): bool => filled($page->content['plan_group'] ?? null))
+            ->unique(fn (self $page): string => $page->content['plan_group'])
+            ->keyBy(fn (self $page): string => $page->content['plan_group']);
+    }
+
     public function url(): string
     {
         return $this->publicUrl ?? route('landing.show', $this->slug);
@@ -62,12 +75,17 @@ class LandingPage extends Model
     /**
      * The stored content laid over the template defaults, so a field added to a
      * template later still has a value on landing pages saved before it existed.
+     * A product layout falls back to its sample for a field left blank; on a page
+     * selling our own services blank means blank.
      *
      * @return array<string, mixed>
      */
     public function data(): array
     {
-        $stored = array_filter($this->content ?? [], fn (mixed $value): bool => $value !== null && $value !== '');
+        $stored = $this->content ?? [];
+        if ($this->template->isProduct()) {
+            $stored = array_filter($stored, fn (mixed $value): bool => $value !== null && $value !== '');
+        }
 
         return array_merge($this->template->defaults(), $stored);
     }

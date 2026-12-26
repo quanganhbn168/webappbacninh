@@ -23,7 +23,7 @@ class LandingPagesTable
             ->columns([
                 TextColumn::make('name')->label('Trang')->searchable()->description(fn (LandingPage $record): string => '/landing/'.$record->slug),
                 TextColumn::make('template')->label('Mẫu')->badge()->formatStateUsing(fn (LandingTemplate $state): string => Str::before($state->label(), ' (')),
-                TextColumn::make('price')->label('Giá')->state(fn (LandingPage $record): string => $record->money().'đ'),
+                TextColumn::make('price')->label('Giá')->state(fn (LandingPage $record): string => $record->template->isProduct() ? $record->money().'đ' : 'Theo Bảng giá'),
                 TextColumn::make('leads_count')->label('Liên hệ')->counts('leads')->sortable(),
                 IconColumn::make('is_active')->label('Hiển thị')->boolean(),
                 TextColumn::make('updated_at')->label('Cập nhật')->since()->sortable(),

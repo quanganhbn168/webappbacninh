@@ -22,6 +22,8 @@ final class DefaultMenus
                     ['title' => 'Hạ tầng & Bảo trì Website', 'url' => '/dich-vu/hosting-bao-tri-website', 'icon' => 'server'],
                     ['title' => 'Thiết kế Website Doanh nghiệp B2B', 'url' => '/dich-vu/website-doanh-nghiep', 'icon' => 'building-2'],
                     ['title' => 'Thuê Website trọn gói (WaaS)', 'url' => '/dich-vu/thue-website-tron-goi', 'icon' => 'cloud'],
+                    ['title' => 'Landing page cho sale', 'url' => '/landing/cho-sale', 'icon' => 'smartphone'],
+                    ['title' => 'Landing page cho nhóm sale', 'url' => '/landing/cho-nhom-sale', 'icon' => 'users'],
                 ]],
                 ['title' => 'Kho giao diện', 'url' => '/kho-giao-dien', 'is_mega' => true, 'children' => [...self::designWays(), ...self::industries()]],
                 ['title' => 'Dự án', 'url' => '/du-an'],

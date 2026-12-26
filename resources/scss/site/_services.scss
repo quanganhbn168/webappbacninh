@@ -1,11 +1,10 @@
 // A service page: the content blocks on the left, a summary that stays on screen on the right.
-
 .service-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 20rem;
     grid-template-areas: "main aside";
     align-items: start;
-    gap: clamp(2rem, 4vw, 3.5rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
 
     // On narrow screens the price and the buttons come first.
     @include media-breakpoint-down(lg) {
@@ -21,22 +20,16 @@
 .service-block {
     scroll-margin-top: calc(var(--header-height) + 1rem);
 
-    & + & { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+    & + & { margin-top: clamp(3rem, 6vw, 4.5rem); }
 
-    h2 { margin-bottom: 1.25rem; font-size: clamp(1.35rem, 1.1rem + .9vw, 1.75rem); }
-    .lead-text { margin-top: -.5rem; margin-bottom: 1.25rem; }
-}
-.service-block--box {
-    padding: 1.5rem;
-    border-radius: $radius-lg;
-    background: $gold-50;
-
-    h2 { margin-bottom: 1rem; font-size: 1.2rem; }
+    h2 { margin-bottom: 1.4rem; font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); }
+    .lead-text { margin-top: -.6rem; margin-bottom: 1.4rem; }
+    .line-list + .chip-list, .line-list + .check-list { margin-top: 1.5rem; }
 }
 .service-block__image {
     width: 100%;
     margin-bottom: 1.25rem;
-    border-radius: $radius;
+    border-radius: $radius-lg;
     aspect-ratio: 16 / 7;
     object-fit: cover;
 }
@@ -49,107 +42,82 @@
     @include media-breakpoint-down(lg) { position: static; }
 }
 .service-aside__card {
-    @include surface($radius: $radius-lg);
     display: grid;
     // A long button label wraps instead of widening the card's only column.
     grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
-    padding: 1.35rem;
-    border-top: .25rem solid $gold;
+    padding: 1.5rem;
+    border-radius: $radius-xl;
+    background: $night;
+    color: $night-text;
+    box-shadow: $shadow-lg;
 
     .btn { white-space: normal; }
+    :focus-visible { outline-color: $gold; }
 }
 .service-aside__facts {
     display: grid;
-    gap: .75rem;
-    margin: 0 0 .25rem;
+    gap: .9rem;
+    margin: 0 0 .5rem;
 
-    dt { color: $muted; font-size: .8rem; font-weight: 400; }
-    dd { margin: 0; color: $ink; font-size: 1.15rem; font-weight: 800; }
+    dt { font-size: .88rem; font-weight: 400; }
+    dd { margin: 0; color: #fff; font-size: 1.1rem; font-weight: 700; }
+    > :first-child dd { color: $gold; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
 }
 .service-aside__contacts {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem;
 
-    .btn { flex: 1 1 auto; padding-inline: .6rem; font-size: .88rem; }
+    .btn { flex: 1 1 auto; padding-inline: .6rem; font-size: .9rem; }
 }
 .service-aside__nav {
     display: grid;
     margin-top: 1.25rem;
-    border-left: 2px solid $gold-100;
+    border-left: 2px solid $border-strong;
 
-    a { padding: .35rem 0 .35rem 1rem; color: $muted; font-size: .9rem; }
+    a { padding: .35rem 0 .35rem 1rem; color: $text-soft; font-size: .95rem; }
     a:hover { color: $gold-800; }
 
     @include media-breakpoint-down(lg) { display: none; }
 }
 
-// Short scope items as tags.
-.chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-        @include surface($shadow: false);
-        display: inline-flex;
-        align-items: center;
-        gap: .45rem;
-        padding: .55rem .95rem;
-        font-weight: 600;
-        font-size: .92rem;
-    }
-    .icon { width: 1rem; height: 1rem; color: $gold-600; }
-}
-
-// Steps joined by a line.
+// Steps one under the other, joined by a line.
 .timeline {
     margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: step;
 
     li {
         position: relative;
-        padding: 0 0 1.5rem 3.5rem;
-        counter-increment: step;
+        padding: 0 0 1.75rem 2.25rem;
     }
     li::before {
-        content: counter(step, decimal-leading-zero);
+        content: "";
         position: absolute;
-        top: 0;
-        left: 0;
         z-index: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.4rem;
-        height: 2.4rem;
+        top: .3rem;
+        left: 0;
+        width: 1rem;
+        height: 1rem;
         border-radius: 50%;
         background: $gold;
-        color: $on-gold;
-        font-size: .85rem;
-        font-weight: 800;
+        box-shadow: 0 0 0 .3rem rgba($gold, .22);
     }
     li:not(:last-child)::after {
         content: "";
         position: absolute;
-        top: 2.4rem;
-        bottom: 0;
-        left: calc(1.2rem - 1px);
-        border-left: 2px solid $gold-200;
+        top: .5rem;
+        bottom: -.3rem;
+        left: calc(.5rem - 1px);
+        border-left: 2px solid $border-strong;
     }
     li:last-child { padding-bottom: 0; }
-    h3 { margin: 0 0 .25rem; padding-top: .55rem; font-size: 1.02rem; }
-    p { margin: 0; color: $muted; font-size: .92rem; }
-}
+    h3 { margin: 0 0 .25rem; font-size: 1.12rem; }
+    p { margin: 0; color: $text-soft; }
 
-.info-list--grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @include media-breakpoint-down(md) { grid-template-columns: minmax(0, 1fr); }
+    .section--dark & {
+        p { color: $night-text; }
+        li:not(:last-child)::after { border-color: rgba(#fff, .28); }
+    }
 }

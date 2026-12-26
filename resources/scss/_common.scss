@@ -26,11 +26,11 @@
     to { transform: rotate(360deg); }
 }
 
-// Brown result/summary panel: tool results, order summary, SePay QR.
+// Dark result/summary panel: tool results, order summary, SePay QR.
 .panel-dark {
     padding: 1.75rem;
     border-radius: $radius-lg;
-    background: linear-gradient(135deg, $brown, $brown-2);
+    background: linear-gradient(135deg, $night, $night-2);
     color: #fff;
 
     :is(h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4) {

@@ -120,7 +120,7 @@ class TemplateForm
         $uses = fn (LandingTemplate $layout): Closure => fn (Get $get): bool => in_array($get('../demo_layout'), [$layout, $layout->value], true);
 
         return Section::make('Demo')->schema([
-            Select::make('demo_layout')->label('Bố cục demo có sẵn')->options(LandingTemplate::options())->native(false)->live()
+            Select::make('demo_layout')->label('Bố cục demo có sẵn')->options(LandingTemplate::demoOptions())->native(false)->live()
                 ->visible($offersLayout)->placeholder('Không dùng')
                 ->helperText('Chọn để demo chạy ngay trên website này và sửa nội dung bên dưới. Đổi bố cục sẽ thay nội dung bằng bản mẫu của bố cục mới.')
                 ->afterStateUpdated(function (mixed $state, Set $set): void {

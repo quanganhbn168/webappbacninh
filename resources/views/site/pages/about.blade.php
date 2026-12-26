@@ -1,83 +1,35 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero
-        :image="asset('images/about-bacninh.webp')" image-alt="Đội ngũ WebApp Bắc Ninh">
+    <x-hero object="mam-cay">
         <a class="btn btn-primary" href="{{ route('projects.index') }}">Xem dự án <x-icon name="arrow-right" /></a>
-        <button class="btn btn-outline-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Trao đổi nhu cầu</button>
+        <button class="btn btn-outline-light" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Trao đổi với chúng tôi</button>
     </x-hero>
 
     <section class="section">
-        <div class="container">
-            <div class="row g-4 g-lg-5 align-items-center">
-                <div class="col-lg-5">
-                    <p class="eyebrow">Định vị</p>
-                    <h2>Bắt đầu bằng website. Tiếp tục bằng vận hành lâu dài.</h2>
-                    <p class="lead-text mt-3 mb-0">Website là bước đầu dễ hiểu nhất để doanh nghiệp hiện diện trên môi trường số. Sau bàn giao, WebApp Bắc Ninh tiếp tục hỗ trợ hosting, bảo trì, đăng bài, SEO, nội dung Facebook và nâng cấp chức năng.</p>
-                </div>
-                <div class="col-lg-7">
-                    <div class="row g-3 row-cols-1 row-cols-sm-2">
-                        @foreach ([
-                            ['Website là nền tảng', 'Website doanh nghiệp, bán hàng, landing page, website theo ngành và làm lại website cũ.'],
-                            ['Vận hành để website luôn hiệu quả', 'Hosting, bảo trì, quản trị, nội dung và SEO theo tháng hoặc theo năm.'],
-                            ['Đồng hành cùng Agency', 'Gia công website, white-label, nhận module và bảo trì hệ thống cho đối tác.'],
-                            ['Phần mềm khi bài toán đủ rõ', 'CRM, quy trình, booking, tích hợp và hệ thống theo nghiệp vụ riêng.'],
-                        ] as [$title, $text])
-                            <div class="col"><x-feature-card :number="str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT)" :title="$title" :text="$text" /></div>
-                        @endforeach
-                    </div>
-                </div>
+        <div class="container side-by-side">
+            <div class="side-by-side__head">
+                <h2>Làm web xong, chúng tôi vẫn ở đây.</h2>
+                <p class="lead-text">Nhiều nơi bàn giao xong là hết việc. Chúng tôi nhận cả phần sau đó: máy chủ, sao lưu, đăng bài, sửa lỗi và làm thêm khi anh chị cần.</p>
             </div>
+            <x-line-list :items="[
+                ['Làm website', 'Web công ty, web bán hàng, landing page, web theo ngành và làm lại web cũ.', 'app-window'],
+                ['Trông web', 'Máy chủ, bảo trì, đăng bài, làm nội dung và SEO, tính theo tháng hoặc theo năm.', 'shield-check'],
+                ['Làm cùng agency', 'Nhận phần web dưới tên của đối tác, làm từng phần hoặc trông hệ thống đang chạy.', 'handshake'],
+                ['Viết phần mềm riêng', 'Quản lý khách hàng, đặt lịch, quy trình nội bộ, nối các phần mềm đang dùng với nhau.', 'cog'],
+            ]" />
         </div>
     </section>
 
     <section class="section section--soft">
         <div class="container">
-            <x-section-head eyebrow="Nguyên tắc làm việc" title="Không làm phức tạp hơn nhu cầu thực tế" center />
-            <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+            <x-section-head title="Bốn điều chúng tôi giữ khi làm việc" />
+            <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
                 @foreach ([
-                    ['target', 'Đúng mục tiêu', 'Chốt website dùng để làm gì trước khi bàn đến hiệu ứng và chức năng.'],
-                    ['file-check', 'Rõ phạm vi', 'Đầu việc, dữ liệu, tiến độ và nghiệm thu được thống nhất trước.'],
-                    ['scale', 'Vừa đủ', 'Không ép doanh nghiệp mua hệ thống lớn khi chỉ cần một giải pháp gọn.'],
-                    ['headset', 'Hỗ trợ lâu dài', 'Có phương án duy trì và nâng cấp sau khi website đi vào hoạt động.'],
-                ] as [$icon, $title, $text])
-                    <div class="col"><x-feature-card :icon="$icon" :title="$title" :text="$text" /></div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="section section--dark">
-        <div class="container">
-            <div class="media-split">
-                <div class="media-split__image"><x-img :src="asset('images/project-software.webp')" sizes="(min-width: 992px) 50vw, 100vw" alt="Năng lực phát triển website và phần mềm" width="720" height="540" loading="lazy" /></div>
-                <div>
-                    <p class="eyebrow">Năng lực triển khai</p>
-                    <h2 class="mb-4">Từ giao diện đến hệ thống phía sau</h2>
-                    <div class="d-grid gap-3">
-                        @foreach ([
-                            ['pencil-ruler', 'Thiết kế giao diện', 'Responsive, rõ ràng và phù hợp thói quen người dùng Việt.'],
-                            ['code', 'Phát triển website', 'PHP, Laravel, trang quản trị, API và chức năng theo nhu cầu.'],
-                            ['search-check', 'SEO và nội dung', 'Cấu trúc kỹ thuật, trang dịch vụ, bài viết và theo dõi dữ liệu.'],
-                            ['cog', 'Tích hợp và phần mềm', 'CRM, quy trình, Zalo, thanh toán và hệ thống quản lý.'],
-                        ] as [$icon, $title, $text])
-                            <x-feature-card :icon="$icon" :title="$title" :text="$text" class="feature-card--row" />
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section">
-        <div class="container">
-            <x-section-head eyebrow="Đối tượng phục vụ" title="Ưu tiên doanh nghiệp nhỏ và vừa" lead="Những đơn vị cần một đội triển khai thực dụng, trao đổi trực tiếp và không dùng thuật ngữ để làm phức tạp vấn đề." center />
-            <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                @foreach ([
-                    ['factory', 'Doanh nghiệp sản xuất', 'Website năng lực, sản phẩm, nhà máy, chứng nhận và đa ngôn ngữ.'],
-                    ['store', 'Thương mại và dịch vụ', 'Website giới thiệu, bán hàng, nhận lead và quảng bá dịch vụ.'],
-                    ['graduation-cap', 'Giáo dục và tổ chức', 'Tuyển sinh, khóa học, thông báo, sự kiện và nội dung hoạt động.'],
-                    ['users-round', 'Agency và freelancer', 'Đối tác triển khai website, landing page và phần kỹ thuật phía sau.'],
+                    ['target', 'Hỏi mục đích trước', 'Web để làm gì, ai xem: chốt xong rồi mới bàn tới hình thức và chức năng.'],
+                    ['file-check', 'Viết ra giấy', 'Làm những gì, bao giờ xong, thế nào là đạt: thống nhất trước khi làm.'],
+                    ['scale', 'Vừa đủ', 'Việc cần gọn thì làm gọn, không ép mua hệ thống lớn.'],
+                    ['headset', 'Gọi là có người', 'Bàn giao rồi vẫn có số để gọi, có gói để trông web lâu dài.'],
                 ] as [$icon, $title, $text])
                     <div class="col"><x-feature-card :icon="$icon" :title="$title" :text="$text" /></div>
                 @endforeach
@@ -86,17 +38,24 @@
     </section>
 
     @if ($projects->isNotEmpty())
-        <section class="section section--soft">
-            <div class="container">
-                <x-section-head title="Dự án tiêu biểu" :href="route('projects.index')" link="Xem tất cả dự án" />
-                <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
-                    @foreach ($projects as $project)
-                        <div class="col"><x-card.project :project="$project" /></div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
+        <x-project-showcase :projects="$projects" title="Vài dự án chúng tôi đã làm" />
     @endif
 
-    <x-cta-banner title="Trao đổi dự án với WebApp Bắc Ninh" text="Kể cho chúng tôi nghe mục tiêu của bạn, chúng tôi sẽ đề xuất phương án vừa đủ và rõ chi phí." :secondary-href="route('projects.index')" secondary-label="Xem dự án" />
+    <section class="section">
+        <div class="container side-by-side">
+            <div class="side-by-side__head">
+                <h2>Chúng tôi hay làm cho ai?</h2>
+                <p class="lead-text">Chủ yếu là doanh nghiệp nhỏ và vừa: cần người làm được việc, nói chuyện trực tiếp, không dùng từ khó hiểu.</p>
+                <x-object name="manh-ghep" class="object mt-4 d-none d-lg-block" loading="lazy" />
+            </div>
+            <x-line-list :items="[
+                ['Doanh nghiệp sản xuất', 'Giới thiệu nhà máy, sản phẩm, chứng nhận, có nhiều thứ tiếng cho khách nước ngoài.', 'factory'],
+                ['Thương mại và dịch vụ', 'Giới thiệu, bán hàng, nhận yêu cầu của khách và quảng bá dịch vụ.', 'store'],
+                ['Giáo dục và tổ chức', 'Tuyển sinh, khóa học, thông báo, sự kiện.', 'graduation-cap'],
+                ['Agency và người làm tự do', 'Cần bên làm phần kỹ thuật phía sau cho khách của mình.', 'users-round'],
+            ]" />
+        </div>
+    </section>
+
+    <x-cta-banner title="Kể cho chúng tôi việc anh chị cần." text="Chúng tôi gợi ý cách làm vừa đủ và báo giá trước khi bắt đầu." :secondary-href="route('projects.index')" secondary-label="Xem dự án" />
 @endsection

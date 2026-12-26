@@ -1,9 +1,9 @@
 @extends('layouts.master')
 
 @section('content')
-    <x-hero />
+    <x-hero object="hop-dung-cu" class="page-hero--compact" />
 
-    <section class="section">
+    <section class="section section--soft">
         <div class="container">
             <h2 class="visually-hidden">Danh sách công cụ</h2>
             @if ($tools->isEmpty())
@@ -14,7 +14,6 @@
                         <div class="col">
                             <x-feature-card :icon="$tool->icon ?: 'wrench'" :title="$tool->name" :text="$tool->description" :href="url($tool->link)" class="position-relative">
                                 @if ($tool->badge)<span class="tag tag--gold position-absolute top-0 end-0 m-3">{{ $tool->badge }}</span>@endif
-                                <span class="link-arrow mt-3">Dùng ngay <x-icon name="arrow-right" /></span>
                             </x-feature-card>
                         </div>
                     @endforeach
@@ -23,5 +22,5 @@
         </div>
     </section>
 
-    <x-cta-banner title="Cần một công cụ riêng cho doanh nghiệp?" text="Chúng tôi phát triển công cụ tính toán, báo giá, đặt lịch hoặc quản lý theo nghiệp vụ của bạn." need="Công cụ theo yêu cầu" :secondary-href="route('services.detail', 'phan-mem')" secondary-label="Phần mềm theo yêu cầu" />
+    <x-cta-banner title="Cần một công cụ riêng cho công ty?" text="Tính giá, đặt lịch, quản lý khách hàng: chúng tôi làm theo đúng cách anh chị đang làm việc." :secondary-href="route('services.detail', 'phan-mem')" secondary-label="Xem phần mềm theo yêu cầu" />
 @endsection

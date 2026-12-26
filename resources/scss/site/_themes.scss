@@ -1,23 +1,11 @@
-// Theme catalog (/kho-giao-dien): a short dark banner, one row of filters, then the designs.
-.page-hero--catalog {
-    background: $on-gold;
-    color: #fff;
-
-    .page-hero__grid { padding-block: 1.25rem 1.75rem; }
-    .site-breadcrumb { margin-bottom: .75rem; }
-    .eyebrow { color: $gold; }
-    h1 { margin-bottom: .5rem; color: #fff; }
-    .page-hero__lead { margin-bottom: 0; color: rgba(#fff, .72); }
-    .breadcrumb { --bs-breadcrumb-divider-color: #{rgba(#fff, .4)}; }
-    .breadcrumb a, .breadcrumb-item.active { color: rgba(#fff, .72); }
-}
+// Theme catalog (/kho-giao-dien): one row of filters, then the designs.
 .theme-library { padding-top: 1.75rem; }
 .theme-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: .75rem;
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid $border;
+    border-bottom: 1px solid $border-strong;
 }
 .theme-toolbar__search { flex: 1 1 16rem; max-width: 22rem; }
 .theme-toolbar__select { width: auto; }
@@ -82,19 +70,68 @@
         transition: object-position 6s linear;
     }
 }
+
+// Stands in for a design that has no screenshot of its own yet: its trade and what it includes,
+// drawn as the first screen of a website. Never somebody else's picture.
+.theme-cover {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    container-type: inline-size;
+    background:
+        radial-gradient(70% 90% at 95% 10%, rgba($night-glow, .5), transparent 100%),
+        $night;
+    color: $night-text;
+    text-align: left;
+}
+.theme-cover__bar {
+    display: flex;
+    gap: .35rem;
+    padding: .6rem .8rem;
+    border-bottom: 1px solid $night-line;
+
+    i { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(#fff, .26); }
+}
+.theme-cover__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 6cqi;
+    font-size: clamp(.8rem, 3.6cqi, 1.15rem);
+    line-height: 1.45;
+
+    .icon { width: 11cqi; height: 11cqi; margin-bottom: auto; color: $gold; }
+    b {
+        margin-bottom: .35rem;
+        color: #fff;
+        font-family: $font-display;
+        font-size: clamp(1.1rem, 7cqi, 2.6rem);
+        font-weight: 600;
+        letter-spacing: -.03em;
+        line-height: 1.2;
+    }
+}
+.theme-cover--large {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    overflow: hidden;
+    border-radius: $radius-lg;
+}
+
 .theme-card__badge {
     position: absolute;
     top: .85rem;
-    left: .85rem;
+    right: .85rem;
     padding: .2rem .65rem;
     border-radius: $radius-sm;
-    background: $on-gold;
-    color: #fff;
-    font-size: .72rem;
+    background: #fff;
+    color: $night;
+    font-size: .75rem;
     font-weight: 700;
 }
-.theme-card__badge--hot { background: $red; }
-.theme-card__badge--new { background: $green; }
+.theme-card__badge--hot { background: $red; color: #fff; }
+.theme-card__badge--new { background: $gold; }
 .theme-card__body {
     display: flex;
     flex: 1;
@@ -109,7 +146,7 @@
     a { color: $ink; }
     a:hover { color: $gold-800; }
 }
-.theme-card__meta { margin-bottom: .9rem; color: $muted; font-size: .8rem; }
+.theme-card__meta { margin-bottom: .9rem; color: $muted; font-size: .86rem; }
 .theme-card__footer {
     display: flex;
     flex-wrap: wrap;
@@ -120,7 +157,7 @@
     padding-top: .9rem;
     border-top: 1px solid $border;
 
-    small { display: block; color: $muted; font-size: .75rem; }
+    small { display: block; color: $muted; font-size: .8rem; }
     strong { color: $ink; font-size: 1.15rem; line-height: 1.2; }
 }
 .theme-price {
@@ -131,15 +168,14 @@
 .theme-card__preview { display: inline-flex; align-items: center; }
 
 // Theme detail: summary and price on the left, the image slider and details on the right.
-// The hero clips its overflow by default, which would stop the summary from sticking.
-.theme-detail { overflow: visible; }
+.theme-detail { padding-block: 1.75rem $section-space; }
 .theme-summary {
     @include media-breakpoint-up(lg) {
         position: sticky;
         top: calc(var(--header-height) + 1rem);
     }
 
-    h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
+    h1 { font-size: clamp(1.35rem, 1rem + 1.2vw, 1.8rem); }
 }
 .theme-summary__meta {
     display: flex;
@@ -148,18 +184,20 @@
     gap: .6rem;
     margin-bottom: .6rem;
     color: $muted;
-    font-size: .85rem;
+    font-size: .88rem;
+
+    a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 }
-.theme-summary__lead { color: $muted; }
+.theme-summary__lead { color: $text-soft; }
 .theme-summary__specs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 1.25rem;
-    border-top: 1px solid $border;
+    border-top: 1px solid $border-strong;
 
-    div { padding: .7rem .5rem .7rem 0; border-bottom: 1px solid $border; }
-    dt { color: $muted; font-size: .75rem; font-weight: 500; }
-    dd { margin: 0; font-weight: 600; font-size: .92rem; }
+    div { padding: .7rem .5rem .7rem 0; border-bottom: 1px solid $border-strong; }
+    dt { color: $muted; font-size: .82rem; font-weight: 500; }
+    dd { margin: 0; font-weight: 600; font-size: .95rem; }
 }
 .theme-summary__price {
     margin-bottom: .25rem;
@@ -192,7 +230,7 @@
 .theme-tabs {
     gap: 1.75rem;
     margin-bottom: 1.25rem;
-    border-bottom: 1px solid $border;
+    border-bottom: 1px solid $border-strong;
 }
 .theme-tabs__button {
     padding: 0 0 .75rem;
@@ -212,17 +250,19 @@
     h2 { margin-bottom: 1rem; font-size: 1.2rem; }
 }
 .theme-cta {
-    @include surface($shadow: false, $radius: $radius-lg);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: 1.25rem;
-    padding: 1.1rem 1.25rem;
+    margin-top: 1.5rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: $radius-lg;
+    background: $gold-50;
 
-    h2 { margin-bottom: .2rem; font-size: 1.1rem; }
-    p { margin: 0; color: $muted; font-size: .9rem; }
+    > div { flex: 1 1 20rem; }
+    h2 { margin-bottom: .3rem; font-size: 1.1rem; }
+    p { margin: 0; color: $text-soft; font-size: .95rem; }
 }
 [data-theme-pager] {
     --bs-pagination-color: #{$ink};
@@ -232,7 +272,7 @@
     .page-link { border-radius: $radius-sm !important; font-weight: 600; }
 }
 
-// Industry pages (/mau-website/{slug}) and the links to them.
+// Industry pages (/mau-website/{slug})
 .industry-column {
     max-width: 52rem;
     margin-inline: auto;
@@ -244,26 +284,3 @@
 
     h2 { margin-bottom: 1rem; font-size: 1.4rem; }
 }
-.industry-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    a {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        padding: .6rem 1rem;
-        border: 1px solid $border;
-        border-radius: $radius-sm;
-        background: #fff;
-        color: $ink;
-        font-weight: 600;
-
-        &:hover, &:focus-visible { border-color: $gold; color: $gold-800; }
-    }
-}
-.theme-summary__meta a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }

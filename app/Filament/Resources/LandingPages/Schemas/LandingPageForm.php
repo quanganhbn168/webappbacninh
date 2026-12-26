@@ -49,7 +49,7 @@ class LandingPageForm
                     Section::make('Giá')->schema([
                         TextInput::make('price')->label('Giá bán (đ)')->numeric()->required()->minValue(0)->helperText('Nhập số, ví dụ 3990000.'),
                         TextInput::make('compare_price')->label('Giá gốc (đ)')->numeric()->minValue(0)->helperText('Để trống nếu không giảm giá. % giảm được tính tự động.'),
-                    ])->columns(2),
+                    ])->columns(2)->hidden($is(LandingTemplate::Offer)),
                     Section::make('Đo lường quảng cáo')->schema([
                         Textarea::make('head_code')->label('Mã đo lường riêng của trang')->rows(6)->maxLength(20000)
                             ->extraInputAttributes(['spellcheck' => 'false', 'class' => 'font-mono'])
@@ -63,6 +63,7 @@ class LandingPageForm
                 Tab::make('Nội dung trang')->schema([
                     Group::make(PurehomeFields::make())->visible($is(LandingTemplate::Purehome))->columnSpanFull(),
                     Group::make(FreshairFields::make())->visible($is(LandingTemplate::Freshair))->columnSpanFull(),
+                    Group::make(OfferFields::make())->visible($is(LandingTemplate::Offer))->columnSpanFull(),
                 ]),
             ]),
         ]);

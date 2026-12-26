@@ -1,12 +1,12 @@
-{{-- Real work on a service page; the heading only claims "this service" for projects marked as such. --}}
-@props(['projects', 'linked' => false])
+{{-- Real work on other pages; the heading only claims "this service" for projects marked as such. --}}
+@props(['projects', 'linked' => false, 'title' => null])
 @if ($projects->isNotEmpty())
-    <section {{ $attributes->class(['section']) }} id="du-an">
+    <section {{ $attributes->class(['section section--dark']) }} id="du-an">
         <div class="container">
-            <x-section-head eyebrow="Dự án" :title="$linked ? 'Dự án đã làm cho dịch vụ này' : 'Dự án chúng tôi đã triển khai'" :href="route('projects.index')" link="Xem toàn bộ dự án" />
-            <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+            <x-section-head :title="$title ?? ($linked ? 'Dự án đã làm cho dịch vụ này' : 'Dự án chúng tôi đã triển khai')" :href="route('projects.index')" link="Xem tất cả dự án" />
+            <div class="project-grid">
                 @foreach ($projects as $project)
-                    <div class="col"><x-card.project :project="$project" /></div>
+                    <x-card.project :project="$project" />
                 @endforeach
             </div>
         </div>

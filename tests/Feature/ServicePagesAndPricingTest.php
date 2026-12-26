@@ -191,7 +191,8 @@ class ServicePagesAndPricingTest extends TestCase
 
         $this->assertSame(['Theo khung có sẵn', 'Gói 10 trang theo khung', 'Gói 30 trang theo khung', 'Thiết kế riêng'], $landing->plans()->pluck('name')->all());
         $this->assertSame(['Website Doanh nghiệp B2B', 'Website Cao cấp / Hệ thống'], $business->plans()->pluck('name')->all());
-        $this->get($landing->url)->assertSee('3.000.000đ/trang')->assertSee('20.000.000đ')->assertSee('54.000.000đ')->assertSee('Từ 3.500.000đ/trang');
+        // Read as a visitor does: the small "Từ" and "/trang" are separate elements beside the number.
+        $this->get($landing->url)->assertSeeText('3.000.000đ/trang')->assertSeeText('20.000.000đ')->assertSeeText('54.000.000đ')->assertSeeText('Từ 3.500.000đ/trang');
     }
 
     public function test_every_price_is_one_starting_point_so_no_budget_falls_between_two_plans(): void
@@ -223,11 +224,11 @@ class ServicePagesAndPricingTest extends TestCase
         $html = $this->get(route('pricing'))->assertOk()->getContent();
         preg_match('#<table class="table compare-table">.*?</table>#s', $html, $table);
         preg_match_all('#<th scope="col"[^>]*>(.*?)</th>#s', $table[0], $heads);
-        preg_match('#Phù hợp với</th>(.*?)</tr>#s', $table[0], $row);
+        preg_match('#Hợp với</th>(.*?)</tr>#s', $table[0], $row);
         preg_match_all('#<td>(.*?)</td>#s', $row[1], $cells);
 
         $this->assertSame(
-            ['Landing Page' => 'Chiến dịch quảng cáo', 'Website Doanh nghiệp B2B' => 'Doanh nghiệp vừa', 'Website Cao cấp / Hệ thống' => 'Nghiệp vụ riêng / WebApp'],
+            ['Landing Page' => 'Chạy quảng cáo', 'Website Doanh nghiệp B2B' => 'Doanh nghiệp vừa và nhỏ', 'Website Cao cấp / Hệ thống' => 'Nghiệp vụ riêng'],
             array_combine(array_slice($heads[1], 1), array_map(trim(...), $cells[1])),
         );
     }

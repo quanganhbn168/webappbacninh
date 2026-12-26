@@ -1,6 +1,6 @@
 {{--
-    Error pages with drifting clouds. Everything is inline on purpose: they must still show when
-    the database, the built assets or the settings are the thing that failed.
+    Error pages. Everything is inline on purpose: they must still show when the database, the built
+    assets or the settings are the thing that failed. Only the picture is a file, and it may be missing.
 --}}
 <!doctype html>
 <html lang="vi">
@@ -13,111 +13,52 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: grid;
+            place-items: center;
             min-height: 100vh;
             min-height: 100svh;
-            padding: 2rem 1.25rem;
-            background: #33cc99;
-            color: #fff;
-            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-            text-align: center;
+            padding: 2rem 1.5rem;
+            background: radial-gradient(45% 60% at 78% 45%, rgba(42, 143, 152, .34), transparent 100%), #071519;
+            color: #b9c7c9;
+            font-family: 'Roboto Variable', Roboto, 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
         }
-        main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
-        .brand { margin-bottom: 1rem; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
-        .code { font-size: clamp(6.5rem, 28vw, 13.75rem); font-weight: 800; line-height: 1.05; letter-spacing: .06em; }
-        .rule { position: relative; width: min(26rem, 80vw); height: 5px; margin-top: .5rem; background: #fff; }
-        .rule::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 1.1rem;
-            height: 1.1rem;
-            border: 4px solid #33cc99;
-            border-radius: 50%;
-            background: #fff;
-            box-sizing: content-box;
-            transform: translate(-50%, -50%);
-        }
-        h1 { margin-top: 1.5rem; font-size: clamp(1.7rem, 6vw, 3.25rem); line-height: 1.2; text-transform: uppercase; letter-spacing: .08em; }
-        p { max-width: 32rem; margin-top: .75rem; font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
+        main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3rem; width: min(100%, 62rem); }
+        .brand { display: inline-block; margin-bottom: 2.5rem; color: #fff; font-size: 1.05rem; font-weight: 800; text-decoration: none; }
+        .code { color: #f7b500; font-size: 1.1rem; font-weight: 700; }
+        h1 { margin: .4rem 0 .9rem; color: #fff; font-size: clamp(1.9rem, 5vw, 3.1rem); letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; }
+        p { max-width: 30rem; font-size: 1.1rem; }
         .button {
             display: inline-block;
-            min-width: min(22rem, 80vw);
-            margin-top: 2.25rem;
-            padding: 1rem 1.5rem;
-            border-radius: 50px;
-            background: #fff;
-            color: #1f9a73;
-            font-size: 1.1rem;
-            font-weight: 800;
-            text-transform: uppercase;
+            margin-top: 1.9rem;
+            padding: .95rem 1.6rem;
+            border-radius: .6rem;
+            background: #f7b500;
+            color: #071519;
+            font-weight: 700;
             text-decoration: none;
         }
-        .button:hover, .button:focus-visible { background: #e6f9f3; }
-        a:focus-visible { outline: 3px solid #14523d; outline-offset: 3px; }
+        .button:hover { background: #ffc62b; }
+        a:focus-visible { outline: 3px solid #f7b500; outline-offset: 4px; }
+        img { display: block; width: min(100%, 24rem); height: auto; margin-inline: auto; filter: drop-shadow(0 1.75rem 1.75rem rgba(0, 0, 0, .45)); }
 
-        /* The sky clips the clouds, so a short screen can still scroll to the button. */
-        .sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-        /* Faint, so the white text stays readable while a cloud passes behind it. */
-        .cloud {
-            position: absolute;
-            left: 50%;
-            width: 350px;
-            height: 120px;
-            border-radius: 100px;
-            background: #fff;
-            opacity: .2;
-            animation: drift linear infinite;
-        }
-        .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
-        .cloud::after { top: -50px; left: 50px; width: 100px; height: 100px; }
-        .cloud::before { top: -90px; right: 50px; width: 180px; height: 180px; }
-        /* The shapes overlap, so the whole cloud is faded as one layer. */
-        .cloud { isolation: isolate; }
-        .cloud:nth-child(1) { top: 6%; scale: .35; animation-duration: 21s; animation-delay: -4s; }
-        .cloud:nth-child(2) { top: 14%; scale: .7; animation-duration: 33s; animation-delay: -19s; }
-        .cloud:nth-child(3) { top: 42%; scale: .45; animation-duration: 26s; animation-delay: -12s; }
-        .cloud:nth-child(4) { top: 66%; scale: .8; animation-duration: 38s; animation-delay: -2s; }
-        .cloud:nth-child(5) { top: 82%; scale: .55; animation-duration: 29s; animation-delay: -23s; }
-
-        /* A short screen, such as a phone held sideways. */
-        @media (max-height: 640px) {
-            .code { font-size: clamp(5rem, 24vh, 9rem); }
-            h1 { margin-top: .75rem; font-size: 1.6rem; }
-            p { margin-top: .35rem; font-size: 1rem; }
-            .button { margin-top: 1rem; padding-block: .7rem; }
-        }
-
-        @keyframes drift {
-            from { translate: calc(50vw + 100px) 0; }
-            to { translate: calc(-50vw - 450px) 0; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .cloud { animation: none; }
-            .cloud:nth-child(odd) { translate: -38vw 0; }
-            .cloud:nth-child(even) { translate: 12vw 0; }
+        @media (max-width: 800px) {
+            main { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+            .brand { margin-bottom: 1.75rem; }
+            img { order: -1; width: min(58vw, 34vh); margin-inline: 0; }
         }
     </style>
 </head>
 <body>
-    <div class="sky" aria-hidden="true">
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-    </div>
     <main>
-        <a class="brand" href="/">WEBAPP BẮC NINH</a>
-        <div class="code">@yield('code')</div>
-        <div class="rule"></div>
-        <h1>@yield('heading')</h1>
-        <p>@yield('message')</p>
-        <a class="button" href="@yield('action-url', '/')">@yield('action', 'Quay về trang chủ')</a>
+        <div>
+            <a class="brand" href="/">WEBAPP BẮC NINH</a>
+            <div class="code">Lỗi @yield('code')</div>
+            <h1>@yield('heading')</h1>
+            <p>@yield('message')</p>
+            <a class="button" href="@yield('action-url', '/')">@yield('action', 'Quay về trang chủ')</a>
+        </div>
+        <img src="/images/objects/dien-thoai-ban.webp" alt="" width="720" height="720" onerror="this.remove()">
     </main>
 </body>
 </html>

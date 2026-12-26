@@ -506,68 +506,75 @@
     color: #fff;
 }
 
-// Page hero: copy on the left, product shot or aside card on the right.
+// Page hero, the same night panel on every page: copy on the left; on the right an object from
+// public/images/objects, a picture, or whatever the page puts in the aside.
 .page-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(110deg, #fdf9f3, $cream 60%);
+    background:
+        radial-gradient(48% 70% at 80% 42%, rgba($night-glow, .34), transparent 100%),
+        radial-gradient(45% 55% at 0% 100%, rgba(#1d6f78, .26), transparent 100%),
+        $night;
+    color: $night-text;
 
-    h1 { margin-bottom: 1rem; }
+    h1 { margin-bottom: 1.1rem; color: #fff; }
+    .eyebrow { color: $gold; }
+    :focus-visible { outline-color: $gold; }
 }
 .page-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: center;
-    gap: 2rem;
-    min-height: 24rem;
-    padding-block: 2.5rem;
+    gap: 2.5rem;
+    min-height: 22rem;
+    padding-block: 2.25rem;
 }
 .page-hero__copy { position: relative; z-index: 1; }
-.page-hero__highlight { display: block; color: $gold-700; }
+.page-hero__highlight { display: block; color: $gold; }
 .page-hero__lead {
     max-width: 36rem;
-    margin-bottom: 2rem;
-    color: $muted;
+    margin-bottom: 1.75rem;
+    color: $night-text;
     font-size: clamp(1rem, .95rem + .3vw, 1.15rem);
-    line-height: 1.55;
+    line-height: 1.6;
+
+    &:last-child { margin-bottom: 0; }
 }
-.page-hero__art {
-    position: relative;
-    display: flex;
-    align-self: stretch;
-    align-items: center;
-    justify-content: flex-end;
-    margin-right: -2rem;
+.page-hero__art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid $night-line;
+    border-radius: $radius-xl;
+}
+.page-hero__art--object {
+    display: grid;
+    place-items: center;
 
     img {
-        width: 100%;
-        max-height: 24rem;
-        object-fit: contain;
-        mix-blend-mode: multiply;
-        mask-image: linear-gradient(90deg, transparent, #000 10%);
+        width: min(100%, 21rem);
+        border: 0;
+        border-radius: 0;
+        filter: drop-shadow(0 1.75rem 1.75rem rgba(#000, .45));
     }
 }
-.page-hero__note {
-    position: absolute;
-    top: 8%;
-    right: 0;
-    max-width: 12rem;
-    color: $note;
-    font-size: 1.55rem;
-    line-height: 1.05;
-    text-align: center;
-    transform: rotate(-8deg);
-}
-.page-hero__aside { align-self: center; }
+.page-hero__aside { min-width: 0; }
 .page-hero__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem 2.5rem;
-    margin-top: 1.75rem;
-    color: $muted;
-    font-size: .85rem;
+    gap: .75rem 2rem;
+    margin-top: 1.25rem;
+    font-size: .88rem;
+}
+.page-hero__point {
+    display: flex;
+    gap: .6rem;
+    max-width: 36rem;
+    margin: 1.25rem 0 0;
+    color: #fff;
+    font-weight: 600;
 
-    strong { display: block; color: $ink; font-size: 1rem; }
+    .icon { width: 1.25rem; height: 1.25rem; margin-top: .15rem; color: $gold; }
 }
 
 .page-hero--text .page-hero__grid {
@@ -575,27 +582,17 @@
     max-width: 52rem;
     min-height: 0;
 }
-.page-hero--home {
+.page-hero--showcase {
+    h1 { max-width: 12.5em; } // wider, and "Bắc Ninh" is cut in two
     .page-hero__grid {
         min-height: 26rem;
 
-        @include media-breakpoint-up(lg) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+        @include media-breakpoint-up(lg) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
     }
-    .page-hero__highlight { color: inherit; }
 }
-// Detail pages (theme): breadcrumb, copy, gallery and an order card, so the padding is on the hero itself
-.page-hero--detail { padding-block: 1.75rem 3.5rem; }
 .page-hero--compact .page-hero__grid {
     min-height: 0;
-    padding-block: 2rem 2.5rem;
-}
-.page-hero--dark {
-    background: $brown;
-    color: $on-dark;
-
-    h1 { color: #fff; }
-    .page-hero__lead { color: $on-dark-muted; }
-    .page-hero__highlight { color: $gold; }
+    padding-block: 1.75rem 2.25rem;
 }
 
 .site-breadcrumb {
@@ -610,17 +607,14 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-}
-
-.trust-row {
-    border-block: 1px solid $border;
-    background: #fff;
-
     .page-hero & {
-        border-bottom: 0;
-        background: transparent;
+        a, .active { color: $night-text; }
+        a:hover { color: $gold; }
+        .breadcrumb { --bs-breadcrumb-divider-color: #{rgba(#fff, .4)}; }
     }
 }
+
+.trust-row { border-top: 1px solid $night-line; }
 .trust-row__list {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -634,59 +628,33 @@
     align-items: center;
     gap: .85rem;
 
-    .icon { width: 2rem; height: 2rem; color: $ink; }
-    strong { display: block; color: $ink; font-size: .92rem; }
-    span { display: block; color: $muted; font-size: .8rem; line-height: 1.35; }
-}
-
-// "Phù hợp với ai" list of a service landing page: two columns, padded like the other trust rows.
-.trust-row__checks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .85rem 2.5rem;
-    margin: 0;
-    padding: 1.5rem 0;
-}
-
-.stat-panel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
-    border-top: 3px solid $gold-600;
-    border-radius: $radius-sm;
-    background: #fff;
-    box-shadow: $shadow;
-
-    > div {
-        padding: 1.4rem 1.5rem;
-        border-right: 1px solid $border;
-        border-bottom: 1px solid $border;
-    }
-    > div:nth-child(2n) { border-right: 0; }
-    strong { display: block; color: $gold-800; font-size: 1.5rem; font-weight: 800; }
-    span { color: $muted; font-size: .85rem; }
+    .icon { width: 2rem; height: 2rem; color: $gold; }
+    strong { display: block; color: #fff; font-size: .92rem; }
+    span { display: block; font-size: .8rem; line-height: 1.35; }
 }
 
 @include media-breakpoint-down(lg) {
-    .page-hero__grid,
-    .page-hero--home .page-hero__grid {
+    .page-hero__grid {
         grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
         min-height: 0;
-        padding-block: 2rem 2.5rem;
+        padding-block: 1.75rem 2.25rem;
     }
-    .page-hero__art {
-        justify-content: center;
-        margin-right: 0;
-
-        img { max-height: 18rem; }
+    // The words come first on a phone; the object is a small mark beside them, not a screen of its own.
+    .page-hero__grid { position: relative; }
+    .page-hero .btn-outline-light:not(:hover) { background: $night; } // the object passes behind it
+    .page-hero__art--object {
+        position: absolute;
+        right: -1.5rem;
+        bottom: .5rem;
+        width: 9rem;
+        opacity: .28;
     }
-    .page-hero__note { display: none; }
     .trust-row__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @include media-breakpoint-down(sm) {
     .page-hero .btn-row .btn { flex: 1 1 100%; }
     .trust-row__list { gap: 1rem; }
-    .trust-row__checks { grid-template-columns: 1fr; }
     .trust-row__item {
         align-items: flex-start;
         gap: .6rem;

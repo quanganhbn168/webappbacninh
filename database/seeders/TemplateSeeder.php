@@ -19,10 +19,44 @@ class TemplateSeeder extends Seeder
         'lead' => 'Form thu lead',
     ];
 
+    /** Landing pages that run on the landing app; "key" is their address there and names their pictures. */
+    public const RUNNING_LANDINGS = [
+        [
+            'key' => 'bds01', 'code' => 'WABN-LP03', 'slug' => 'landing-can-ho-khu-do-thi', 'order' => 14,
+            'name' => 'Căn hộ, khu đô thị', 'industry' => ['bat-dong-san', 'Bất động sản'],
+            'description' => 'Bảng giá từng căn, mặt bằng, khách tự tính tiền góp.',
+            'pages' => ['Bảng giá từng căn', 'Mặt bằng', 'Bảng tính trả góp', 'Form để lại số'],
+        ],
+        [
+            'key' => 'bds02', 'code' => 'WABN-LP04', 'slug' => 'landing-biet-thu-lien-ke', 'order' => 15,
+            'name' => 'Biệt thự, nhà liền kề', 'industry' => ['bat-dong-san', 'Bất động sản'],
+            'description' => 'Dẫn bằng ảnh lớn, chưa có bảng giá thì trang vẫn đủ ý.',
+            'pages' => ['Ảnh lớn đầu trang', 'Giới thiệu dự án', 'Form để lại số'],
+        ],
+        [
+            'key' => 'xe01', 'code' => 'WABN-LP05', 'slug' => 'landing-o-to-dang-ky-lai-thu', 'order' => 16,
+            'name' => 'Ô tô, đăng ký lái thử', 'industry' => ['o-to', 'Ô tô'],
+            'description' => 'Đổi màu xe, xem giá lăn bánh ở tỉnh mình, hẹn lái thử.',
+            'pages' => ['Chọn màu xe', 'Giá lăn bánh theo tỉnh', 'Hẹn lái thử'],
+        ],
+    ];
+
     /**
      * Creates the sample templates once; templates edited in the admin are never overwritten.
      */
     public function run(ImportLocalImage $images): void
+    {
+        $this->create([...$this->templates(), ...$this->landingSamples(), ...$this->runningLandings()], $images);
+    }
+
+    /** Only the designs of RUNNING_LANDINGS, for a site that is already in use. */
+    public function addRunningLandings(ImportLocalImage $images): void
+    {
+        $this->create($this->runningLandings(), $images);
+    }
+
+    /** @param  array<int, array<string, mixed>>  $rows */
+    private function create(array $rows, ImportLocalImage $images): void
     {
         foreach (self::FEATURES as $slug => $name) {
             ThemeFeature::query()->firstOrCreate(['slug' => $slug], ['name' => $name]);
@@ -30,7 +64,7 @@ class TemplateSeeder extends Seeder
 
         $drafts = require database_path('data/industry-pages.php');
 
-        foreach ([...$this->templates(), ...$this->landingSamples()] as $row) {
+        foreach ($rows as $row) {
             if (Template::query()->where('slug', $row['slug'])->exists()) {
                 continue;
             }
@@ -38,17 +72,36 @@ class TemplateSeeder extends Seeder
             [$industrySlug, $industryName] = $row['industry'];
             $draft = $drafts[$industrySlug] ?? [];
             $category = TemplateCategory::query()->firstOrCreate(['slug' => $industrySlug], ['name' => $industryName] + ($draft === [] ? [] : array_merge($draft, ['faqs' => json_decode($draft['faqs'], true)])));
-            // A path with a folder is already complete; a bare file name lives in public/images.
-            $image = fn (string $file): ?int => $images->execute(str_contains($file, '/') ? $file : 'images/'.$file, $row['name'])?->id;
 
+            // Only a design somebody can look at has a picture; the others get the cover <x-theme-picture> draws.
             $template = Template::query()->create(Arr::except($row, ['industry', 'image', 'gallery', 'features']) + [
                 'template_category_id' => $category->id,
-                'image_id' => $image($row['image']),
-                'gallery' => array_values(array_filter(array_map($image, $row['gallery']))),
+                'image_id' => $images->execute($row['image'] ?? null, $row['name'])?->id,
+                'gallery' => array_values(array_filter(array_map(fn (string $file): ?int => $images->execute($file, $row['name'])?->id, $row['gallery'] ?? []))),
                 'is_active' => true,
             ]);
             $template->features()->sync(ThemeFeature::query()->whereIn('slug', $row['features'])->pluck('id'));
         }
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function runningLandings(): array
+    {
+        return array_map(function (array $landing): array {
+            $picture = 'images/landing-mau/'.$landing['key'];
+
+            return Arr::except($landing, 'key') + [
+                'type' => 'landing-page',
+                'year' => 2026,
+                'image' => $picture.'-may-tinh.webp',
+                // The upright one is what a landing page shows as a phone.
+                'gallery' => [$picture.'-may-tinh.webp', $picture.'-dien-thoai.webp'],
+                'features' => ['lead'],
+                'tags' => ['Landing page', 'Chạy quảng cáo'],
+                'included_features' => ['Hiển thị tốt trên điện thoại', 'Form thu thông tin khách hàng', 'Nút gọi và Zalo', 'Báo khách mới về Telegram'],
+                'demo_url' => 'https://'.$landing['key'].'.landingpage.webappbacninh.vn',
+            ];
+        }, self::RUNNING_LANDINGS);
     }
 
     /**
@@ -71,7 +124,6 @@ class TemplateSeeder extends Seeder
                 'year' => 2026,
                 'order' => $order,
                 'image' => 'landing/'.$layout->value.'/preview.webp',
-                'gallery' => [],
                 'features' => ['lead'],
                 'tags' => ['Landing page', 'Chạy quảng cáo'],
                 'pages' => $pages,
@@ -111,7 +163,6 @@ class TemplateSeeder extends Seeder
                 'is_featured' => true,
                 'order' => 0,
                 'image' => 'images/showcase/s-star.webp',
-                'gallery' => [],
                 'features' => [],
             ],
             [
@@ -130,12 +181,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '12 - 18 ngày',
                 'is_featured' => true,
                 'order' => 0,
-                'image' => 'project-corporate.webp',
-                'gallery' => [
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'multilang',
                     'lead',
@@ -191,12 +236,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '18 - 28 ngày',
                 'is_featured' => true,
                 'order' => 1,
-                'image' => 'project-ecommerce.webp',
-                'gallery' => [
-                    'project-ecommerce.webp',
-                    'project-corporate.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'ecommerce',
                     'lead',
@@ -253,13 +292,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '15 - 22 ngày',
                 'is_featured' => true,
                 'order' => 2,
-                'image' => 'project-tour.webp',
-                'gallery' => [
-                    'project-tour.webp',
-                    'project-corporate.webp',
-                    'project-landing.webp',
-                    'about-bacninh.webp',
-                ],
                 'features' => [
                     'booking',
                     'lead',
@@ -317,13 +349,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '12 - 18 ngày',
                 'is_featured' => true,
                 'order' => 3,
-                'image' => 'project-school.webp',
-                'gallery' => [
-                    'project-school.webp',
-                    'project-corporate.webp',
-                    'project-landing.webp',
-                    'about-bacninh.webp',
-                ],
                 'features' => [
                     'lead',
                 ],
@@ -377,13 +402,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '5 - 8 ngày',
                 'is_featured' => true,
                 'order' => 4,
-                'image' => 'project-landing.webp',
-                'gallery' => [
-                    'project-landing.webp',
-                    'project-ecommerce.webp',
-                    'project-corporate.webp',
-                    'seo-operation.webp',
-                ],
                 'features' => [
                     'lead',
                 ],
@@ -437,13 +455,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '14 - 20 ngày',
                 'is_featured' => true,
                 'order' => 5,
-                'image' => 'about-bacninh.webp',
-                'gallery' => [
-                    'about-bacninh.webp',
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'lead',
                 ],
@@ -497,13 +508,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '10 - 15 ngày',
                 'is_featured' => true,
                 'order' => 6,
-                'image' => 'hero-industrial.webp',
-                'gallery' => [
-                    'hero-industrial.webp',
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'booking',
                     'lead',
@@ -559,13 +563,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '12 - 18 ngày',
                 'is_featured' => true,
                 'order' => 7,
-                'image' => 'agency-partnership.webp',
-                'gallery' => [
-                    'agency-partnership.webp',
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'booking',
                     'lead',
@@ -621,13 +618,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '12 - 18 ngày',
                 'is_featured' => true,
                 'order' => 8,
-                'image' => 'project-software.webp',
-                'gallery' => [
-                    'project-software.webp',
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'lead',
                 ],
@@ -681,13 +671,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '22 - 32 ngày',
                 'is_featured' => true,
                 'order' => 9,
-                'image' => 'seo-operation.webp',
-                'gallery' => [
-                    'seo-operation.webp',
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'multilang',
                     'lead',
@@ -743,13 +726,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '6 - 10 ngày',
                 'is_featured' => true,
                 'order' => 10,
-                'image' => 'project-ecommerce.webp',
-                'gallery' => [
-                    'project-landing.webp',
-                    'project-ecommerce.webp',
-                    'project-corporate.webp',
-                    'seo-operation.webp',
-                ],
                 'features' => [
                     'lead',
                 ],
@@ -803,12 +779,6 @@ class TemplateSeeder extends Seeder
                 'duration' => '8 - 12 ngày',
                 'is_featured' => true,
                 'order' => 11,
-                'image' => 'project-corporate.webp',
-                'gallery' => [
-                    'project-corporate.webp',
-                    'project-ecommerce.webp',
-                    'project-landing.webp',
-                ],
                 'features' => [
                     'lead',
                 ],

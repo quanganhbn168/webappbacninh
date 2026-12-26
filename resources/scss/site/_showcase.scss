@@ -1,43 +1,4 @@
-// Top of the home page: night background and display font shared with landingpage.webappbacninh.vn,
-// and the websites we built running in a browser and a phone (<x-showcase>).
-.page-hero--showcase {
-    background:
-        radial-gradient(48% 60% at 80% 42%, rgba(#2a8f98, .34), transparent 100%),
-        radial-gradient(45% 55% at 0% 100%, rgba(#1d6f78, .26), transparent 100%),
-        $night;
-    color: #fff;
-
-    h1 {
-        max-width: 12.5em; // wider, and "Bắc Ninh" is cut in two
-        margin-bottom: 1.1rem;
-        color: #fff;
-        font-family: 'Unbounded Variable', $font-sans;
-        font-size: clamp(1.6rem, 1.05rem + 1.75vw, 2.5rem);
-        font-weight: 600;
-        letter-spacing: -.03em;
-        line-height: 1.24;
-    }
-    .eyebrow { color: $gold; }
-    .page-hero__lead { margin-bottom: 1.75rem; color: $night-text; }
-    .page-hero__grid {
-        gap: 2.5rem;
-        padding-block: 2.25rem;
-
-        @include media-breakpoint-up(lg) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
-    }
-    .page-hero__aside { min-width: 0; }
-
-    .btn-outline-light { border-color: rgba(#fff, .4); }
-    :focus-visible { outline-color: $gold; }
-
-    .trust-row { border-color: $night-line; }
-    .trust-row__item {
-        .icon { color: $gold; }
-        strong { color: #fff; }
-        span { color: $night-text; }
-    }
-}
-
+// The websites we built, running in a browser and a phone (<x-showcase>).
 .showcase__stage {
     position: relative;
     padding: 0 2.25rem 1.75rem 0; // the phone hangs over the right edge: page texts are on the left
@@ -134,7 +95,6 @@
 }
 
 @include media-breakpoint-down(lg) {
-    .page-hero--showcase .page-hero__grid { gap: 1.75rem; padding-block: 1.75rem; }
     .showcase__stage { padding-right: 1.25rem; }
 
     .floating-actions {

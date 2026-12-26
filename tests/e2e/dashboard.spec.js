@@ -20,8 +20,17 @@ test.afterAll(() => data('delete'));
 
 const login = async (page) => {
     await page.goto('/admin/login');
-    await page.locator('input[type="email"]').fill('dashboard-e2e@example.org');
-    await page.locator('input[type="password"]').fill(password);
+    // The machine types within a few milliseconds, sometimes before the form listens: the words then show
+    // in the box, but the form says the password is missing. Send only once the form itself has them.
+    const known = () => page.locator('form').first().evaluate((form) => {
+        const data = window.Livewire?.find(form.closest('[wire\\:id]').getAttribute('wire:id'))?.get('data');
+        return [data?.email, data?.password];
+    });
+    await expect(async () => {
+        await page.locator('input[type="email"]').fill('dashboard-e2e@example.org');
+        await page.locator('input[type="password"]').fill(password);
+        expect(await known()).toEqual(['dashboard-e2e@example.org', password]);
+    }).toPass({ timeout: 5000 });
     await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/admin(\?.*)?$/);
 };

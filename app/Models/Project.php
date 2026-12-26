@@ -179,6 +179,6 @@ class Project extends Model
 
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn (): string => $this->image?->url ?? asset('images/project-corporate.webp'));
+        return Attribute::get(fn (): string => $this->image?->url ?? asset('images/covers/cua-so.webp'));
     }
 }

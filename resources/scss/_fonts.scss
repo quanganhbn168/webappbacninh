@@ -1,4 +1,4 @@
-// Roboto (text) and Unbounded (home headings), only the two files each that Vietnamese needs.
+// Roboto (text) and Unbounded (big headings), only the two files each that Vietnamese needs.
 // The packages' own CSS also lists latin-ext, which claims "đ" and "ă" before the Vietnamese file
 // does: every page then fetched one more file (Roboto 28 KB, Unbounded 115 KB) for two letters.
 $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;

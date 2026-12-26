@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Models\LandingPage;
 use App\Models\PricingGroup;
 use App\Models\PricingPlan;
 use App\Models\Project;
@@ -41,6 +42,7 @@ class PageController extends FrontendController
         return $this->sitePage('pricing', 'site.pages.pricing', [
             'plans' => $plans,
             'tabs' => PricingGroup::query()->tabs()->get()->filter(fn (PricingGroup $group): bool => $plans->has($group->slug))->values(),
+            'landings' => LandingPage::byPlanGroup(),
             'schemaType' => 'Service',
             'schemaFaqs' => self::PRICING_FAQS,
         ]);

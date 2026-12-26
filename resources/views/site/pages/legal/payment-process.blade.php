@@ -3,7 +3,7 @@
 @section('content')
     <x-legal-document
         notice="Khách hàng chỉ thanh toán theo thông tin tài khoản được xác nhận trong báo giá, hợp đồng, email hoặc kênh liên hệ chính thức của WebApp Bắc Ninh."
-        icon="banknote"
+        object="the-gia"
         updated="2026-07-11"
         :sections="[
             ['heading' => '1. Tiếp nhận và làm rõ nhu cầu', 'content' => 'Hai bên trao đổi về mục tiêu, nhóm trang, tính năng, dữ liệu hiện có, thời gian mong muốn và phạm vi hỗ trợ sau bàn giao.', 'items' => []],

@@ -54,7 +54,9 @@ class SiteContentApiTest extends TestCase
         $this->assertSame((string) $first->id, $projects->first()['key']);
         $this->assertSame([$first->title, $first->url, true, true], array_values(array_intersect_key($projects->first(), array_flip(['title', 'url', 'is_active', 'is_featured']))));
         $this->assertFalse($projects->firstWhere('key', (string) $hidden->id)['is_active']);
-        $this->get('/du-an')->assertSeeInOrder(['Dự án nổi bật', $first->title]);
+        // The first card of the projects page is the one the AI was told comes first.
+        $this->assertSame(1, preg_match('#data-catalog-item [^>]*data-title="([^"]*)"#', $this->get('/du-an')->assertOk()->getContent(), $card));
+        $this->assertSame($first->title, html_entity_decode($card[1], ENT_QUOTES));
 
         $this->assertCount(1, $this->getJson(self::API.'/price')->assertOk()->json('types'));
         $fields = collect($this->getJson(self::API."/project/{$first->id}")->assertOk()->json('fields'))->keyBy('field');

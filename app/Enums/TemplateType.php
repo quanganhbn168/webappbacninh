@@ -19,6 +19,16 @@ enum TemplateType: string
         };
     }
 
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Business => 'building-2',
+            self::Commerce => 'shopping-cart',
+            self::Landing => 'target',
+            self::Service => 'calendar-check',
+        };
+    }
+
     /**
      * @return array<string, string>
      */

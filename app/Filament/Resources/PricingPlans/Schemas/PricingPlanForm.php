@@ -49,7 +49,7 @@ class PricingPlanForm
                             ])
                             ->required(fn (Get $get): bool => (bool) $get('show_in_table'))
                             ->visible(fn (Get $get): bool => (bool) $get('show_in_table'))
-                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Hạ tầng & Bảo trì ở trang của các dịch vụ chăm sóc website.'),
+                            ->helperText('Thêm hoặc đổi tên nhóm ở mục Nhóm bảng giá. Website hiện ở trang chủ, Dịch vụ, Thiết kế website; Hosting ở trang Hosting; Add-on Hosting ở cuối trang Hosting; Bảo trì website ở trang của các dịch vụ chăm sóc website; Landing cho sale và Landing cho nhóm ở hai trang bán landing.'),
                     ]),
                     Section::make('Hiển thị')->schema([
                         Toggle::make('is_featured')->label('Gói nổi bật'),

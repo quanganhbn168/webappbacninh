@@ -1,7 +1,7 @@
 // Standalone pages without the site header and footer (layouts/basic.blade.php):
 // sign-in, domain result and payment.
-@import '@fontsource-variable/roboto/index.css';
-
+@import 'night';
+@import 'fonts';
 @import 'bootstrap';
 @import 'common';
 

@@ -1,0 +1,31 @@
+// The public site's palette: night teal and gold, the same pair as landingpage.webappbacninh.vn.
+// Loaded before _tokens.scss, whose defaults cover whatever is not named here.
+
+$night: #071519;
+$night-2: #12303a; // hover, lighter end of a dark gradient
+$night-glow: #2a8f98; // the light behind a hero
+$night-line: rgba(#fff, .14);
+$night-text: #b9c7c9;
+
+$ink: $night;
+$on-gold: $night;
+$on-dark: $night-text;
+$on-dark-muted: $night-text;
+
+$text: #22302f;
+$text-soft: #465355;
+$muted: #5f6c6f;
+$cream: #f4f7f7; // Bootstrap's "light"
+$paper: #f4f7f7; // every other section
+$sand: #e9efef;
+$border: #e1e8e8;
+$border-strong: #bccaca;
+
+$shadow-sm: 0 .18rem .8rem rgba($night, .05);
+$shadow: 0 .6rem 1.8rem rgba($night, .1);
+$shadow-lg: 0 1rem 3rem rgba($night, .16);
+$radius-xl: 1.25rem;
+
+$section-space: clamp(3.25rem, 6.5vw, 5.5rem);
+
+$font-display: 'Unbounded Variable', 'Roboto Variable', Arial, sans-serif; // big headings

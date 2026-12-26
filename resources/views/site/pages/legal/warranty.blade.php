@@ -3,7 +3,7 @@
 @section('content')
     <x-legal-document
         notice="Bảo hành là sửa lỗi thuộc phạm vi đã bàn giao. Bổ sung chức năng, thay đổi bố cục hoặc nhập thêm nội dung là công việc phát sinh và được đánh giá riêng."
-        icon="wrench"
+        object="hop-dung-cu"
         updated="2026-07-11"
         :sections="[
             ['heading' => '1. Thời điểm bắt đầu bảo hành', 'content' => 'Thời gian bảo hành được tính từ ngày nghiệm thu, bàn giao hoặc ngày website chính thức đưa vào sử dụng, tùy nội dung được hai bên xác nhận trong dự án.', 'items' => []],

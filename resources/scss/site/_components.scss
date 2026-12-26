@@ -1,4 +1,5 @@
-// Cards and content blocks. Every white card is built on the surface() mixin from _common.scss.
+// Cards and content blocks used on several pages. Text sits between lines, not in boxes;
+// boxes (the surface() mixin of _common.scss) are for things to press or fill in.
 
 // Icon tile: gold icon on a pale square.
 .icon-tile {
@@ -14,198 +15,292 @@
 
     .icon { width: 1.5rem; height: 1.5rem; }
 }
-.icon-tile--lg { width: 3.75rem; height: 3.75rem; }
 
-// Feature card: icon, title, short text. Stacked by default, side by side with --row.
+// Feature: icon or number, title, short text under a line. A link gets a box.
 .feature-card {
-    @include surface;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: .9rem;
     height: 100%;
-    padding: 1.4rem;
+    padding: 1.4rem 0 1rem;
+    border-top: 1px solid $border-strong;
     color: inherit;
-    transition: border-color $transition, box-shadow $transition, transform $transition;
 
-    h3 { margin-bottom: .35rem; font-size: 1.02rem; }
-    p { margin: 0; color: $muted; font-size: .9rem; line-height: 1.5; }
+    > .icon { width: 1.75rem; height: 1.75rem; color: $gold-700; }
+    h3 { margin-bottom: .4rem; font-size: 1.08rem; }
+    p { margin: 0; color: $text-soft; font-size: .95rem; line-height: 1.6; }
 
     .section--dark & {
-        border-color: rgba(#fff, .12);
-        background: rgba(#fff, .05);
-        box-shadow: none;
+        border-color: $night-line;
 
-        h3 { color: #fff; }
-        p { color: $on-dark-muted; }
-        .icon-tile { background: rgba(#fff, .08); color: $gold; }
+        p { color: $night-text; }
+        > .icon { color: $gold; }
     }
-}
-.feature-card--link:hover {
-    border-color: $gold-200;
-    box-shadow: $shadow;
-    color: inherit;
-    transform: translateY(-2px);
-}
-.feature-card--row {
-    flex-direction: row;
-    align-items: flex-start;
 }
 .feature-card__number {
     color: $gold-700;
-    font-size: 1.6rem;
-    font-weight: 800;
+    font-family: $font-display;
+    font-size: 1.05rem;
+    font-weight: 600;
     line-height: 1;
+
+    .section--dark & { color: $gold; }
+}
+.feature-card--link {
+    @include surface($shadow: false, $radius: $radius-lg);
+    padding: 1.4rem;
+    transition: border-color $transition, box-shadow $transition, transform $transition;
+
+    &:hover {
+        border-color: $gold;
+        box-shadow: $shadow;
+        color: inherit;
+        transform: translateY(-2px);
+    }
+    .section--dark & { background: rgba(#fff, .04); }
+}
+.feature-card--row { flex-direction: row; align-items: flex-start; }
+
+// Two columns: what the block is about stays beside its list while the list scrolls.
+.side-by-side {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
+.side-by-side__head {
+    align-self: start;
+
+    p { margin: .75rem 0 0; }
+    .btn { margin-top: 1.5rem; }
+
+    @include media-breakpoint-up(lg) { position: sticky; top: calc(var(--header-height) + 2rem); }
 }
 
-// Media card: image on top, body below. Used by projects, posts, products and themes.
+// Lines of text one under the other, each with an optional icon.
+.line-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: flex;
+        gap: 1.1rem;
+        padding-block: 1.35rem;
+        border-top: 1px solid $border-strong;
+
+        &:last-child { border-bottom: 1px solid $border-strong; }
+    }
+    > li > .icon { width: 1.6rem; height: 1.6rem; color: $gold-700; }
+    h3 { margin-bottom: .35rem; font-size: 1.12rem; }
+    p { margin: 0; color: $text-soft; line-height: 1.6; }
+
+    .section--dark & {
+        > li { border-color: $night-line; }
+        > li > .icon { color: $gold; }
+        p { color: $night-text; }
+    }
+}
+.line-list--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.25rem;
+
+    > li:last-child { border-bottom: 0; }
+
+    @include media-breakpoint-down(md) { grid-template-columns: minmax(0, 1fr); }
+}
+.line-list--no > li > .icon { color: $red; }
+
+// A person's object on the page: transparent picture from public/images/objects.
+.object {
+    display: block;
+    width: min(100%, 19rem);
+    height: auto;
+    filter: drop-shadow(0 1.4rem 1.4rem rgba($night, .22));
+}
+
+// Post card: picture on top, words below, no box.
 .media-card {
-    @include surface;
     position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
-    transition: box-shadow $transition, transform $transition;
-
-    &:hover {
-        box-shadow: $shadow;
-        transform: translateY(-2px);
-    }
 }
 .media-card__image {
     position: relative;
     display: block;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
 
-    img { transition: transform .35s; }
+    img { transition: transform .5s ease; }
     .media-card:hover & img { transform: scale(1.03); }
-}
-.media-card__badge {
-    position: absolute;
-    bottom: .9rem;
-    left: .9rem;
-    padding: .28rem .65rem;
-    border-radius: $radius-sm;
-    background: $gold;
-    color: $on-gold;
-    font-size: .75rem;
-    font-weight: 700;
 }
 .media-card__body {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: .6rem;
-    padding: 1.25rem 1.35rem 1.4rem;
+    padding: 1.1rem 0 0;
 
-    > p { margin: 0; color: $muted; font-size: .9rem; line-height: 1.5; }
-    .link-arrow, .tag { position: relative; z-index: 1; }
+    > p { margin: 0; color: $text-soft; font-size: .95rem; line-height: 1.6; }
+    .tag { position: relative; z-index: 1; }
 }
 .media-card__title {
     margin: 0;
-    font-size: 1.05rem;
+    font-family: $font-sans;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    line-height: 1.38;
 
     a { color: inherit; }
     a:hover { color: $gold-800; }
     // Makes the whole card clickable.
     a::after { content: ""; position: absolute; inset: 0; }
 }
-.media-card__meta {
+.media-card__body .media-card__meta {
     display: flex;
     align-items: center;
     gap: .4rem;
-    margin: auto 0 0 !important;
-    padding-top: .25rem;
-    font-size: .82rem !important;
-}
-.media-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem;
-    margin-top: .25rem;
-}
-.media-card__actions {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .6rem;
     margin-top: auto;
-    padding-top: .75rem;
+    padding-top: .25rem;
+    color: $muted;
+    font-size: .84rem;
 }
-.media-card--center {
-    .media-card__body { text-align: center; }
-    .media-card__tags { justify-content: center; }
-}
-.media-card--featured {
-    .media-card__image { aspect-ratio: 16 / 9; }
-    .media-card__title { font-size: clamp(1.25rem, 1rem + .8vw, 1.6rem); }
+.media-card--featured .media-card__title { font-size: clamp(1.25rem, 1rem + .8vw, 1.6rem); }
+
+// Posts: the first one large, the others beside it with lines between them.
+.reads {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem clamp(1.75rem, 4vw, 3.5rem);
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+
+    .media-card { height: auto; }
 }
 .media-card--row {
     flex-direction: row;
-    min-height: 9.5rem;
+    gap: 1.25rem;
+    padding-block: 1.35rem;
+    border-top: 1px solid $border-strong;
 
+    &:first-child { padding-top: 0; border-top: 0; }
     .media-card__image {
-        flex: 0 0 36%;
-        aspect-ratio: auto;
-
-        @include media-breakpoint-down(md) { flex-basis: 34%; }
+        flex: 0 0 30%;
+        align-self: flex-start;
+        aspect-ratio: 4 / 3;
+        border-radius: $radius;
     }
-    .media-card__body { padding: 1rem 1.15rem; }
-    .media-card__title { font-size: 1rem; line-height: 1.4; }
+    .media-card__body { padding: 0; }
 }
 
-// Product tile (home strip).
-.product-strip {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 1rem;
+// Projects: a picture of the real website, its name below.
+.work {
+    position: relative;
 
-    @include media-breakpoint-down(xl) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    @include media-breakpoint-down(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.product-tile {
-    @include surface;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    color: $ink;
-    transition: transform $transition, box-shadow $transition;
+    h3, h2 { margin: 1rem 0 .35rem; font-family: $font-sans; font-size: 1.12rem; font-weight: 700; letter-spacing: -.012em; line-height: 1.38; }
+    h3 a, h2 a { color: inherit; }
+    :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; }
+    :is(h2, h3) a:hover { color: $gold-800; }
+    p { margin: 0; color: $text-soft; font-size: .95rem; line-height: 1.6; }
 
-    &:hover {
-        box-shadow: $shadow;
-        color: $ink;
-        transform: translateY(-2px);
+    .section--dark & {
+        p { color: $night-text; }
+        :is(h2, h3) a:hover { color: $gold; }
     }
 }
-.product-tile__image {
-    aspect-ratio: 4 / 3;
+.work__image {
+    display: block;
     overflow: hidden;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    aspect-ratio: 16 / 10;
     background: $sand;
+
+    img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s ease; }
+    .work:hover & img { transform: scale(1.03); }
+    .section--dark & { border-color: $night-line; background: $night-2; }
 }
-.product-tile__name {
-    padding: .75rem .5rem;
-    font-size: .9rem;
-    font-weight: 650;
-    text-align: center;
+.work .work__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-top: 1rem;
+    color: $gold-800;
+    font-size: .88rem;
+    font-weight: 600;
+
+    + :is(h2, h3) { margin-top: .3rem; }
+    .section--dark & { color: $gold; }
+}
+.works {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 2rem 1.75rem;
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+
+    > .work:first-child {
+        grid-row: span 2;
+
+        // As tall as the two beside it
+        @include media-breakpoint-up(lg) {
+            display: flex;
+            flex-direction: column;
+
+            .work__image { position: relative; flex: 1; min-height: 0; aspect-ratio: auto; }
+            .work__image img { position: absolute; inset: 0; object-position: top left; }
+        }
+        :is(h2, h3) { font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); }
+    }
 }
 
-// Price and add-on cards
+// Prices: one table instead of separate cards, the suggested plan in night colours.
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+    border: 1px solid $border-strong;
+    border-radius: $radius-xl;
+    background: #fff;
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+}
 .price-card {
-    @include surface;
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    height: 100%;
-    padding: 1.6rem 1.5rem;
+    padding: 2rem 1.6rem 1.6rem;
 
-    h3 { margin: 0; font-size: 1.1rem; }
-    .check-list { font-size: .9rem; }
+    & + & { border-left: 1px solid $border; }
+    h3 { margin: 0; font-size: 1.15rem; }
+    .check-list { font-size: .92rem; }
     .btn { width: 100%; }
 
     &.is-featured {
-        border: 2px solid $gold;
-        box-shadow: 0 .8rem 2rem rgba($gold, .14);
+        margin-block: -.75rem;
+        padding-block: 2.75rem 2.35rem;
+        border: 0;
+        border-radius: $radius-xl;
+        background: $night;
+        color: $night-text;
+        box-shadow: 0 1.5rem 3rem rgba($night, .28);
+
+        h3 { color: #fff; }
+        .price-card__summary, .price-card__price small { color: $night-text; }
+        .price-card__price { color: $gold; }
+        .check-list li { color: #fff; }
+        .check-list li::before { background-color: $gold-700; }
+    }
+    &.is-featured + & { border-left: 0; }
+
+    @include media-breakpoint-down(lg) {
+        & + & { border-top: 1px solid $border; border-left: 0; }
+        &.is-featured { margin: 0 -.35rem; }
     }
 }
 .price-card__badge {
@@ -221,87 +316,142 @@
     white-space: nowrap;
     transform: translate(-50%, -50%);
 }
-.price-card__summary { margin: -.5rem 0 0; color: $muted; font-size: .88rem; }
+.price-card__summary { margin: -.5rem 0 0; color: $muted; font-size: .92rem; }
 .price-card__price {
     margin: 0;
-    color: $gold-700;
-    font-size: clamp(1.5rem, 1.2rem + .9vw, 1.9rem);
+    color: $night;
+    font-size: clamp(1.6rem, 1.3rem + .9vw, 2rem);
     font-weight: 800;
     letter-spacing: -.02em;
     line-height: 1.1;
 
-    small { margin-inline: .15rem; color: $gold-800; font-size: .9rem; font-weight: 600; }
+    small { margin-inline: .15rem; color: $muted; font-size: .9rem; font-weight: 600; }
 }
 
-.addon-card {
-    @include surface;
-    display: flex;
-    flex-direction: column;
-    gap: .75rem;
-    height: 100%;
-    padding: 1.5rem;
-
-    h3 { margin: 0; font-size: 1.05rem; }
-    strong { color: $gold-800; }
-    p { margin: 0; color: $muted; font-size: .9rem; }
-    .btn-link { align-self: flex-start; margin-top: auto; padding: 0; }
-}
-
-// Process steps
-.steps {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.25rem;
+// Rows of a price list: name and note on the left, price and what to press on the right.
+.price-lines {
     margin: 0;
     padding: 0;
     list-style: none;
 
-    @include media-breakpoint-down(xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @include media-breakpoint-down(md) { grid-template-columns: minmax(0, 1fr); }
-}
-.step {
-    @include surface;
-    position: relative;
-    padding: 1.25rem;
+    > li { border-top: 1px solid $border-strong; }
+    > li:last-child { border-bottom: 1px solid $border-strong; }
 
-    h3 { margin-bottom: .4rem; font-size: 1rem; }
-    p { margin: 0; color: $muted; font-size: .88rem; line-height: 1.5; }
-
-    &:not(:last-child)::after {
-        content: "›";
-        position: absolute;
-        top: 1.6rem;
-        right: -1.05rem;
-        color: $gold-600;
-        font-size: 1.3rem;
-        font-weight: 700;
-
-        @include media-breakpoint-down(xl) { display: none; }
+    .section--dark & {
+        > li { border-color: $night-line; }
+        .price-line > .icon, .price-line:hover .price-line__title { color: $gold; }
+        .price-line__title, .price-line__price { color: #fff; }
+        .price-line__text { color: $night-text; }
     }
 }
-.step__top {
+.price-line__title { display: block; color: $ink; font-size: 1.1rem; letter-spacing: -.012em; line-height: 1.35; transition: color $transition; }
+.price-line__text { display: block; margin-top: .2rem; color: $text-soft; font-size: .95rem; line-height: 1.55; }
+.price-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto 1.25rem;
+    align-items: center;
+    gap: .35rem 1.1rem;
+    width: 100%;
+    padding: 1.2rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    transition: background $transition;
+
+    > .icon { width: 1.6rem; height: 1.6rem; color: $gold-700; }
+    > .icon:last-child { width: 1.1rem; height: 1.1rem; transition: transform $transition; }
+    &:hover { color: inherit; }
+    &:hover .price-line__title { color: $gold-800; }
+    &:hover > .icon:last-child { transform: translateX(4px); }
+
+    @include media-breakpoint-down(sm) {
+        grid-template-columns: 1.6rem minmax(0, 1fr) 1.1rem;
+
+        .price-line__price { grid-row: 2; grid-column: 2; }
+        > .icon { align-self: start; margin-top: .1rem; }
+    }
+}
+.price-line__price {
+    color: $night;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &:empty { display: none; } // its column stays, the arrow keeps its place
+}
+.price-line > .icon:last-child { grid-column: -2; }
+
+// Phone, email, address and hours on the contact page
+.contact-lines > li {
     display: flex;
-    align-items: center;
-    gap: .8rem;
-    margin-bottom: 1rem;
+    gap: 1.1rem;
+    padding-block: 1.1rem;
+
+    > .icon { width: 1.5rem; height: 1.5rem; margin-top: .15rem; color: $gold-700; }
+    small, strong, div > span { display: block; }
+    small { color: $muted; font-size: .85rem; }
+    strong, div > span { color: $ink; line-height: 1.5; }
+    .link-arrow { margin-top: .35rem; }
 }
-.step__number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: $radius-sm;
-    background: $gold;
-    color: $on-gold;
-    font-size: 1.15rem;
-    font-weight: 800;
+
+// Process steps along one line
+.steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
-.step__icon { width: 1.6rem; height: 1.6rem; color: $ink; }
+.step {
+    position: relative;
+    padding-top: 2.1rem;
+
+    h3 { margin-bottom: .4rem; font-size: 1.06rem; }
+    p { margin: 0; color: $text-soft; font-size: .94rem; line-height: 1.55; }
+    .section--dark & {
+        p { color: $night-text; }
+        &::after { border-color: rgba(#fff, .28); }
+    }
+
+    // The dot and the line to the next one
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        top: .1rem;
+        left: 0;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: $gold;
+        box-shadow: 0 0 0 .3rem rgba($gold, .22);
+    }
+    &::after {
+        content: "";
+        position: absolute;
+        top: .55rem;
+        left: 0;
+        width: calc(100% + 1.5rem);
+        border-top: 2px solid $border-strong;
+    }
+    &:last-child::after { display: none; }
+
+    @include media-breakpoint-down(lg) {
+        padding: 0 0 1.5rem 2.25rem;
+
+        &::before { top: .25rem; }
+        &::after { top: .5rem; left: .45rem; width: 0; height: 100%; border-top: 0; border-left: 2px solid $border-strong; }
+        &:last-child { padding-bottom: 0; }
+    }
+}
 
 // Testimonial
 .quote-card {
-    @include surface;
+    @include surface($radius: $radius-lg);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -337,56 +487,32 @@
     .icon { width: 1rem; height: 1rem; fill: currentColor; }
 }
 
-// Module pills
-.module-list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1rem;
-
-    @include media-breakpoint-down(xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @include media-breakpoint-down(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.module-pill {
-    @include surface($radius: $radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .6rem;
-    min-height: 3.4rem;
-    padding: .6rem 1rem;
-    color: $ink;
-    font-size: .9rem;
-    font-weight: 600;
-    transition: border-color $transition, background $transition;
-
-    &:hover { border-color: $gold; background: $gold-50; }
-    .icon { width: 1.3rem; height: 1.3rem; color: $gold-600; }
-}
-
-// Chip filters / tabs and catalog toolbar
+// Chips: filters, tabs and short items
 .chip-list {
     display: flex;
     flex-wrap: wrap;
     gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 .chip {
-    @include surface($shadow: false, $radius: 50rem);
     display: inline-flex;
     align-items: center;
     gap: .45rem;
     min-height: 2.6rem;
     padding: .5rem 1.1rem;
+    border: 1px solid $border-strong;
+    border-radius: 50rem;
+    background: #fff;
     color: $ink;
-    font-size: .9rem;
+    font-size: .92rem;
     font-weight: 600;
     transition: background $transition, border-color $transition;
 
-    &:hover { border-color: $gold; }
-    &.active, &[aria-selected="true"] {
-        border-color: $gold;
-        background: $gold;
-        color: $on-gold;
-    }
+    &:is(a, button):hover { border-color: $night; }
+    &.active, &[aria-selected="true"] { border-color: $night; background: $night; color: #fff; }
+    .icon { width: 1rem; height: 1rem; color: $gold-700; }
 }
 .catalog-toolbar {
     display: flex;
@@ -394,13 +520,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
 
-    .form-control, .form-select { min-width: 13rem; }
+    .form-control { min-width: 13rem; }
 
     @include media-breakpoint-down(sm) {
         > * { flex: 1 1 100%; }
-        .form-control, .form-select { width: 100%; min-width: 0; }
+        .form-control { width: 100%; min-width: 0; }
     }
 }
 .search-field {
@@ -426,41 +552,40 @@
     text-align: center;
 }
 
-// FAQ (details/summary)
-.faq {
-    display: grid;
-    gap: 1rem;
-}
+// FAQ (details/summary): lines, not boxes
+.faq { display: grid; }
 .faq--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+    column-gap: clamp(2rem, 5vw, 4rem);
 
     @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
 }
 .faq__item {
-    @include surface;
+    border-top: 1px solid $border-strong;
 
     summary {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 1.1rem 1.25rem;
+        padding: 1.15rem 0;
         color: $ink;
-        font-weight: 600;
+        font-size: 1.05rem;
+        font-weight: 650;
         list-style: none;
         cursor: pointer;
 
         &::-webkit-details-marker { display: none; }
-        .icon { width: 1.1rem; height: 1.1rem; color: $muted; transition: transform .2s; }
+        &:hover { color: $gold-800; }
+        .icon { width: 1.2rem; height: 1.2rem; color: $gold-700; transition: transform .2s; }
     }
-    &[open] summary { color: $gold-800; }
     &[open] summary .icon { transform: rotate(180deg); }
 }
 .faq__answer {
-    padding: 0 1.25rem 1.2rem;
-    color: $muted;
-    line-height: 1.6;
+    padding: 0 2.5rem 1.35rem 0;
+    color: $text-soft;
+    line-height: 1.65;
     overflow-wrap: anywhere;
 
     > :last-child { margin-bottom: 0; }
@@ -470,331 +595,119 @@
 // Comparison table
 .compare-table {
     margin: 0;
-    overflow: hidden;
-    border-radius: $radius;
-    background: #fff;
-    font-size: .9rem;
+    background: transparent;
+    font-size: .95rem;
 
     th, td {
-        padding: .9rem 1rem;
-        border-color: $border;
+        padding: .95rem 1rem;
+        border-color: $border-strong;
+        background: transparent;
         text-align: center;
         vertical-align: middle;
     }
-    thead th { background: $cream; color: $ink; font-weight: 700; }
-    tbody th { color: $text-soft; font-weight: 500; text-align: left; }
-    .icon { width: 1.2rem; height: 1.2rem; color: $green; }
-    .is-price { color: $gold-800; font-weight: 700; }
+    thead th { color: $ink; font-size: 1.05rem; font-weight: 700; }
+    tbody th { padding-left: 0; color: $text-soft; font-weight: 500; text-align: left; }
+    .icon { width: 1.25rem; height: 1.25rem; color: $gold-700; }
+    .is-price { color: $ink; font-weight: 700; }
+
+    @include media-breakpoint-down(md) {
+        // Three plans fit side by side on a phone when each question sits on a line of its own above them.
+        display: block;
+        font-size: .88rem;
+
+        thead, tbody { display: block; }
+        tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid $border-strong; }
+        th, td { padding: .55rem .35rem .8rem; border: 0; }
+        tbody th { grid-column: 1 / -1; padding: .8rem 0 0; }
+        thead th:first-child { display: none; }
+        thead th { font-size: .92rem; }
+    }
 }
 
-// Dark call-to-action band
-.cta-section { padding-top: 0 !important; }
-.cta-banner {
+// Gold band: a last question before the footer, and the offer to agencies
+.gold-band {
+    padding-block: clamp(2.75rem, 5vw, 4.25rem);
+    background: $gold;
+    color: $night;
+
+    h2 { max-width: 18em; margin-bottom: .75rem; }
+    p { max-width: 38rem; margin: 0; font-size: 1.05rem; }
+}
+.gold-band__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+
+    .btn-row { margin-top: 1.5rem; }
+
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+}
+.gold-band__row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem 2rem;
-    padding: clamp(1.75rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
-    border-radius: $radius-lg;
-    background: radial-gradient(120% 140% at 100% 0%, $brown-2, $brown 55%);
-    color: $on-dark;
-    box-shadow: $shadow;
 
-    h2 { margin-bottom: .4rem; color: #fff; }
-    p { margin: 0; color: $on-dark-muted; }
+    > :first-child { flex: 1 1 28rem; }
 
     @include media-breakpoint-down(sm) {
-        .btn-row .btn { flex: 1 1 100%; }
+        > :first-child { flex-basis: 100%; }
+        .btn-row, .btn-row .btn { flex: 1 1 100%; }
     }
 }
+.gold-band__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-// Split band: copy, image and a checklist on cream.
-.split-band {
-    padding-block: $section-space;
-    background: linear-gradient(110deg, #fdf8f0, #fbf1e1);
-
-    h2 { margin-bottom: .75rem; }
-    .lead-text { margin-bottom: 1.75rem; }
-}
-.split-band__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr);
-    align-items: center;
-    gap: 2rem;
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.split-band__image {
-    width: 100%;
-    max-height: 16rem;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-
-    @include media-breakpoint-down(lg) { max-height: 14rem; }
-}
-.split-band__note {
-    margin: 1.5rem 0 0;
-    color: $note;
-    font-size: 1.6rem;
-    line-height: 1.1;
-    transform: rotate(-4deg);
+    li { padding-block: .8rem; border-top: 1px solid rgba($night, .28); font-weight: 600; }
+    li:first-child { border-top: 0; }
 }
 
-// Lead panel: gold copy card next to the form.
-.lead-panel {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    overflow: hidden;
-    border-radius: $radius-lg;
-    background: #fff;
-    box-shadow: $shadow-lg;
-
-    .section--dark & { color: $text; }
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.lead-panel__copy {
-    padding: clamp(1.75rem, 4vw, 2.75rem);
-    background: linear-gradient(140deg, #d89300, #c07d00);
-    color: #fff6e6;
-
-    h2 { color: #fff; }
-    .eyebrow { color: $gold-200; }
-}
-.lead-panel__contacts {
-    display: grid;
-    gap: .9rem;
-    margin-top: 1.75rem;
-
-    a { display: flex; align-items: center; gap: .8rem; color: #fff; }
-    small { display: block; color: $gold-200; font-size: .78rem; }
-    .icon {
-        width: 2.4rem;
-        height: 2.4rem;
-        padding: .55rem;
-        border-radius: 50%;
-        background: rgba(#fff, .15);
-        // The round background sits on the svg itself; without this it also cuts the drawing's corners.
-        overflow: visible;
-    }
-}
-.lead-panel__form { padding: clamp(1.5rem, 4vw, 2.5rem); }
-
-// Media + text split used by detail pages.
-.media-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 5vw, 4rem);
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.media-split__image {
-    position: relative;
-
-    img {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-        border-radius: $radius;
-        box-shadow: $shadow;
-    }
-}
-.note-card {
-    position: absolute;
-    right: -1rem;
-    bottom: -1.5rem;
-    max-width: 18rem;
-    padding: 1rem 1.2rem;
-    border-radius: $radius;
-    background: $brown;
-    color: $on-dark;
-    box-shadow: $shadow;
-    font-size: .85rem;
-
-    strong { display: block; color: #fff; }
-
-    @include media-breakpoint-down(lg) {
-        position: static;
-        max-width: none;
-        margin-top: 1rem;
-    }
-}
-
-// Service cards on the services page.
-.service-card__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .35rem .75rem;
-    padding-top: .5rem;
-
-    strong { color: $gold-800; font-size: .9rem; }
-}
-
-// Featured wide card (projects)
-.featured-card {
-    @include surface($radius: $radius-lg);
+// Closing block: what we do with the request, and the form
+.closing {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    overflow: hidden;
+    align-items: center;
+    gap: 2.25rem clamp(2rem, 6vw, 5rem);
 
     @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
 }
-.featured-card__image {
-    width: 100%;
-    height: 100%;
-    min-height: 18rem;
-    object-fit: cover;
-}
-.featured-card__body {
+.closing__lead { max-width: 34rem; margin-top: 1rem; line-height: 1.65; strong { color: #fff; } }
+.closing__contacts {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1rem;
-    padding: clamp(1.5rem, 4vw, 3rem);
+    flex-wrap: wrap;
+    gap: 1.1rem 2rem;
+    margin-top: 1.75rem;
 
-    .tag { align-self: flex-start; }
+    a { display: flex; align-items: center; gap: .7rem; color: #fff; }
+    a:hover strong { color: $gold; }
+    small { display: block; color: $night-text; font-size: .78rem; }
+    .icon { width: 1.4rem; height: 1.4rem; color: $gold; }
+    .icon-zalo { width: 1.75rem; height: 1.75rem; border-radius: .35rem; background: #fff; color: #0068ff; }
 }
-
-// Lists
-.info-list {
-    display: grid;
-    gap: .9rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    > li {
-        @include surface($shadow: false);
-        display: flex;
-        gap: 1rem;
-        padding: 1rem 1.2rem;
-    }
-    h3 { margin-bottom: .25rem; font-size: 1rem; }
-    p { margin: 0; color: $muted; font-size: .9rem; }
-}
-
-.numbered-grid {
-    @include surface($shadow: false);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    list-style: none;
-    counter-reset: item;
-
-    li {
-        padding: 1.25rem;
-        border-right: 1px solid $border;
-        border-bottom: 1px solid $border;
-        counter-increment: item;
-        font-weight: 600;
-    }
-    li::before {
-        content: counter(item, decimal-leading-zero);
-        display: block;
-        margin-bottom: 1.25rem;
-        color: $gold-800;
-        font-size: .85rem;
-        font-weight: 800;
-    }
-
-    @include media-breakpoint-down(lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.numbered-grid--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
-    @include media-breakpoint-down(lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-// Scope of a service page: separate cards, each with a numbered gold badge
-.scope-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: scope;
-
-    li {
-        @include surface;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1.15rem 1.3rem;
-        counter-increment: scope;
-        color: $ink;
-        font-weight: 600;
-        line-height: 1.4;
-        transition: border-color $transition, box-shadow $transition, transform $transition;
-
-        &:hover {
-            border-color: $gold;
-            box-shadow: $shadow;
-            transform: translateY(-.15rem);
-        }
-    }
-    li::before {
-        content: counter(scope, decimal-leading-zero);
-        display: grid;
-        flex: none;
-        place-items: center;
-        width: 2.6rem;
-        height: 2.6rem;
-        border-radius: 50%;
-        background: $gold-100;
-        color: $gold-800;
-        font-size: .9rem;
-        font-weight: 800;
-    }
-
-    @include media-breakpoint-down(lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @include media-breakpoint-down(sm) { grid-template-columns: 1fr; }
-}
-.scope-grid--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @include media-breakpoint-down(sm) { grid-template-columns: 1fr; }
-}
-
-// Key facts under a detail title, as a striped table
-.fact-table {
-    overflow: hidden;
-    margin: 0 0 2rem;
-    border: 1px solid $border;
-    border-radius: $radius;
+.closing__form {
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    border-radius: $radius-xl;
     background: #fff;
+    color: $text;
+}
+
+// Key facts under a detail title
+.fact-table {
+    margin: 0 0 2rem;
+    border-top: 1px solid $night-line;
 
     > div {
         display: grid;
         grid-template-columns: minmax(8rem, 36%) minmax(0, 1fr);
         align-items: baseline;
         gap: 1rem;
-        padding: .8rem 1.1rem;
-
-        &:nth-child(odd) { background: $gold-50; }
-        + div { border-top: 1px solid $border; }
+        padding: .8rem 0;
+        border-bottom: 1px solid $night-line;
     }
-    dt { color: $muted; font-size: .85rem; font-weight: 500; }
-    dd { margin: 0; color: $ink; font-weight: 700; }
-}
-
-// Image gallery with thumbnails
-
-// Callout box with a gold edge.
-.note-box {
-    @include surface;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 3vw, 2rem);
-    border-left: 4px solid $gold;
-
-    > div { flex: 1 1 24rem; }
+    dt { font-size: .88rem; font-weight: 500; }
+    dd { margin: 0; color: #fff; font-weight: 700; }
 }

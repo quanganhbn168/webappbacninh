@@ -2,7 +2,7 @@
 @php($tag = $href ? 'a' : 'div')
 <{{ $tag }} {{ $attributes->class(['feature-card', 'feature-card--link' => $href]) }} @if ($href) href="{{ $href }}" @endif>
     @if ($icon)
-        <span class="icon-tile"><x-icon :name="$icon" /></span>
+        <x-icon :name="$icon" />
     @elseif ($number)
         <span class="feature-card__number">{{ $number }}</span>
     @endif

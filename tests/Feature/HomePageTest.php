@@ -99,10 +99,12 @@ class HomePageTest extends TestCase
 
     public function test_the_pictures_drawn_for_the_home_page_exist(): void
     {
-        preg_match_all('#/(images/home/[a-z0-9-]+\.webp)#', $this->get('/')->assertOk()->getContent(), $pictures);
+        // One photo of the server room, and the telephone in its two sizes.
+        preg_match_all('#/(images/(?:home|objects)/[a-z0-9-]+\.webp)#', $this->get('/')->assertOk()->getContent(), $pictures);
+        $pictures = array_values(array_unique($pictures[1]));
 
-        $this->assertCount(2, $pictures[1]);
-        foreach ($pictures[1] as $picture) {
+        $this->assertEqualsCanonicalizing(['images/home/may-chu-dem.webp', 'images/objects/dien-thoai-ban-360.webp', 'images/objects/dien-thoai-ban.webp'], $pictures);
+        foreach ($pictures as $picture) {
             $this->assertFileExists(public_path($picture));
         }
     }

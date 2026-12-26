@@ -2,7 +2,7 @@
 
 @section('content')
     @php($faqs = $industry->faqItems())
-    <x-hero variant="catalog" eyebrow="Kho giao diện theo ngành" :title="$heading" :lead="$industry->description"
+    <x-hero eyebrow="Kho giao diện theo ngành" :title="$heading" :lead="$industry->description" class="page-hero--compact" object="con-lan"
         :image="$industry->bannerImage ? app(\App\Domain\Media\Actions\BuildResponsiveImage::class)->execute($industry->bannerImage, [480, 800, 1200]) : null" :imageAlt="$heading" />
 
     <section class="section" id="mau">
@@ -34,29 +34,18 @@
         </section>
     @endif
 
-    @if ($projects->isNotEmpty())
-        <section class="section">
-            <div class="container">
-                <x-section-head eyebrow="Dự án" title="Dự án cùng ngành" :href="route('projects.index')" link="Xem tất cả dự án" />
-                <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
-                    @foreach ($projects as $project)
-                        <div class="col"><x-card.project :project="$project" /></div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+    <x-project-showcase :projects="$projects" title="Dự án cùng ngành" />
 
     @if ($otherIndustries->isNotEmpty())
         <section class="section">
             <div class="container">
-                <x-section-head title="Ngành khác" />
+                <x-section-head title="Mẫu cho ngành khác" />
                 <x-industry-links :industries="$otherIndustries" />
             </div>
         </section>
     @endif
 
-    <x-lead-section id="tu-van-mau" eyebrow="Nhận tư vấn mẫu" :title="'Cần '.mb_strtolower($heading).'? Gửi yêu cầu để được tư vấn.'"
-        text="Chúng tôi trao đổi nhu cầu, đề xuất mẫu gần nhất và xác định phần cần chỉnh theo doanh nghiệp trước khi báo giá."
+    <x-lead-section id="tu-van-mau" :title="'Cần '.mb_strtolower($heading).'?'"
+        text="Nói cho chúng tôi biết anh chị bán gì, khách là ai. Chúng tôi chọn mẫu gần nhất, chỉ ra phần cần đổi rồi báo giá."
         :need="$heading" />
 @endsection

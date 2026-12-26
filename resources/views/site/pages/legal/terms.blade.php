@@ -3,7 +3,7 @@
 @section('content')
     <x-legal-document
         notice="Nội dung trên website mang tính giới thiệu và tham khảo. Báo giá cuối cùng chỉ có hiệu lực khi phạm vi công việc được hai bên xác nhận."
-        icon="file-pen-line"
+        object="but-giay"
         updated="2026-07-11"
         :sections="[
             ['heading' => '1. Phạm vi áp dụng', 'content' => 'Điều khoản này áp dụng đối với việc truy cập website, xem kho giao diện, đọc bài viết, gửi biểu mẫu và trao đổi về các dịch vụ do WebApp Bắc Ninh giới thiệu.', 'items' => []],

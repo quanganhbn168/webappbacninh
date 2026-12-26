@@ -1,4 +1,5 @@
-@props(['theme'])
+{{-- "first": the card at the top of a list, whose picture must not wait for the scroll. --}}
+@props(['theme', 'first' => false])
 <article {{ $attributes->class(['theme-card']) }}
     data-theme-card
     data-search="{{ implode(' ', [$theme->name, $theme->code, $theme->industry_label, $theme->description, ...($theme->tags ?? [])]) }}"
@@ -12,7 +13,7 @@
     <a class="theme-card__window" href="{{ $theme->url }}" tabindex="-1" aria-hidden="true">
         {{-- A tall screenshot scrolls through on hover. --}}
         <span class="theme-card__screen">
-            <x-img :src="$theme->cover" sizes="(min-width: 992px) 400px, (min-width: 768px) 50vw, 100vw" alt="{{ $theme->name }}" width="640" height="400" loading="lazy" decoding="async" />
+            <x-theme-picture :theme="$theme" :first="$first" sizes="(min-width: 992px) 400px, (min-width: 768px) 50vw, 100vw" />
         </span>
         @if (filled($theme->badge))
             <span @class(['theme-card__badge', 'theme-card__badge--hot' => $theme->badge === 'Bán chạy', 'theme-card__badge--new' => $theme->badge === 'Mới'])>{{ $theme->badge }}</span>

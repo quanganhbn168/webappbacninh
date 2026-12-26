@@ -1,58 +1,7 @@
-// Home page below the hero. Everything sits under .page-home, so the cards shared with other pages
-// keep their look there.
-.page-home {
-    main h2, main .h2 { // not the footer and the dialogs
-        color: $night;
-        font-family: 'Unbounded Variable', $font-sans;
-        font-size: clamp(1.35rem, 1rem + 1.35vw, 2rem);
-        font-weight: 600;
-        letter-spacing: -.03em;
-        line-height: 1.28;
-    }
-    main h3 { color: $night; }
-    .section { padding-block: clamp(3.25rem, 6.5vw, 5.5rem); }
-    .section-head { margin-bottom: 2.25rem; }
+// Home page only. What it shares with other pages (works, plans, reads, closing) is in _components.scss.
 
-    .section--night {
-        background:
-            radial-gradient(50% 60% at 90% 0%, rgba(#2a8f98, .24), transparent 100%),
-            $night;
-        color: $night-text;
-
-        h2, .h2, h3 { color: #fff; }
-        .section-head .link-arrow { color: $gold; }
-        :focus-visible { outline-color: $gold; }
-    }
-    .chip {
-        border-color: $border-strong;
-
-        &.active, &[aria-selected="true"] { border-color: $night; background: $night; color: #fff; }
-    }
-}
-
-// 2. Pain points: the question stays beside the list while it scrolls
-.pains {
-    display: grid;
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 5rem);
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-}
-.pains__head {
-    align-self: start;
-
-    @include media-breakpoint-up(lg) { position: sticky; top: calc(var(--header-height) + 2rem); }
-}
-.pains__image {
-    width: 100%;
-    margin-top: 1.5rem;
-    border-radius: $radius-lg;
-    aspect-ratio: 5 / 4;
-    object-fit: cover;
-    object-position: 50% 72%;
-
-    @include media-breakpoint-down(lg) { aspect-ratio: 16 / 10; }
-}
+// 2. Pain points
+.pains__image { margin: 1.5rem auto 0; }
 .pains__list { margin: 0; padding: 0; list-style: none; }
 .pain {
     padding-block: 1.6rem;
@@ -61,12 +10,12 @@
     &:last-child { border-bottom: 1px solid $border-strong; }
     h3 { margin-bottom: .5rem; font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); }
     p { margin: 0; color: $text-soft; line-height: 1.6; }
+    .pain__answer { color: $night; }
 }
 .pain__answer {
     display: flex;
     gap: .6rem;
-    margin-top: .8rem !important;
-    color: $night !important;
+    padding-top: .8rem;
     font-weight: 600;
 
     .icon { width: 1.25rem; height: 1.25rem; margin-top: .15rem; color: $gold-700; }
@@ -85,15 +34,15 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 1.25rem;
+    border-radius: $radius-xl;
 
+    h3 {
+        margin-bottom: .7rem;
+        color: inherit;
+        font-size: clamp(1.25rem, 1.05rem + .75vw, 1.65rem);
+        letter-spacing: -.02em;
+    }
     p { max-width: 34rem; margin: 0; line-height: 1.6; }
-}
-.page-home .pillar h3 {
-    margin-bottom: .7rem;
-    color: inherit;
-    font-size: clamp(1.25rem, 1.05rem + .75vw, 1.65rem);
-    letter-spacing: -.02em;
 }
 .pillar__copy {
     position: relative;
@@ -139,55 +88,6 @@
     object-fit: cover;
 }
 .pillar--rent { background: $gold; color: $night; }
-.page-home .btn-dark {
-    --bs-btn-bg: #{$night};
-    --bs-btn-border-color: #{$night};
-    --bs-btn-color: #fff;
-    --bs-btn-hover-bg: #12303a;
-    --bs-btn-hover-border-color: #12303a;
-    --bs-btn-hover-color: #fff;
-}
-
-// 4. Projects: the first one large, the others beside it
-.works {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 2rem 1.75rem;
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.work {
-    position: relative;
-
-    &:first-child {
-        grid-row: span 2;
-
-        // As tall as the two beside it
-        @include media-breakpoint-up(lg) {
-            display: flex;
-            flex-direction: column;
-
-            .work__image { flex: 1; aspect-ratio: auto; min-height: 0; position: relative; }
-            .work__image img { position: absolute; inset: 0; object-position: top left; }
-        }
-    }
-    h3 { margin: 1rem 0 .35rem; font-size: 1.05rem; }
-    &:first-child h3 { font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); }
-    h3 a { color: inherit; }
-    h3 a::after { content: ""; position: absolute; inset: 0; }
-    h3 a:hover { color: $gold; }
-    p { margin: 0; font-size: .92rem; line-height: 1.55; }
-}
-.work__image {
-    display: block;
-    overflow: hidden;
-    border: 1px solid $night-line;
-    border-radius: $radius-lg;
-    aspect-ratio: 16 / 10;
-
-    img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s ease; }
-    .work:hover & img { transform: scale(1.03); }
-}
 
 // 5. Themes: one that can be tried stands beside the lines; two stand above them
 .designs {
@@ -209,8 +109,8 @@
 }
 .designs__ask {
     padding: clamp(1.35rem, 3vw, 2rem);
-    border-radius: 1.25rem;
-    background: $cream;
+    border-radius: $radius-xl;
+    background: $gold-50;
 
     p { margin-bottom: 1.1rem; color: $night; font-size: 1.05rem; }
 }
@@ -258,160 +158,4 @@
         &:hover { color: $gold-900; }
     }
     .icon { width: 1rem; height: 1rem; }
-}
-
-// 6. Prices: one table instead of separate cards, the suggested plan in night colours
-.plans {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
-    border: 1px solid $border-strong;
-    border-radius: 1.25rem;
-    background: #fff;
-
-    .price-card {
-        height: auto;
-        padding: 2rem 1.6rem 1.6rem;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-
-        & + .price-card { border-left: 1px solid $border; }
-        h3 { font-size: 1.15rem; }
-    }
-    .price-card__price { color: $night; font-size: clamp(1.6rem, 1.3rem + .9vw, 2rem); }
-    .price-card__price small { color: $muted; }
-    .check-list li::before { background-color: $night; }
-
-    .price-card.is-featured {
-        margin-block: -.75rem;
-        padding-block: 2.75rem 2.35rem;
-        border: 0;
-        border-radius: 1.25rem;
-        background: $night;
-        color: $night-text;
-        box-shadow: 0 1.5rem 3rem rgba($night, .28);
-
-        h3 { color: #fff; }
-        .price-card__summary, .price-card__price small { color: $night-text; }
-        .price-card__price { color: $gold; }
-        .check-list li { color: #fff; }
-        .check-list li::before { background-color: $gold-700; }
-    }
-
-    @include media-breakpoint-down(lg) {
-        grid-template-columns: minmax(0, 1fr);
-
-        .price-card + .price-card { border-top: 1px solid $border; border-left: 0; }
-        .price-card.is-featured { margin: 0 -.35rem; }
-    }
-}
-
-// Agencies
-.partner {
-    padding-block: clamp(2.75rem, 5vw, 4.25rem);
-    background: $gold;
-    color: $night;
-
-    h2 { max-width: 17em; margin-bottom: .75rem; }
-    p { margin-bottom: 1.5rem; }
-}
-.partner__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2rem clamp(2rem, 6vw, 5rem);
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.partner__ghost {
-    --bs-btn-color: #{$night};
-    --bs-btn-border-color: #{$night};
-    --bs-btn-hover-color: #{$night};
-    --bs-btn-hover-bg: #{rgba(#fff, .3)};
-    --bs-btn-hover-border-color: #{$night};
-}
-.partner__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li { padding-block: .8rem; border-top: 1px solid rgba($night, .28); font-weight: 600; }
-    li:first-child { border-top: 0; }
-}
-
-// Articles: no boxes, lines between them
-.reads {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 2rem clamp(1.75rem, 4vw, 3.5rem);
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-
-    .media-card {
-        height: auto;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-
-        &:hover { transform: none; }
-    }
-    .media-card__image { border-radius: $radius-lg; }
-    .media-card__body { padding: 1.25rem 0 0; }
-    .media-card .media-card__title { font-family: $font-sans; font-weight: 750; letter-spacing: -.015em; line-height: 1.35; }
-
-    .media-card--row {
-        gap: 1.25rem;
-        min-height: 0;
-        padding-block: 1.35rem;
-        border-top: 1px solid $border-strong;
-
-        &:first-child { padding-top: 0; border-top: 0; }
-        .media-card__image { flex-basis: 30%; align-self: flex-start; aspect-ratio: 4 / 3; border-radius: $radius; }
-        .media-card__body { padding: 0; }
-    }
-}
-
-// 7. Closing offer
-.closing {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2.25rem clamp(2rem, 6vw, 5rem);
-
-    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
-}
-.closing__lead { max-width: 34rem; margin-top: 1rem; line-height: 1.65; strong { color: #fff; } }
-.closing__contacts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.1rem 2rem;
-    margin-top: 1.75rem;
-
-    a { display: flex; align-items: center; gap: .7rem; color: #fff; }
-    a:hover strong { color: $gold; }
-    small { display: block; color: $night-text; font-size: .78rem; }
-    .icon { width: 1.4rem; height: 1.4rem; color: $gold; }
-    .icon-zalo { width: 1.75rem; height: 1.75rem; border-radius: .35rem; background: #fff; color: #0068ff; }
-}
-.closing__form {
-    padding: clamp(1.35rem, 3vw, 2.25rem);
-    border-radius: 1.25rem;
-    background: #fff;
-    color: $text;
-}
-
-// Blocks rise a little as they come into view; browsers without scroll timelines just show them.
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .pain, .pillar, .work, .plans, .design--live, .closing__form {
-            animation: home-rise linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 45%;
-        }
-    }
-}
-@keyframes home-rise {
-    from { transform: translateY(2.5rem); }
 }

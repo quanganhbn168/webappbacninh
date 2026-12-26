@@ -94,9 +94,9 @@ Website được phát triển với giao diện hiện đại, hình ảnh du l
                 ],
                 'is_featured' => true,
                 'order' => 0,
-                'image' => 'projects/hgtrip-1.webp',
+                'image' => 'showcase/hgtrip-top.webp',
                 'gallery' => [
-                    'projects/hgtrip-1.webp',
+                    'showcase/hgtrip-top.webp',
                     'projects/hgtrip-2.webp',
                     'projects/hgtrip-3.webp',
                     'projects/hgtrip-4.webp',

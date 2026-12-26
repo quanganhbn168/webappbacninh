@@ -1,7 +1,7 @@
 {{--
     Page hero. On a fixed page every text comes from its admin record (Trang → Banner đầu trang);
-    pages made from a record (a service, a category) pass their own. The image passed by the view
-    is replaced when one is chosen in the admin.
+    pages made from a record (a service, a category) pass their own. On the right: the picture
+    chosen in the admin, else what the view puts in the aside, else its object (<x-object>).
 --}}
 @props([
     'eyebrow' => null,
@@ -10,9 +10,8 @@
     'lead' => null,
     'image' => null,
     'imageAlt' => '',
-    'note' => null,
+    'object' => null,
     'breadcrumbs' => null,
-    'variant' => 'default',
 ])
 @php
     $banner = $seoPage ?? null;
@@ -24,15 +23,13 @@
         ? app(\App\Domain\Media\Actions\BuildResponsiveImage::class)->execute($banner->bannerImage, [480, 800, 1200])
         : $image;
     $breadcrumbs ??= $pageBreadcrumbs ?? [];
-    $hasAside = isset($aside) && $aside->isNotEmpty();
+    $hasAside = ! $image && isset($aside) && $aside->isNotEmpty();
 @endphp
-<section {{ $attributes->class(['page-hero', 'page-hero--'.$variant, 'page-hero--text' => ! $image && ! $hasAside]) }}>
+<section {{ $attributes->class(['page-hero', 'page-hero--text' => ! $image && ! $hasAside && ! $object]) }}>
     <div class="container">
         <div class="page-hero__grid">
             <div class="page-hero__copy">
-                @if ($variant !== 'home')
-                    <x-breadcrumbs :items="$breadcrumbs" />
-                @endif
+                <x-breadcrumbs :items="$breadcrumbs" />
                 @if ($eyebrow)
                     <p class="eyebrow">{{ $eyebrow }}</p>
                 @endif
@@ -49,10 +46,11 @@
                 <div class="page-hero__aside">{{ $aside }}</div>
             @elseif ($image)
                 <div class="page-hero__art">
-                    <x-img :src="$image" sizes="(min-width: 992px) 50vw, 100vw" :alt="$imageAlt" width="1448" height="1086" fetchpriority="high" decoding="async" />
-                    @if ($note)
-                        <span class="page-hero__note text-hand" aria-hidden="true">{{ $note }}</span>
-                    @endif
+                    <x-img :src="$image" sizes="(min-width: 992px) 45vw, 100vw" :alt="$imageAlt" width="1200" height="750" fetchpriority="high" decoding="async" />
+                </div>
+            @elseif ($object)
+                <div class="page-hero__art page-hero__art--object" aria-hidden="true">
+                    <x-object :name="$object" fetchpriority="high" />
                 </div>
             @endif
         </div>

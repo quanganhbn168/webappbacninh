@@ -1,27 +1,26 @@
 // Public site stylesheet (layouts/master.blade.php): Bootstrap plus the site components.
-//   _tokens.scss           colours, radii, shadows, fonts
+//   _night.scss            the palette of the public site, over the defaults of _tokens.scss
 //   _fonts.scss            Roboto and Unbounded, cut down to what Vietnamese needs
 //   _bootstrap.scss        Bootstrap configured from the tokens
 //   _common.scss           surface() mixin, icons, dark panel (shared with basic.scss)
 //   site/_base.scss        typography, buttons, sections, tags, lists
 //   site/_layout.scss      header, nav, footer, floating buttons, page hero
-//   site/_showcase.scss    top of the home page: our websites running in a browser and a phone
-//   site/_components.scss  cards and content blocks
+//   site/_components.scss  cards and content blocks used on several pages
 //   site/_content.scss     long text from the admin, ad banners
 //   site/_gallery.scss     image slider (<x-gallery>)
-//   site/_home.scss        the home page below its hero
-//   one file per part of the site: _articles, _policies, _themes, _projects, _tools
-@import '@fontsource-variable/dancing-script/index.css';
-
+//   site/_showcase.scss    our websites running in a browser and a phone (<x-showcase>)
+//   one file per part of the site: _articles, _policies, _themes, _projects, _services, _tools, _home, _landing
+//   site/_motion.scss      what moves while scrolling; last, so it reads every class above
+@import 'night';
 @import 'fonts';
 @import 'bootstrap';
 @import 'common';
 @import 'site/base';
 @import 'site/layout';
-@import 'site/showcase';
 @import 'site/components';
 @import 'site/content';
 @import 'site/gallery';
+@import 'site/showcase';
 @import 'site/articles';
 @import 'site/policies';
 @import 'site/themes';
@@ -29,3 +28,5 @@
 @import 'site/services';
 @import 'site/tools';
 @import 'site/home';
+@import 'site/landing';
+@import 'site/motion';

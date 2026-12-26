@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Domain\Media\Actions\ImportLocalImage;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Arr;
 
 class ServiceSeeder extends Seeder
 {
@@ -20,18 +18,14 @@ class ServiceSeeder extends Seeder
     /**
      * Creates the sample services once; services edited in the admin are never overwritten.
      */
-    public function run(ImportLocalImage $images): void
+    public function run(): void
     {
         foreach ($this->services() as $row) {
             if (Service::query()->where('slug', $row['slug'])->exists()) {
                 continue;
             }
 
-            $image = fn (string $path): ?int => $images->execute('images/'.$path, $row['title'])?->id;
-
-            $service = Service::query()->create(Arr::except($row, ['image', 'secondary_image']) + [
-                'image_id' => $image($row['image']),
-                'secondary_image_id' => $image($row['secondary_image']),
+            $service = Service::query()->create($row + [
                 'is_landing' => true,
                 'is_active' => true,
             ]);
@@ -63,8 +57,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Thiết kế website doanh nghiệp tại Bắc Ninh',
                 'meta_description' => 'Thiết kế website doanh nghiệp tại Bắc Ninh: giới thiệu năng lực, sản phẩm, dịch vụ, dự án, tuyển dụng và form nhận khách hàng. Dễ quản trị, SEO nền tảng.',
                 'order' => 0,
-                'image' => 'project-corporate.webp',
-                'secondary_image' => 'about-bacninh.webp',
                 'audiences' => [
                     'Doanh nghiệp sản xuất và nhà máy trong khu công nghiệp',
                     'Công ty thương mại, phân phối và xuất nhập khẩu',
@@ -158,8 +150,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Thiết kế website bán hàng tại Bắc Ninh',
                 'meta_description' => 'Thiết kế website bán hàng tại Bắc Ninh với danh mục sản phẩm, giỏ hàng, đơn hàng, thanh toán, vận chuyển và quản trị dễ sử dụng.',
                 'order' => 1,
-                'image' => 'project-ecommerce.webp',
-                'secondary_image' => 'seo-operation.webp',
                 'audiences' => [
                     'Cửa hàng muốn nhận đơn trực tiếp trên website',
                     'Nhà phân phối có nhiều nhóm sản phẩm và bảng giá',
@@ -254,8 +244,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Thiết kế landing page tại Bắc Ninh',
                 'meta_description' => 'Thiết kế landing page tại Bắc Ninh cho quảng cáo, tuyển sinh, sự kiện, ra mắt sản phẩm và dịch vụ. Tối ưu mobile, form lead và tracking.',
                 'order' => 2,
-                'image' => 'project-landing.webp',
-                'secondary_image' => 'project-tour.webp',
                 'audiences' => [
                     'Chiến dịch chạy quảng cáo Facebook hoặc Google',
                     'Sự kiện, hội thảo, tuyển sinh và đăng ký tham dự',
@@ -350,8 +338,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Thiết kế lại website cũ tại Bắc Ninh',
                 'meta_description' => 'Dịch vụ thiết kế lại website cũ tại Bắc Ninh: nâng cấp giao diện, mobile, tốc độ, SEO, quản trị và chuyển dữ liệu an toàn.',
                 'order' => 3,
-                'image' => 'project-software.webp',
-                'secondary_image' => 'hero-industrial.webp',
                 'audiences' => [
                     'Website đã dùng nhiều năm và giao diện lỗi thời',
                     'Trang tải chậm, lỗi mobile hoặc thường xuyên phát sinh lỗi',
@@ -445,8 +431,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Phần mềm doanh nghiệp theo yêu cầu tại Bắc Ninh',
                 'meta_description' => 'Phát triển phần mềm quản lý, hệ thống nội bộ theo quy trình riêng của doanh nghiệp tại Bắc Ninh: khảo sát, thiết kế, lập trình, tích hợp, đào tạo và bảo trì lâu dài.',
                 'order' => 10,
-                'image' => 'service-software.webp',
-                'secondary_image' => 'project-software.webp',
                 'audiences' => [
                     'Doanh nghiệp đang quản lý bằng Excel, Zalo và giấy tờ rời rạc',
                     'Nhà máy, kho, đơn vị phân phối cần theo dõi đơn hàng và tồn kho',
@@ -496,8 +480,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'CRM & Booking cho doanh nghiệp dịch vụ tại Bắc Ninh',
                 'meta_description' => 'CRM quản lý khách hàng và hệ thống đặt lịch online cho spa, phòng khám, giáo dục, dịch vụ tại Bắc Ninh: nhắc lịch tự động, tích hợp Zalo, Email, SMS, báo cáo doanh thu.',
                 'order' => 11,
-                'image' => 'service-crm.webp',
-                'secondary_image' => 'crm.webp',
                 'audiences' => [
                     'Spa, thẩm mỹ viện, salon và phòng khám',
                     'Trung tâm đào tạo, giáo dục và tư vấn',
@@ -545,8 +527,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'SEO, quảng cáo Google Facebook Zalo và tracking tại Bắc Ninh',
                 'meta_description' => 'Dịch vụ SEO tổng thể, quảng cáo Google, Facebook, Zalo và thiết lập đo lường tracking tại Bắc Ninh. Có báo cáo định kỳ và tối ưu liên tục.',
                 'order' => 12,
-                'image' => 'service-marketing.webp',
-                'secondary_image' => 'marketing.webp',
                 'audiences' => [
                     'Doanh nghiệp có website nhưng ít khách tìm thấy trên Google',
                     'Đơn vị đang chạy quảng cáo nhưng chưa biết hiệu quả thật',
@@ -594,8 +574,6 @@ class ServiceSeeder extends Seeder
                 'meta_title' => 'Thuê website trọn gói (WaaS) cho doanh nghiệp tại Bắc Ninh',
                 'meta_description' => 'Thuê website trọn gói theo tháng: bộ khung chuẩn ngành, triển khai nhanh, gồm hạ tầng, bảo trì và hỗ trợ chỉnh sửa nội dung. Có thể dựng thêm Landing Page chạy quảng cáo.',
                 'order' => 13,
-                'image' => 'service-website.webp',
-                'secondary_image' => 'hero-services.webp',
                 'audiences' => [
                     'Doanh nghiệp mới cần có website nhanh với chi phí ban đầu thấp',
                     'Đơn vị muốn có một đầu mối lo cả website, hạ tầng và bảo trì',

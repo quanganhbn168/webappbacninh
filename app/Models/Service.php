@@ -22,6 +22,23 @@ class Service extends Model
     use HasFactory;
     use HasSlug;
 
+    /** slug => name in public/images/objects; any other service gets the browser window. */
+    private const OBJECTS = [
+        'website-ban-hang' => 'gio-hang',
+        'landing-page' => 'loa',
+        'thiet-ke-lai-website' => 'con-lan',
+        'phan-mem' => 'banh-rang',
+        'crm-booking' => 'lich',
+        'seo-quang-cao' => 'kinh-lup',
+        'thue-website-tron-goi' => 'chia-khoa',
+        'hosting-bao-tri-website' => 'khien',
+        'quan-tri-dang-bai-website' => 'but-giay',
+        'seo-website' => 'kinh-lup',
+        'noi-dung-facebook' => 'bong-thoai',
+        'nang-cap-tich-hop-website' => 'manh-ghep',
+        'do-luong-bao-cao-website' => 'bieu-do',
+    ];
+
     protected $fillable = [
         'title',
         'slug',
@@ -152,20 +169,21 @@ class Service extends Model
 
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn (): string => $this->image?->url ?? asset('images/hero-industrial.webp'));
+        return Attribute::get(fn (): string => $this->image?->url ?? asset('images/hero-home.webp'));
     }
 
-    protected function secondaryImageUrl(): Attribute
-    {
-        return Attribute::get(fn (): string => $this->secondaryImage?->url ?? $this->image_url);
-    }
-
-    /** The second picture of the page in sizes for its frame; the cover when there is none. */
+    /** The second picture of the page in sizes for its frame; null when none is chosen. */
     protected function secondaryCover(): Attribute
     {
-        return Attribute::get(fn (): array => $this->secondaryImage
+        return Attribute::get(fn (): ?array => $this->secondaryImage
             ? app(BuildResponsiveImage::class)->execute($this->secondaryImage, [480, 800, 1200])
-            : $this->cover)->shouldCache();
+            : null)->shouldCache();
+    }
+
+    /** The object that stands for the service when the admin has chosen no picture (public/images/objects). */
+    protected function objectName(): Attribute
+    {
+        return Attribute::get(fn (): string => self::OBJECTS[$this->slug] ?? 'cua-so');
     }
 
     protected function eyebrowLabel(): Attribute

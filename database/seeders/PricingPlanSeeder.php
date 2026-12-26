@@ -17,16 +17,30 @@ class PricingPlanSeeder extends Seeder
         'thue-website-tron-goi' => ['Thuê Website trọn gói (WaaS)'],
     ];
 
-    private const FRAMEWORK = ['Giỏ hàng, voucher, đặt hàng COD', 'Làm trong 3 ngày một trang', 'Sửa 2 lần', 'Chưa gồm hosting và tên miền'];
+    public const FRAMEWORK = ['Giỏ hàng, voucher, đặt hàng COD', 'Làm trong 3 ngày một trang', 'Sửa 2 lần', 'Chưa gồm hosting và tên miền'];
+
+    /** The packages of 10 and 30 pages: sold to teams, most of which sell homes or cars, not goods in a cart. */
+    public const TEAM_FEATURES = ['Làm trong 3 ngày một trang', 'Mỗi trang sửa 2 lần', 'Bán hàng thì có sẵn giỏ hàng, voucher, COD', 'Chưa gồm hosting và tên miền'];
+
+    /** One page for one salesperson, everything included. The only plan of the "landing_sale" group. */
+    public const SALE_PLAN = [
+        'name' => 'Trọn gói cho sale',
+        'price' => '1.900.000đ',
+        'price_suffix' => 'năm đầu',
+        'summary' => 'Giá ưu đãi tới hết 31/01/2027 hoặc khi hết 20 suất, sau đó 3.000.000đ.',
+        'features' => ['Một trang theo mẫu có sẵn, làm trong 3 ngày, sửa 2 lần', 'Gồm tên miền và 12 tháng chạy trang', 'Từ năm thứ hai 700.000đ/năm, gồm gia hạn tên miền', 'Bán hết hàng, đổi sang dự án khác: 900.000đ/lần'],
+        'cta_label' => 'Giữ giá này',
+        'show_in_table' => true,
+    ];
 
     /** What the "Landing Page" row of the shared table sums up, shown one by one on the landing page service. */
     private const LANDING_PLANS = [
         ['name' => 'Theo khung có sẵn', 'price' => '3.000.000đ', 'price_suffix' => '/trang', 'summary' => 'Cần một trang để chạy quảng cáo ngay.',
             'features' => self::FRAMEWORK],
-        ['name' => 'Gói 10 trang theo khung', 'price' => '20.000.000đ', 'summary' => 'Chạy nhiều sản phẩm hoặc thử nhiều mẫu quảng cáo.',
-            'features' => self::FRAMEWORK, 'is_featured' => true, 'badge' => 'Tiết kiệm 10 triệu'],
-        ['name' => 'Gói 30 trang theo khung', 'price' => '54.000.000đ', 'summary' => 'Tiết kiệm 36 triệu so với làm lẻ từng trang.',
-            'features' => self::FRAMEWORK],
+        ['name' => 'Gói 10 trang theo khung', 'group' => 'landing_team', 'price' => '20.000.000đ', 'summary' => 'Chạy nhiều sản phẩm hoặc thử nhiều mẫu quảng cáo.',
+            'features' => self::TEAM_FEATURES, 'is_featured' => true, 'badge' => 'Tiết kiệm 10 triệu'],
+        ['name' => 'Gói 30 trang theo khung', 'group' => 'landing_team', 'price' => '54.000.000đ', 'summary' => 'Tiết kiệm 36 triệu so với làm lẻ từng trang.',
+            'features' => self::TEAM_FEATURES],
         ['name' => 'Thiết kế riêng', 'price_prefix' => 'Từ', 'price' => '3.500.000đ', 'price_suffix' => '/trang', 'summary' => 'Giao diện làm riêng theo thương hiệu và chiến dịch.',
             'features' => ['Thiết kế theo yêu cầu', 'Tối ưu hiển thị đa thiết bị', 'Tích hợp form, tracking']],
     ];
@@ -63,9 +77,10 @@ class PricingPlanSeeder extends Seeder
 
             if ($slug === 'landing-page') {
                 foreach (self::LANDING_PLANS as $order => $plan) {
+                    $groupId = PricingGroup::query()->where('slug', Arr::pull($plan, 'group'))->value('id');
                     $plans->push(PricingPlan::query()->firstOrCreate(
-                        ['name' => $plan['name'], 'show_in_table' => false],
-                        $plan + ['cta_label' => 'Nhận báo giá', 'order' => 100 + $order, 'is_active' => true],
+                        ['name' => $plan['name'], 'pricing_group_id' => $groupId],
+                        $plan + ['show_in_table' => $groupId !== null, 'cta_label' => 'Nhận báo giá', 'order' => 100 + $order, 'is_active' => true],
                     )->id);
                 }
             }

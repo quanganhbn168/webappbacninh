@@ -35,12 +35,12 @@ final class ContentTypes
         'project' => [
             'name' => 'Dự án', 'model' => Project::class, 'title' => 'title', 'key' => 'id',
             'shown' => ['is_active', 'is_featured', 'order', 'client'],
-            'note' => 'Xếp dự án is_featured trước, rồi tới order nhỏ trước. Dự án đứng đầu nằm ở ô "Dự án nổi bật" của trang Dự án, 3 dự án đầu hiện ở trang chủ. Dự án ẩn thì địa chỉ của nó dẫn về trang Dự án. image_id là ảnh trên thẻ và ảnh khi chia sẻ, nên ngang 16:10, rộng từ 1440px. gallery là bộ ảnh ở trang chi tiết, ảnh đầu mở đầu, nên rộng từ 1600px. Thêm dự án thì dùng key new, địa chỉ tự sinh từ tên; thiếu image_id thì thẻ hiện ảnh minh hoạ chung.',
+            'note' => 'Xếp dự án is_featured trước, rồi tới order nhỏ trước. Dự án đứng đầu hiện đầu tiên ở trang Dự án, 3 dự án đầu hiện ở trang chủ. Dự án ẩn thì địa chỉ của nó dẫn về trang Dự án. image_id là ảnh trên thẻ và ảnh khi chia sẻ, nên ngang 16:10, rộng từ 1440px. gallery là bộ ảnh ở trang chi tiết, ảnh đầu mở đầu, nên rộng từ 1600px. Thêm dự án thì dùng key new, địa chỉ tự sinh từ tên; thiếu image_id thì thẻ hiện ảnh minh hoạ chung.',
         ],
         'service' => [
             'name' => 'Dịch vụ', 'model' => Service::class, 'title' => 'title', 'key' => 'id',
             'shown' => ['is_active', 'order', 'card_title'],
-            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content. image_id là ảnh đại diện, nên ngang 16:10, rộng từ 1200px. secondary_image_id là ảnh phụ giữa trang, khung dẹt khoảng 16:7.',
+            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content. image_id là ảnh bên phải tiêu đề, nên ngang 16:10, rộng từ 1200px; để trống thì trang hiện hình vẽ riêng của dịch vụ đó. secondary_image_id là ảnh phụ giữa trang, khung dẹt khoảng 16:7.',
         ],
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
@@ -50,7 +50,7 @@ final class ContentTypes
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',
             'shown' => ['banner_title', 'meta_title'],
-            'note' => 'Chỉ sửa được tiêu đề, phần mở đầu, ảnh đầu trang và phần hiện trên Google. banner_title là tiêu đề lớn (H1), banner_highlight là phần nối tiếp in màu vàng. Để trống meta thì trang dùng câu mặc định. banner_image_id là ảnh bên phải tiêu đề, nên nền sáng, tỷ lệ 4:3. og_image_id là ảnh khi chia sẻ link, tỷ lệ 1.91:1, để trống thì dùng ảnh đầu trang.',
+            'note' => 'Chỉ sửa được tiêu đề, phần mở đầu, ảnh đầu trang và phần hiện trên Google. banner_title là tiêu đề lớn (H1), banner_highlight là phần nối tiếp in màu vàng. Để trống meta thì trang dùng câu mặc định. banner_image_id là ảnh bên phải tiêu đề, đặt trên nền tối, tỷ lệ 16:10; để trống thì trang hiện hình vẽ có sẵn. og_image_id là ảnh khi chia sẻ link, tỷ lệ 1.91:1, để trống thì dùng ảnh đầu trang.',
         ],
     ];
 

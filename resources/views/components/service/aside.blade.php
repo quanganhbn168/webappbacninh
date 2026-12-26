@@ -10,9 +10,9 @@
         </dl>
         <a class="btn btn-primary w-100" href="#lien-he-dich-vu">{{ $cta }} <x-icon name="arrow-right" /></a>
         <div class="service-aside__contacts">
-            <a class="btn btn-outline-dark" href="tel:{{ site_config('phone_href') }}"><x-icon name="phone" />{{ site_config('phone') }}</a>
+            <a class="btn btn-outline-light" href="tel:{{ site_config('phone_href') }}"><x-icon name="phone" />{{ site_config('phone') }}</a>
             @if (site_config('zalo'))
-                <a class="btn btn-outline-dark" href="{{ site_config('zalo') }}" target="_blank" rel="noopener"><x-icon name="brand-zalo" />Zalo</a>
+                <a class="btn btn-outline-light" href="{{ site_config('zalo') }}" target="_blank" rel="noopener"><x-icon name="brand-zalo" />Zalo</a>
             @endif
         </div>
     </div>

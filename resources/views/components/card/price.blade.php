@@ -1,4 +1,6 @@
-@props(['plan'])
+{{-- A plan inside .plans. Its button opens the consult dialog, or goes to the form of the page ("anchor"). --}}
+@props(['plan', 'anchor' => null])
+@php($button = ['btn', 'mt-auto', $plan->is_featured ? 'btn-primary' : 'btn-outline-primary'])
 <article {{ $attributes->class(['price-card', 'is-featured' => $plan->is_featured]) }}>
     @if ($plan->is_featured)
         <span class="price-card__badge">{{ $plan->badge ?: 'Phổ biến nhất' }}</span>
@@ -8,7 +10,7 @@
         <p class="price-card__summary">{{ $plan->summary }}</p>
     @endif
     <p class="price-card__price">
-        @if ($plan->price_prefix)<small>{{ $plan->price_prefix }}</small>@endif{{ $plan->price }}@if ($plan->price_suffix)<small>{{ $plan->price_suffix }}</small>@endif
+        @if ($plan->price_prefix)<small>{{ $plan->price_prefix }}</small>@endif {{ $plan->price }}@if ($plan->price_suffix)<small>{{ $plan->price_suffix }}</small>@endif
     </p>
     @if ($plan->features)
         <ul class="check-list">
@@ -17,5 +19,9 @@
             @endforeach
         </ul>
     @endif
-    <button type="button" @class(['btn', 'mt-auto', 'btn-primary' => $plan->is_featured, 'btn-outline-primary' => ! $plan->is_featured]) data-bs-toggle="modal" data-bs-target="#consult-modal">{{ $plan->cta_label ?: 'Nhận tư vấn' }}</button>
+    @if ($anchor)
+        <a @class($button) href="{{ $anchor }}">{{ $plan->cta_label ?: 'Nhận báo giá' }}</a>
+    @else
+        <button type="button" @class($button) data-bs-toggle="modal" data-bs-target="#consult-modal">{{ $plan->cta_label ?: 'Nhận tư vấn' }}</button>
+    @endif
 </article>

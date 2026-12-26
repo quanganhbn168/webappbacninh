@@ -2,14 +2,15 @@
 
 @section('content')
     @php
-        $slides = $theme->slides;
+        // No picture of its own yet: the cover made of its name and trade stands in for the slider.
+        $slides = $theme->image || $theme->gallery_media->isNotEmpty() ? $theme->slides : [];
         $tabs = array_filter([
             'giao-dien' => 'Giao diện',
             'tinh-nang' => $theme->included_features || $theme->customizations || $theme->audiences ? 'Tính năng' : null,
             'cac-trang' => $theme->pages ? 'Các trang' : null,
         ]);
     @endphp
-    <section class="page-hero page-hero--detail theme-detail">
+    <section class="theme-detail">
         <div class="container">
             <x-breadcrumbs :items="$breadcrumbs" />
             <div class="row g-4 g-lg-5">
@@ -24,11 +25,11 @@
                         <dl class="theme-summary__specs">
                             <div><dt>Loại website</dt><dd>{{ $theme->type_label }}</dd></div>
                             @if ($theme->pages)<div><dt>Số trang</dt><dd>{{ count($theme->pages) }}</dd></div>@endif
-                            <div><dt>Hiển thị</dt><dd>Responsive đa thiết bị</dd></div>
+                            <div><dt>Hiển thị</dt><dd>Điện thoại, máy tính bảng, máy tính</dd></div>
                             <div><dt>Thời gian dự kiến</dt><dd>{{ $theme->duration ?: 'Theo phạm vi' }}</dd></div>
                         </dl>
-                        <x-theme-price :theme="$theme" label="Chi phí triển khai tham khảo từ" class="theme-summary__price" />
-                        <p class="small text-muted">Giá chính thức phụ thuộc nội dung, chức năng và mức độ tùy chỉnh.</p>
+                        <x-theme-price :theme="$theme" label="Giá tham khảo từ" class="theme-summary__price" />
+                        <p class="small text-muted">Giá chính thức tùy nội dung, chức năng và phần cần đổi.</p>
                         <div class="theme-summary__actions">
                             <a class="btn btn-primary" href="#chon-mau">Chọn mẫu này <x-icon name="arrow-right" /></a>
                             @if ($theme->preview_url)
@@ -50,26 +51,31 @@
                             <li role="presentation">
                                 <button @class(['theme-tabs__button', 'active' => $loop->first]) id="tab-{{ $key }}" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#{{ $key }}" aria-controls="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                     {{ $label }}
-                                    @if ($key === 'giao-dien')<span>{{ count($slides) }}</span>@endif
+                                    @if ($key === 'giao-dien' && count($slides) > 1)<span>{{ count($slides) }}</span>@endif
                                 </button>
                             </li>
                         @endforeach
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="giao-dien" role="tabpanel" aria-labelledby="tab-giao-dien" tabindex="0">
-                            <x-gallery :slides="$slides" :title="$theme->name" sizes="(min-width: 992px) 60vw, 100vw" width="960" height="600" scroll />
+                            @if ($slides)
+                                <x-gallery :slides="$slides" :title="$theme->name" sizes="(min-width: 992px) 60vw, 100vw" width="960" height="600" scroll />
+                            @else
+                                <x-theme-picture :theme="$theme" large />
+                                <p class="small text-muted mt-3 mb-0">Mẫu này chưa có ảnh chụp trang thật. Anh chị để lại số, chúng tôi nói rõ cách trình bày theo ngành của mình.</p>
+                            @endif
                         </div>
                         @isset($tabs['tinh-nang'])
                             <div class="tab-pane fade" id="tinh-nang" role="tabpanel" aria-labelledby="tab-tinh-nang" tabindex="0">
                                 @foreach ([
-                                    'Chức năng và tiêu chuẩn bàn giao' => $theme->included_features,
-                                    'Tùy chỉnh theo doanh nghiệp' => $theme->customizations,
+                                    'Có sẵn trong mẫu' => $theme->included_features,
+                                    'Đổi được theo doanh nghiệp' => $theme->customizations,
                                     'Mẫu này phù hợp với ai?' => $theme->audiences,
                                 ] as $heading => $items)
                                     @if ($items)
                                         <div class="theme-list">
                                             <h2>{{ $heading }}</h2>
-                                            <ul class="check-list check-list--gold check-list--2col">@foreach ($items as $item)<li>{{ $item }}</li>@endforeach</ul>
+                                            <ul class="check-list check-list--2col">@foreach ($items as $item)<li>{{ $item }}</li>@endforeach</ul>
                                         </div>
                                     @endif
                                 @endforeach
@@ -79,17 +85,17 @@
                             <div class="tab-pane fade" id="cac-trang" role="tabpanel" aria-labelledby="tab-cac-trang" tabindex="0">
                                 <div class="theme-list">
                                     <h2>Các trang dự kiến</h2>
-                                    <ol class="scope-grid">@foreach ($theme->pages as $page)<li>{{ $page }}</li>@endforeach</ol>
+                                    <ul class="chip-list">@foreach ($theme->pages as $page)<li class="chip">{{ $page }}</li>@endforeach</ul>
                                 </div>
                             </div>
                         @endisset
                     </div>
                     <div class="theme-cta">
                         <div>
-                            <h2>Cần thêm tính năng riêng?</h2>
-                            <p>Mẫu chỉ là điểm bắt đầu. Chúng tôi phát triển thêm theo cách doanh nghiệp đang vận hành.</p>
+                            <h2>Cần thêm chức năng riêng?</h2>
+                            <p>Mẫu là chỗ bắt đầu. Thiếu phần nào chúng tôi làm thêm phần đó.</p>
                         </div>
-                        <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Cùng trao đổi <x-icon name="arrow-right" /></button>
+                        <button class="btn btn-dark" type="button" data-bs-toggle="modal" data-bs-target="#consult-modal">Hỏi thêm <x-icon name="arrow-right" /></button>
                     </div>
                 </div>
             </div>
@@ -99,7 +105,7 @@
     @if ($relatedThemes->isNotEmpty())
         <section class="section section--soft">
             <div class="container">
-                <x-section-head eyebrow="Giao diện liên quan" title="Mẫu tương tự" :href="route('themes.index')" link="Xem tất cả mẫu" />
+                <x-section-head title="Mẫu tương tự" :href="route('themes.index')" link="Xem tất cả mẫu" />
                 <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
                     @foreach ($relatedThemes as $related)
                         <div class="col"><x-card.theme :theme="$related" /></div>
@@ -111,18 +117,21 @@
 
     @if ($careServices->isNotEmpty())
         <section class="section section--dark">
-            <div class="container">
-                <x-section-head eyebrow="Sau khi bàn giao" title="Có thể tiếp tục duy trì và phát triển website theo tháng" lead="Không bắt buộc mua cùng lúc. Doanh nghiệp chọn đúng phần đang thiếu." center />
-                <div class="row g-3 g-lg-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
-                    @foreach ($careServices as $service)
-                        <div class="col"><x-feature-card :icon="$service->icon ?: 'settings'" :title="$service->title" :text="$service->description" :href="$service->url" /></div>
-                    @endforeach
+            <div class="container side-by-side">
+                <div class="side-by-side__head">
+                    <h2>Có web rồi, ai trông?</h2>
+                    <p class="lead-text">Thiếu phần nào thì lấy phần đó, không phải mua cùng lúc với web.</p>
                 </div>
+                <ul class="price-lines">
+                    @foreach ($careServices as $service)
+                        <li><x-price-line :href="$service->url" :icon="$service->icon_class" :title="$service->card_title ?: $service->need_label" :text="$service->title" /></li>
+                    @endforeach
+                </ul>
             </div>
         </section>
     @endif
 
-    <x-lead-section id="chon-mau" :eyebrow="'Chọn mẫu '.$theme->code" title="Gửi thông tin để nhận cấu trúc và báo giá phù hợp."
-        text="WebApp Bắc Ninh sẽ trao đổi nhu cầu, xác định phần cần giữ, phần cần chỉnh và phạm vi chức năng trước khi báo giá."
+    <x-lead-section id="chon-mau" :title="'Làm theo mẫu '.$theme->code"
+        text="Để lại số, chúng tôi gọi lại hỏi phần nào giữ, phần nào đổi, cần thêm chức năng gì, rồi mới báo giá."
         :need="'Mẫu giao diện '.$theme->code" />
 @endsection

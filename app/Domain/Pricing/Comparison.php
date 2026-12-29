@@ -21,22 +21,22 @@ final class Comparison
     }
 
     /**
-     * The answers of one plan, a question it leaves open among them.
+     * The answers of one plan. A question it leaves open is not among them: another plan may have asked it.
      *
      * @param  array<int, array{label?: string, values?: array<string, string|null>}>|null  $rows
-     * @return array<int, array{label: string, answer: string|null}>
+     * @return array<int, array{label: string, answer: string}>
      */
     public static function column(?array $rows, int $planId): array
     {
         return array_values(array_map(
-            fn (array $row): array => ['label' => $row['label'], 'answer' => $row['values'][self::key($planId)] ?? null],
-            array_filter($rows ?? [], fn (array $row): bool => filled($row['label'] ?? null)),
+            fn (array $row): array => ['label' => $row['label'], 'answer' => $row['values'][self::key($planId)]],
+            array_filter($rows ?? [], fn (array $row): bool => filled($row['label'] ?? null) && filled($row['values'][self::key($planId)] ?? null)),
         ));
     }
 
     /**
      * The rows with the answers of one plan put in place of its old ones. A question nobody asked
-     * yet becomes a row at the end; a row left without any answer goes away.
+     * yet becomes a row at the end; a row left without any answer keeps its place, and is not shown.
      *
      * @param  array<int, array{label?: string, values?: array<string, string|null>}>|null  $rows
      * @param  array<int, array{label: string, answer: string|null}>  $answers
@@ -61,7 +61,7 @@ final class Comparison
             $rows[] = ['label' => $answer['label'], 'values' => [self::key($planId) => $answer['answer']]];
         }
 
-        return array_values(array_filter($rows, fn (array $row): bool => array_filter($row['values'], filled(...)) !== []));
+        return array_values($rows);
     }
 
     /**
@@ -81,6 +81,8 @@ final class Comparison
         if ($columns->count() < 2) {
             return null;
         }
+        // A question only a hidden plan answers would be a row of dashes.
+        $rows = array_values(array_filter($rows, fn (array $row): bool => $columns->contains(fn (PricingPlan $plan): bool => $cell($row, $plan) !== '')));
 
         return ['plans' => $columns, 'rows' => array_map(fn (array $row): array => [
             'label' => $row['label'],

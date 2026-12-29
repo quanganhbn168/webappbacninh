@@ -468,6 +468,31 @@ class SiteContentApiTest extends TestCase
         $this->assertSame(2, PricingPlan::query()->where('name', 'Gói trùng tên')->count());
     }
 
+    public function test_all_plans_of_a_service_change_in_one_go_and_come_back(): void
+    {
+        $service = Service::query()->where('slug', 'website-doanh-nghiep')->firstOrFail();
+        $plans = PricingPlan::query()->where('service_id', $service->id)->orderBy('id')->get();
+        $this->assertGreaterThan(1, $plans->count());
+        $before = $plans->map->comparison_answers->all();
+        // Each one adds a question of its own and leaves out one that was there.
+        $answers = fn (string $of): array => [['label' => 'Câu chung', 'answer' => "Chung {$of}"], ['label' => "Câu riêng {$of}", 'answer' => 'Có']];
+
+        $code = $this->preview([
+            ['type' => 'price', 'key' => 'new', 'fields' => ['service_id' => $service->id, 'name' => 'Gói thứ ba', 'price' => '1đ', 'comparison_answers' => $answers('mới')]],
+            ...$plans->map(fn (PricingPlan $plan): array => ['type' => 'price', 'key' => (string) $plan->id, 'fields' => ['comparison_answers' => $answers((string) $plan->id)]])->all(),
+        ])->assertOk()->json('review_code');
+        $id = $this->apply($code)->assertOk()->json('id');
+
+        foreach ($plans as $plan) {
+            $this->assertSame($answers((string) $plan->id), PricingPlan::query()->findOrFail($plan->id)->comparison_answers);
+        }
+        // Only what somebody answers is shown: the shared question and one of each plan.
+        $this->assertCount(2 + $plans->count(), $service->refresh()->comparisonTable()['rows']);
+
+        $this->apply($this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk()->json('review_code'))->assertOk();
+        $this->assertSame($before, $plans->map(fn (PricingPlan $plan): array => PricingPlan::query()->findOrFail($plan->id)->comparison_answers)->all());
+    }
+
     public function test_where_a_plan_shows_and_its_answers_change_and_come_back(): void
     {
         $plan = PricingPlan::query()->where('name', 'Website Doanh nghiệp B2B')->firstOrFail();
@@ -479,7 +504,7 @@ class SiteContentApiTest extends TestCase
         ]]])->assertOk()->json('review_code');
         $id = $this->apply($code)->assertOk()->json('id');
         $plan = PricingPlan::query()->findOrFail($plan->id);
-        $this->assertSame([[$also[0]], 'Trả lời thử', null], [$plan->also_service_ids, $plan->comparison_answers[0]['answer'], $plan->comparison_answers[1]['answer']]);
+        $this->assertSame([[$also[0]], [['label' => $answers[0]['label'], 'answer' => 'Trả lời thử']]], [$plan->also_service_ids, $plan->comparison_answers]);
         $this->assertTrue($plan->services()->whereKey($plan->service_id)->exists());
 
         $this->apply($this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk()->json('review_code'))->assertOk();

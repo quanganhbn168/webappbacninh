@@ -36,7 +36,7 @@ class PricingPlan extends Model
     /** @var array<int, int>|null set but not saved yet */
     private ?array $alsoServices = null;
 
-    /** @var array<int, array{label: string, answer: string|null}>|null set but not saved yet */
+    /** @var array<int, array{label: string, answer: string}>|null set but not saved yet */
     private ?array $answers = null;
 
     protected $casts = [
@@ -99,7 +99,10 @@ class PricingPlan extends Model
         return Attribute::make(
             get: fn (): array => $this->answers ?? ($this->exists ? Comparison::column($this->service()->value('comparison'), $this->id) : []),
             set: function (?array $answers): array {
-                $this->answers = array_map(fn (array $row): array => ['label' => $row['label'], 'answer' => $row['answer'] ?? null], $answers ?? []);
+                $this->answers = array_values(array_map(
+                    fn (array $row): array => ['label' => $row['label'], 'answer' => $row['answer']],
+                    array_filter($answers ?? [], fn (array $row): bool => filled($row['answer'] ?? null)),
+                ));
 
                 return [];
             },

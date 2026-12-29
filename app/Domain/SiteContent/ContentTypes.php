@@ -49,7 +49,7 @@ final class ContentTypes
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
             'shown' => ['price_prefix', 'price', 'price_suffix', 'is_active', 'is_featured', 'order'],
-            'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix. also_service_ids là các dịch vụ khác cũng hiện gói này. comparison_answers là cột của gói trong bảng so sánh ở trang dịch vụ, mỗi dòng gồm label (điều so sánh) và answer (Có, để trống là không, hoặc vài chữ); gửi là thay trọn cột. Thêm gói thì dùng key new: xem gói khác cùng dịch vụ để lấy đúng các label, các dịch vụ hiện kèm và chọn order cho đúng chỗ.',
+            'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix. also_service_ids là các dịch vụ khác cũng hiện gói này. comparison_answers là cột của gói trong bảng so sánh ở trang dịch vụ, mỗi dòng gồm label (điều so sánh) và answer (Có, hoặc vài chữ); dòng không có trong danh sách là gói không có. Gửi là thay trọn cột. Thêm gói thì dùng key new: xem gói khác cùng dịch vụ để lấy đúng các label, các dịch vụ hiện kèm và chọn order cho đúng chỗ.',
         ],
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',

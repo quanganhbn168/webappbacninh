@@ -33,7 +33,9 @@ final class PreviewChange
 
         foreach ($changes as $index => $change) {
             $new = $change['key'] === ContentTypes::NEW;
-            $id = "{$change['type']} {$change['key']}".($new && is_string($change['fields']['title'] ?? null) ? " \"{$change['fields']['title']}\"" : '');
+            $name = $new ? $change['fields'][ContentTypes::get($change['type'])['title']] ?? null : null;
+            $service = $new ? $change['fields']['service_id'] ?? null : null;
+            $id = "{$change['type']} {$change['key']}".(is_string($name) ? " \"{$name}\"" : '').(is_scalar($service) ? " (dịch vụ {$service})" : '');
             if (isset($seen[$id])) {
                 throw new ContentChangeRefused("Mục {$id} xuất hiện hai lần. Gộp các trường cần sửa vào một.");
             }
@@ -97,15 +99,16 @@ final class PreviewChange
             throw ValidationException::withMessages($unknown);
         }
         $names = array_keys($fields);
-        $title = ContentTypes::title($type, $record);
+        // Asked of a new plan, this would remember that it has no service.
+        $title = $new === null ? ContentTypes::title($type, $record) : '';
         $before = $record->only($names);
         $after = $record->fill(Validator::make($fields, $rules, [], $labels)->validate())->only($names);
         $changed = array_values(array_filter($names, fn (string $name): bool => ! Values::same($before[$name], $after[$name])));
 
         if ($new !== null) {
             $title = ContentTypes::title($type, $record);
-            if (ContentTypes::exists($type, $title)) {
-                throw ValidationException::withMessages(['title' => 'Tên này đã có trên web, kể cả mục đang ẩn. Muốn sửa mục đó thì dùng key của nó.']);
+            if (ContentTypes::exists($type, $record)) {
+                throw ValidationException::withMessages([ContentTypes::get($type)['title'] => 'Tên này đã có trên web, kể cả mục đang ẩn. Muốn sửa mục đó thì dùng key của nó.']);
             }
         }
         $pictures = Pictures::describe(array_values(array_unique([...Pictures::numbers($type, $before), ...Pictures::numbers($type, $after)])));

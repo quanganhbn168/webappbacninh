@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Pricing\Comparison;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,15 @@ class PricingPlan extends Model
         'cta_label',
         'order',
         'is_active',
+        'also_service_ids',
+        'comparison_answers',
     ];
+
+    /** @var array<int, int>|null set but not saved yet */
+    private ?array $alsoServices = null;
+
+    /** @var array<int, array{label: string, answer: string|null}>|null set but not saved yet */
+    private ?array $answers = null;
 
     protected $casts = [
         'features' => 'array',
@@ -41,6 +50,8 @@ class PricingPlan extends Model
     {
         // The service a plan belongs to always shows it; moving the plan takes it off the old one.
         static::saved(function (self $plan): void {
+            $plan->saveAlsoServices();
+            $plan->saveAnswers();
             if (! $plan->wasRecentlyCreated && ! $plan->wasChanged('service_id')) {
                 return;
             }
@@ -63,6 +74,55 @@ class PricingPlan extends Model
     public function services(): MorphToMany
     {
         return $this->morphedByMany(Service::class, 'priceable');
+    }
+
+    /** The other services that show this plan, as numbers; written when the plan is saved. */
+    protected function alsoServiceIds(): Attribute
+    {
+        return Attribute::make(
+            get: function (): array {
+                $ids = $this->alsoServices ?? ($this->exists ? $this->services()->pluck('services.id')->all() : []);
+
+                return collect($ids)->map(intval(...))->reject(fn (int $id): bool => $id === (int) $this->service_id)->unique()->sort()->values()->all();
+            },
+            set: function (?array $ids): array {
+                $this->alsoServices = $ids ?? [];
+
+                return [];
+            },
+        );
+    }
+
+    /** This plan's column in the comparison of its service, one answer a row; written when the plan is saved. */
+    protected function comparisonAnswers(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): array => $this->answers ?? ($this->exists ? Comparison::column($this->service()->value('comparison'), $this->id) : []),
+            set: function (?array $answers): array {
+                $this->answers = array_map(fn (array $row): array => ['label' => $row['label'], 'answer' => $row['answer'] ?? null], $answers ?? []);
+
+                return [];
+            },
+        );
+    }
+
+    private function saveAlsoServices(): void
+    {
+        if ($this->alsoServices === null) {
+            return;
+        }
+        $this->services()->sync(array_filter([$this->service_id, ...$this->also_service_ids]));
+        $this->alsoServices = null;
+    }
+
+    private function saveAnswers(): void
+    {
+        if ($this->answers === null) {
+            return;
+        }
+        $service = $this->service()->lockForUpdate()->first();
+        $service?->update(['comparison' => Comparison::withColumn($service->comparison, $this->id, $this->answers)]);
+        $this->answers = null;
     }
 
     public function scopeActive(Builder $query): Builder

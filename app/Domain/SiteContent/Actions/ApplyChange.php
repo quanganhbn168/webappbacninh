@@ -30,9 +30,6 @@ final class ApplyChange
             foreach ($changes as $index => $change) {
                 $new = $change['key'] === ContentTypes::NEW;
                 $record = ContentTypes::find($change['type'], $change['key'], lock: true);
-                if ($new && ContentTypes::exists($change['type'], $change['title'])) {
-                    throw new ContentChangeRefused("Trên web đã có \"{$change['title']}\", chưa ghi gì. Xem lại danh sách rồi gửi lại.");
-                }
                 $pictures = Pictures::numbers($change['type'], $change['after']);
                 if (count(Pictures::describe($pictures)) < count($pictures)) {
                     throw new ContentChangeRefused("Ảnh của \"{$change['title']}\" vừa bị xoá khỏi kho, chưa ghi gì. Gửi lại ảnh rồi soạn lại.");
@@ -43,7 +40,11 @@ final class ApplyChange
                         throw new ContentChangeRefused("\"{$change['title']}\" vừa được sửa ở nơi khác, chưa ghi gì. Xem lại nội dung đang có rồi gửi lại.");
                     }
                 }
-                $record->fill($change['after'])->save();
+                $record->fill($change['after']);
+                if ($new && ContentTypes::exists($change['type'], $record)) {
+                    throw new ContentChangeRefused("Trên web đã có \"{$change['title']}\", chưa ghi gì. Xem lại danh sách rồi gửi lại.");
+                }
+                $record->save();
                 $urls[] = ContentTypes::url($record);
                 if ($new) {
                     // The history has to lead to what was added.

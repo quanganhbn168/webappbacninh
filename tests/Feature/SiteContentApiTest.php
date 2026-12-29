@@ -351,7 +351,7 @@ class SiteContentApiTest extends TestCase
         $category = ProjectCategory::query()->firstOrFail();
 
         $types = collect($this->getJson(self::API)->json('types'));
-        $this->assertSame(['project'], $types->where('can_add', true)->pluck('type')->all());
+        $this->assertSame(['project', 'price'], $types->where('can_add', true)->pluck('type')->all());
         $form = $this->getJson(self::API.'/project/new')->assertOk();
         $this->assertSame(['title', 'excerpt', 'project_category_id'], $form->json('required'));
         $this->assertSame($category->name, collect($form->json('fields'))->firstWhere('field', 'project_category_id')['options'][$category->id]);
@@ -404,9 +404,87 @@ class SiteContentApiTest extends TestCase
         $this->apply($this->preview([$new('Dự án B'), $new('Dự án C', ['is_active' => false])])->assertOk()->json('review_code'))->assertOk();
         $this->assertSame([true, false], Project::query()->whereIn('title', ['Dự án B', 'Dự án C'])->orderBy('title')->get()->map->is_active->all());
 
-        foreach (['service', 'price', 'page'] as $type) {
+        foreach (['service', 'page'] as $type) {
             $this->preview([['type' => $type, 'key' => 'new', 'fields' => ['title' => 'X']]])->assertConflict();
         }
+    }
+
+    public function test_a_new_plan_stands_on_its_service_the_others_and_the_comparison_after_one_yes(): void
+    {
+        $service = Service::query()->where('slug', 'website-doanh-nghiep')->firstOrFail();
+        $other = Service::query()->where('slug', 'website-noi-that')->firstOrFail();
+        $comparison = $service->comparison;
+
+        $form = collect($this->getJson(self::API.'/price/new')->assertOk()->assertJsonPath('required', ['service_id', 'name', 'price'])->json('fields'))->keyBy('field');
+        $this->assertSame($service->name, $form['service_id']['options'][$service->id]);
+        $this->assertSame(
+            ['changes.0.service_id', 'changes.0.name', 'changes.0.price'],
+            array_keys($this->preview([['type' => 'price', 'key' => 'new', 'fields' => ['summary' => 'X']]])->assertUnprocessable()->json('errors')),
+        );
+
+        $shown = $this->preview([['type' => 'price', 'key' => 'new', 'fields' => [
+            'service_id' => $service->id, 'name' => 'Gói của lần thử', 'price' => '5.432.100đ', 'order' => 3, 'also_service_ids' => [$other->id],
+            'comparison_answers' => [['label' => 'Form nhận khách', 'answer' => 'Một form thử'], ['label' => 'Điều so sánh mới', 'answer' => 'Có']],
+        ]]])->assertOk();
+        $this->assertSame("{$service->name}: Gói của lần thử", $shown->json('changes.0.title'));
+        $this->get($service->url)->assertDontSee('Gói của lần thử');
+        $this->assertSame($comparison, $service->refresh()->comparison);
+
+        $done = $this->apply($shown->json('review_code'))->assertOk();
+        $plan = PricingPlan::query()->where('name', 'Gói của lần thử')->sole();
+        $this->assertEqualsCanonicalizing([$service->id, $other->id], $plan->services()->pluck('services.id')->all());
+        foreach ([$service->url, $other->url, '/bang-gia'] as $page) {
+            $this->get($page)->assertOk()->assertSee('Gói của lần thử');
+        }
+        $this->get($service->url)->assertSee('Một form thử')->assertSee('Điều so sánh mới');
+
+        // The columns of the other plans stay as they were.
+        $old = PricingPlan::query()->where('name', 'Website Doanh nghiệp B2B')->firstOrFail();
+        $this->assertSame(
+            array_map(fn (array $row): ?string => $row['values']["p{$old->id}"] ?? null, $comparison),
+            array_map(fn (array $row): ?string => $row['values']["p{$old->id}"] ?? null, array_slice($service->refresh()->comparison, 0, count($comparison))),
+        );
+        $entry = collect($this->getJson(self::API."/price/{$plan->id}")->json('fields'))->pluck('value', 'field');
+        $this->assertSame([[$other->id], $service->id], [$entry['also_service_ids'], $entry['service_id']]);
+        $this->assertContains(['label' => 'Form nhận khách', 'answer' => 'Một form thử'], $entry['comparison_answers']);
+
+        $back = $this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $done->json('id')])->assertOk();
+        $this->apply($back->json('review_code'))->assertOk();
+        $this->assertFalse($plan->refresh()->is_active);
+        $this->get($service->url)->assertDontSee('Gói của lần thử')->assertDontSee('Một form thử');
+    }
+
+    public function test_a_plan_is_not_added_twice_to_a_service_but_two_services_may_use_one_name(): void
+    {
+        [$one, $two] = Service::query()->whereIn('slug', ['hosting', 'vps'])->orderBy('id')->pluck('id')->all();
+        $new = fn (int $service): array => ['type' => 'price', 'key' => 'new', 'fields' => ['service_id' => $service, 'name' => 'Gói trùng tên', 'price' => '1đ']];
+
+        [$first, $second] = [$this->preview([$new($one), $new($two)])->assertOk()->json('review_code'), $this->preview([$new($one)])->json('review_code')];
+        $this->apply($first)->assertOk();
+        $this->assertSame(2, PricingPlan::query()->where('name', 'Gói trùng tên')->count());
+
+        $this->apply($second)->assertConflict();
+        $this->preview([$new($one)])->assertJsonValidationErrors('changes.0.name');
+        $this->assertSame(2, PricingPlan::query()->where('name', 'Gói trùng tên')->count());
+    }
+
+    public function test_where_a_plan_shows_and_its_answers_change_and_come_back(): void
+    {
+        $plan = PricingPlan::query()->where('name', 'Website Doanh nghiệp B2B')->firstOrFail();
+        [$also, $answers] = [$plan->also_service_ids, $plan->comparison_answers];
+        $this->assertNotEmpty($also);
+
+        $code = $this->preview([['type' => 'price', 'key' => (string) $plan->id, 'fields' => [
+            'also_service_ids' => [$also[0]], 'comparison_answers' => [['answer' => 'Trả lời thử'] + $answers[0]],
+        ]]])->assertOk()->json('review_code');
+        $id = $this->apply($code)->assertOk()->json('id');
+        $plan = PricingPlan::query()->findOrFail($plan->id);
+        $this->assertSame([[$also[0]], 'Trả lời thử', null], [$plan->also_service_ids, $plan->comparison_answers[0]['answer'], $plan->comparison_answers[1]['answer']]);
+        $this->assertTrue($plan->services()->whereKey($plan->service_id)->exists());
+
+        $this->apply($this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk()->json('review_code'))->assertOk();
+        $plan = PricingPlan::query()->findOrFail($plan->id);
+        $this->assertSame([$also, $answers], [$plan->also_service_ids, $plan->comparison_answers]);
     }
 
     /** @return array<string, mixed> the picture as the site tells of it, sent the way SEO Factory sends it */

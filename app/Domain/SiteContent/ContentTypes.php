@@ -28,6 +28,10 @@ final class ContentTypes
             'required' => ['title', 'excerpt', 'project_category_id'],
             'defaults' => ['is_active' => true, 'is_featured' => false, 'order' => 0],
         ],
+        'price' => [
+            'required' => ['service_id', 'name', 'price'],
+            'defaults' => ['is_active' => true, 'is_featured' => false, 'order' => 0],
+        ],
     ];
 
     /** @var array<string, array{name: string, model: class-string<Model>, title: string, key: string, shown: array<int, string>, note: string}> */
@@ -45,7 +49,7 @@ final class ContentTypes
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
             'shown' => ['price_prefix', 'price', 'price_suffix', 'is_active', 'is_featured', 'order'],
-            'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix.',
+            'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix. also_service_ids là các dịch vụ khác cũng hiện gói này. comparison_answers là cột của gói trong bảng so sánh ở trang dịch vụ, mỗi dòng gồm label (điều so sánh) và answer (Có, để trống là không, hoặc vài chữ); gửi là thay trọn cột. Thêm gói thì dùng key new: xem gói khác cùng dịch vụ để lấy đúng các label, các dịch vụ hiện kèm và chọn order cho đúng chỗ.',
         ],
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',
@@ -98,12 +102,14 @@ final class ContentTypes
         return self::ADDABLE[$type] ?? null;
     }
 
-    /** The same thing asked for twice would stand on the site twice. */
-    public static function exists(string $type, string $title): bool
+    /** The same thing asked for twice would stand on the site twice. Two services may each have a plan "Cơ bản". */
+    public static function exists(string $type, Model $record): bool
     {
-        $about = self::get($type);
+        $title = self::get($type)['title'];
 
-        return $about['model']::query()->where($about['title'], $title)->exists();
+        return $record->newQuery()->where($title, $record->getAttribute($title))
+            ->when($record instanceof PricingPlan, fn ($query) => $query->where('service_id', $record->getAttribute('service_id')))
+            ->exists();
     }
 
     public static function key(string $type, Model $record): string
@@ -196,6 +202,7 @@ final class ContentTypes
                 'order' => self::order(),
             ],
             'price' => [
+                'service_id' => self::service(),
                 'name' => self::text('Tên gói', required: true),
                 'price_prefix' => self::text('Chữ trước giá', 30),
                 'price' => self::text('Giá', 60, required: true),
@@ -204,6 +211,11 @@ final class ContentTypes
                 'features' => self::lines('Hạng mục trong gói'),
                 'badge' => self::text('Nhãn gói nổi bật', 60),
                 'cta_label' => self::text('Chữ trên nút', 60),
+                'also_service_ids' => self::otherServices(),
+                'comparison_answers' => ['label' => 'Cột của gói trong bảng so sánh', 'rules' => [
+                    '' => ['nullable', 'list', 'max:30'], '.*' => ['array:label,answer'],
+                    '.*.label' => ['required', 'string', 'max:255', 'distinct:ignore_case'], '.*.answer' => ['nullable', 'string', 'max:120'],
+                ]],
                 'is_featured' => self::flag('Gói nổi bật'),
                 'is_active' => self::flag('Đang hiện'),
                 'order' => self::order(),
@@ -263,6 +275,28 @@ final class ContentTypes
         $names = ProjectCategory::query()->orderBy('id')->pluck('name', 'id')->all();
 
         return ['label' => 'Nhóm dự án', 'options' => $names, 'rules' => ['' => ['required', 'integer', 'in:'.implode(',', array_keys($names))]]];
+    }
+
+    private static function service(): array
+    {
+        $names = self::serviceNames();
+
+        return ['label' => 'Thuộc dịch vụ', 'options' => $names, 'rules' => ['' => ['required', 'integer', 'in:'.implode(',', array_keys($names))]]];
+    }
+
+    private static function otherServices(): array
+    {
+        $names = self::serviceNames();
+
+        return ['label' => 'Hiện thêm ở dịch vụ khác', 'options' => $names, 'rules' => [
+            '' => ['nullable', 'list', 'max:50'], '.*' => ['required', 'integer', 'distinct', 'in:'.implode(',', array_keys($names))],
+        ]];
+    }
+
+    /** @return array<int, string> */
+    private static function serviceNames(): array
+    {
+        return Service::query()->ordered()->get()->pluck('name', 'id')->all();
     }
 
     private static function flag(string $label): array

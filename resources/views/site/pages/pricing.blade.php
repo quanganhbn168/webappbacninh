@@ -16,6 +16,9 @@
                         @if ($group->description)
                             <p class="lead-text">{{ $group->description }}</p>
                         @endif
+                        @foreach ($group->services->filter(fn ($service) => $service->quote_url) as $service)
+                            <a class="btn btn-outline-dark mt-2" href="{{ $service->quote_url }}" download><x-icon name="download" /> Tải báo giá {{ \App\Support\Words::inSentence($service->name) }}</a>
+                        @endforeach
                     </div>
                     <ul class="price-lines">
                         @foreach ($group->services as $service)

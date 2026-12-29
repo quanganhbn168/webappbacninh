@@ -9,6 +9,7 @@ use App\Http\Controllers\Frontend\LandingPageController;
 use App\Http\Controllers\Frontend\LeadController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\ProjectController;
+use App\Http\Controllers\Frontend\QuoteController;
 use App\Http\Controllers\Frontend\ServiceController;
 use App\Http\Controllers\Frontend\SiteIconController;
 use App\Http\Controllers\Frontend\SiteManifestController;
@@ -51,6 +52,7 @@ Route::get('/cong-cu', [ToolController::class, 'index'])->name('tools.index');
 
 // Every service page, whatever its kind, is /dich-vu/{slug}.
 Route::get('/dich-vu/{slug}', [ServiceController::class, 'show'])->name('services.detail');
+Route::get('/dich-vu/{slug}/bao-gia.pdf', QuoteController::class)->middleware('throttle:30,1')->name('services.quote');
 
 Route::get('/kho-giao-dien', [ThemeController::class, 'index'])->name('themes.index');
 Route::get('/kho-giao-dien/{slug}', [ThemeController::class, 'detail'])->name('themes.show');

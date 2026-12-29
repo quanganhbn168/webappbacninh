@@ -2,11 +2,14 @@
 
 namespace App\Filament\Forms;
 
+use App\Domain\Pricing\QuoteTerms;
 use App\Filament\Resources\PricingPlans\PricingPlanResource;
 use App\Models\PricingPlan;
 use App\Models\Service;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
 
 /**
@@ -38,6 +41,16 @@ final class ServicePrices
                     ->helperText('Xếp theo thứ tự ở Bảng giá, gói đầu tiên là giá khởi điểm. Không có gói nào thì trang ghi "Liên hệ báo giá".'),
                 ComparisonEditor::make('comparison')
                     ->visible(fn (?Service $record): bool => (bool) $record?->pricingPlans()->skip(1)->take(1)->exists()),
+                Textarea::make('quote_terms')->label('Điều khoản trên báo giá PDF')->rows(8)
+                    ->placeholder("VAT: Giá trên chưa bao gồm VAT.\nThanh toán: Thường chia 2 đợt.")
+                    ->helperText('Mỗi dòng một mục, dạng "Tên mục: nội dung". Dòng đầu đứng ngay dưới các gói. Có điều khoản thì trang mới hiện nút tải báo giá; giá và hạng mục tự lấy từ Bảng giá.')
+                    ->formatStateUsing(fn (mixed $state): string => is_array($state) ? QuoteTerms::write($state) : (string) $state)
+                    ->dehydrateStateUsing(fn (?string $state): array => QuoteTerms::read($state)['terms'])
+                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        if ($problems = QuoteTerms::read((string) $value)['problems']) {
+                            $fail($problems[0]);
+                        }
+                    }),
             ])
             ->columnSpanFull();
     }

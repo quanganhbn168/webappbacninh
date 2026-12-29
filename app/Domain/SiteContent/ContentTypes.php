@@ -44,7 +44,7 @@ final class ContentTypes
         'service' => [
             'name' => 'Dịch vụ', 'model' => Service::class, 'title' => 'title', 'key' => 'id',
             'shown' => ['is_active', 'order', 'card_title'],
-            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content. image_id là ảnh bên phải tiêu đề, nên ngang 16:10, rộng từ 1200px; để trống thì trang hiện hình vẽ riêng của dịch vụ đó. secondary_image_id là ảnh phụ giữa trang, khung dẹt khoảng 16:7.',
+            'note' => 'Giá của dịch vụ nằm ở loại price. Dịch vụ có trang riêng (is_landing) dùng các khối audiences, problems, pages, features, scope, deliverables, process, faqs; dịch vụ còn lại dùng content. quote_terms là các điều khoản in trên báo giá PDF, mỗi mục gồm title và text, mục đầu đứng ngay dưới các gói; có điều khoản thì trang mới có nút tải báo giá, còn giá và hạng mục thì PDF tự lấy từ gói giá. image_id là ảnh bên phải tiêu đề, nên ngang 16:10, rộng từ 1200px; để trống thì trang hiện hình vẽ riêng của dịch vụ đó. secondary_image_id là ảnh phụ giữa trang, khung dẹt khoảng 16:7.',
         ],
         'price' => [
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
@@ -194,6 +194,11 @@ final class ContentTypes
                 'faqs' => ['label' => 'Câu hỏi thường gặp', 'rules' => [
                     '' => ['nullable', 'list', 'max:30'], '.*' => ['array:q,a'],
                     '.*.q' => ['required', 'string', 'max:500'], '.*.a' => ['required', 'string', 'max:5000'],
+                ]],
+                'quote_terms' => ['label' => 'Điều khoản trên báo giá PDF', 'rules' => [
+                    '' => ['nullable', 'list', 'max:20'], '.*' => ['array:title,text'],
+                    // The admin form writes "title: text" on one line.
+                    '.*.title' => ['required', 'string', 'max:80', 'not_regex:/[:\r\n]/'], '.*.text' => ['required', 'string', 'max:500', 'not_regex:/[\r\n]/'],
                 ]],
                 'meta_title' => self::text('Tiêu đề trên Google'),
                 'meta_description' => self::text('Mô tả trên Google', 500),

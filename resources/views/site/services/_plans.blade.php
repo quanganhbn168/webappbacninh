@@ -7,6 +7,9 @@
                 <x-section-head :title="$service->price_heading" lead="Giá tham khảo. Phạm vi công việc, chi phí chính thức và thuế được ghi trong báo giá." />
             </div>
             <x-plans :plans="$service->plans" anchor="#lien-he-dich-vu" />
+            @if ($service->quote_url)
+                <p class="text-center mt-4 mb-0"><a class="btn btn-outline-dark" href="{{ $service->quote_url }}" download><x-icon name="download" /> Tải báo giá PDF</a></p>
+            @endif
         </div>
     </section>
 

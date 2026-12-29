@@ -70,6 +70,7 @@ class Service extends Model
         'template_category_id',
         'noindex',
         'comparison',
+        'quote_terms',
         'menu_key',
         'eyebrow',
         'highlight',
@@ -106,6 +107,7 @@ class Service extends Model
         'is_active' => 'boolean',
         'noindex' => 'boolean',
         'comparison' => 'array',
+        'quote_terms' => 'array',
         'audiences' => 'array',
         'problems' => 'array',
         'pages' => 'array',
@@ -259,6 +261,12 @@ class Service extends Model
     protected function priceUrl(): Attribute
     {
         return Attribute::get(fn (): string => $this->url.($this->plans->isEmpty() ? '' : ($this->landingPage ? '#gia' : '#bang-gia')));
+    }
+
+    /** The PDF with the plans and the terms; null until both are there. */
+    protected function quoteUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => blank($this->quote_terms) || $this->plans->isEmpty() ? null : route('services.quote', $this->slug));
     }
 
     /** The short name in lists, menus and prices. */

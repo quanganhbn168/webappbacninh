@@ -14,10 +14,14 @@ class LandingPageSeeder extends Seeder
 
     public const TEAM = 'cho-nhom-sale';
 
+    /** Both pages talk to salespeople of property and cars, so they show the designs of those industries only. */
+    private const INDUSTRIES = ['bat-dong-san', 'o-to'];
+
     /** The two pages that sell landing pages. Created once; a page edited in the admin is never overwritten. */
     public function run(): void
     {
-        $themes = Template::query()->whereIn('slug', array_column(TemplateSeeder::RUNNING_LANDINGS, 'slug'))->ordered()->pluck('id')->all();
+        $designs = array_filter(TemplateSeeder::RUNNING_LANDINGS, fn (array $design): bool => in_array($design['industry'][0], self::INDUSTRIES, true));
+        $themes = Template::query()->whereIn('slug', array_column($designs, 'slug'))->ordered()->pluck('id')->all();
         $pages = [
             self::SALE => [OfferDefaults::sample(), OfferDefaults::content()],
             self::TEAM => [OfferDefaults::teamSample(), OfferDefaults::teamContent()],

@@ -39,6 +39,24 @@ class TemplateSeeder extends Seeder
             'description' => 'Đổi màu xe, xem giá lăn bánh ở tỉnh mình, hẹn lái thử.',
             'pages' => ['Chọn màu xe', 'Giá lăn bánh theo tỉnh', 'Hẹn lái thử'],
         ],
+        [
+            'key' => 'qua01', 'code' => 'WABN-LP06', 'slug' => 'landing-gio-qua-tet', 'order' => 17,
+            'name' => 'Giỏ quà Tết', 'industry' => ['qua-tang', 'Quà tặng, giỏ quà'],
+            'description' => 'Khách kéo ngân sách, trang hiện giỏ vừa tiền và từng món trong giỏ.',
+            'pages' => ['Chọn giỏ theo ngân sách', 'Món trong giỏ', 'Lịch đặt trước Tết', 'Giá theo số lượng', 'Form để lại số'],
+        ],
+        [
+            'key' => 'qua02', 'code' => 'WABN-LP07', 'slug' => 'landing-qua-tet-doanh-nghiep', 'order' => 18,
+            'name' => 'Hộp quà Tết doanh nghiệp', 'industry' => ['qua-tang', 'Quà tặng, giỏ quà'],
+            'description' => 'Gõ tên công ty là thấy ép kim lên hộp, tính giá theo số lượng.',
+            'pages' => ['Thử tên công ty lên hộp', 'Các mẫu hộp', 'Tính giá theo số lượng', 'Tiến độ', 'Form để lại số'],
+        ],
+        [
+            'key' => 'hop01', 'code' => 'WABN-LP08', 'slug' => 'landing-xuong-hop-cung', 'order' => 19,
+            'name' => 'Xưởng hộp cứng cao cấp', 'industry' => ['bao-bi', 'Hộp, bao bì'],
+            'description' => 'Hộp tách từng lớp khi cuộn trang, khách lập phiếu đặt hộp có giá tham khảo.',
+            'pages' => ['Kiểu hộp', 'Gia công bề mặt', 'Phiếu đặt hộp', 'Xưởng sản xuất', 'Tiến độ', 'Form để lại số'],
+        ],
     ];
 
     /**

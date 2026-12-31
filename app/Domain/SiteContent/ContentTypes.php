@@ -3,11 +3,15 @@
 namespace App\Domain\SiteContent;
 
 use App\Domain\Pages\SitePages;
+use App\Enums\TemplateType;
 use App\Models\Page;
 use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Service;
+use App\Models\Template;
+use App\Models\TemplateCategory;
+use App\Models\ThemeFeature;
 use App\Support\Icons;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,6 +36,10 @@ final class ContentTypes
             'required' => ['service_id', 'name', 'price'],
             'defaults' => ['is_active' => true, 'is_featured' => false, 'order' => 0],
         ],
+        'template' => [
+            'required' => ['name', 'type', 'industry_name', 'description'],
+            'defaults' => ['is_active' => true, 'is_featured' => false, 'order' => 0],
+        ],
     ];
 
     /** @var array<string, array{name: string, model: class-string<Model>, title: string, key: string, shown: array<int, string>, note: string}> */
@@ -50,6 +58,11 @@ final class ContentTypes
             'name' => 'Gói giá', 'model' => PricingPlan::class, 'title' => 'name', 'key' => 'id',
             'shown' => ['price_prefix', 'price', 'price_suffix', 'is_active', 'is_featured', 'order'],
             'note' => 'Mỗi gói thuộc một dịch vụ, tên dịch vụ đứng trước tên gói. Gói hiện ở trang dịch vụ đó, ở bảng giá chung, trang chủ và các dịch vụ bán kèm. Sửa một lần là đổi ở mọi nơi đó. Chữ giá ghép từ price_prefix, price, price_suffix. also_service_ids là các dịch vụ khác cũng hiện gói này. comparison_answers là cột của gói trong bảng so sánh ở trang dịch vụ, mỗi dòng gồm label (điều so sánh) và answer (Có, hoặc vài chữ); dòng không có trong danh sách là gói không có. Gửi là thay trọn cột. Thêm gói thì dùng key new: xem gói khác cùng dịch vụ để lấy đúng các label, các dịch vụ hiện kèm và chọn order cho đúng chỗ.',
+        ],
+        'template' => [
+            'name' => 'Mẫu ở Kho giao diện', 'model' => Template::class, 'title' => 'name', 'key' => 'id',
+            'shown' => ['code', 'industry_name', 'demo_url', 'image_id', 'is_active', 'is_featured', 'order'],
+            'note' => 'Mẫu website khách xem ở trang Kho giao diện và trang từng ngành. Mẫu is_featured đứng trước, rồi tới order nhỏ trước. Thêm mẫu thì dùng key new: mã WABN và địa chỉ tự sinh, mẫu hiện ngay khi ghi. demo_url là web chạy thử khách bấm vào xem, phải mở được rồi mới ghi. industry_name là tên ngành: options là các ngành đang có, tên khác thì tạo ngành mới, nên xem kỹ trước để không đẻ ra hai ngành gần giống nhau. feature_ids là bộ lọc Tính năng. image_id là ảnh trên thẻ, ngang 16:10, rộng 1200px, chụp đầu trang chủ của demo. gallery là bộ ảnh ở trang chi tiết: ảnh máy tính trước, rồi ảnh điện thoại dọc 480x1100. Trên máy có mã nguồn webappbacninh thì tự chụp và gửi cả hai bằng: php artisan themes:shoot <demo_url> --name=<ten-khong-dau> --alt="<tên mẫu>" --to="<link trong send_pictures>", lệnh trả về media_id. price, sale_price là số đồng, để trống thì hiện Liên hệ, không tự nghĩ ra giá. Mẫu ẩn thì địa chỉ của nó dẫn về Kho giao diện. Mẫu có demo_layout chạy bằng bố cục có sẵn thì nội dung demo sửa trong trang quản trị.',
         ],
         'page' => [
             'name' => 'Trang cố định', 'model' => Page::class, 'title' => 'title', 'key' => 'key',
@@ -77,6 +90,7 @@ final class ContentTypes
             'project' => Project::query()->orderByDesc('is_active')->orderByDesc('is_featured')->orderBy('order')->orderBy('id')->get(),
             'price' => PricingPlan::query()->with('service')->orderBy('service_id')->orderBy('order')->orderBy('id')->get(),
             'service' => Service::query()->ordered()->get(),
+            'template' => Template::query()->with('category')->orderByDesc('is_active')->orderByDesc('is_featured')->ordered()->get(),
             // A page nobody has edited yet has no row, but it can be edited like the others.
             'page' => new Collection(array_map(self::page(...), array_keys(SitePages::PAGES))),
             default => throw new ContentChangeRefused("Không có loại '{$type}'."),
@@ -129,10 +143,10 @@ final class ContentTypes
         return $record->service ? "{$record->service->name}: {$title}" : $title;
     }
 
-    /** The page visitors see; a price has none of its own, a project gets one when it is added. */
+    /** The page visitors see; a price has none of its own, a project or a design gets one when it is added. */
     public static function url(Model $record): ?string
     {
-        return $record instanceof PricingPlan || ($record instanceof Project && ! $record->exists) ? null : $record->getAttribute('url');
+        return $record instanceof PricingPlan || (! $record instanceof Page && ! $record->exists) ? null : $record->getAttribute('url');
     }
 
     /**
@@ -150,9 +164,7 @@ final class ContentTypes
                 'excerpt' => self::text('Mô tả ngắn', 2000, required: true),
                 'project_category_id' => self::projectCategory(),
                 'image_id' => self::picture('Ảnh đại diện'),
-                'gallery' => ['label' => 'Bộ ảnh dự án', 'picture' => true, 'rules' => [
-                    '' => ['nullable', 'list', 'max:30'], '.*' => ['required', 'integer', 'distinct', Pictures::inLibrary()],
-                ]],
+                'gallery' => self::gallery('Bộ ảnh dự án'),
                 'client' => self::text('Khách hàng'),
                 'year' => ['label' => 'Năm', 'rules' => ['' => ['nullable', 'integer', 'min:2000', 'max:2100']]],
                 'duration' => self::text('Thời gian thực hiện', 100),
@@ -225,6 +237,31 @@ final class ContentTypes
                 'is_active' => self::flag('Đang hiện'),
                 'order' => self::order(),
             ],
+            'template' => [
+                'name' => self::text('Tên mẫu', required: true),
+                'type' => ['label' => 'Loại website', 'options' => TemplateType::options(), 'rules' => ['' => ['required', 'string', 'in:'.implode(',', array_keys(TemplateType::options()))]]],
+                'industry_name' => ['options' => TemplateCategory::query()->orderBy('name')->pluck('name')->all()] + self::text('Ngành, tên mới thì tạo ngành mới', required: true),
+                'description' => self::text('Mô tả ngắn', 2000, required: true),
+                'demo_url' => ['label' => 'Link web chạy thử', 'rules' => ['' => ['nullable', 'url:http,https', 'max:255']]],
+                'image_id' => self::picture('Ảnh trên thẻ'),
+                'gallery' => self::gallery('Bộ ảnh ở trang chi tiết'),
+                'badge' => self::text('Nhãn', 50),
+                'tags' => self::lines('Thẻ nổi bật, 3 thẻ đầu hiện ở kho'),
+                'feature_ids' => self::themeFeatures(),
+                'audiences' => self::lines('Phù hợp với ai'),
+                'pages' => self::lines('Các trang có sẵn'),
+                'included_features' => self::lines('Chức năng và tiêu chuẩn bàn giao'),
+                'customizations' => self::lines('Có thể tuỳ chỉnh'),
+                'price' => self::money('Chi phí tham khảo từ (đồng)'),
+                'sale_price' => self::money('Giá khuyến mãi (đồng)'),
+                'duration' => self::text('Thời gian triển khai', 100),
+                'year' => ['label' => 'Năm', 'rules' => ['' => ['nullable', 'integer', 'min:2000', 'max:2100']]],
+                'meta_title' => self::text('Tiêu đề trên Google'),
+                'meta_description' => self::text('Mô tả trên Google', 500),
+                'is_active' => self::flag('Đang hiện'),
+                'is_featured' => self::flag('Nổi bật'),
+                'order' => self::order(),
+            ],
             'page' => [
                 'title' => self::text('Tên trang', required: true),
                 'banner_eyebrow' => self::text('Dòng chữ nhỏ trên tiêu đề'),
@@ -273,6 +310,27 @@ final class ContentTypes
     private static function picture(string $label): array
     {
         return ['label' => $label, 'picture' => true, 'rules' => ['' => ['nullable', 'integer', Pictures::inLibrary()]]];
+    }
+
+    private static function gallery(string $label): array
+    {
+        return ['label' => $label, 'picture' => true, 'rules' => [
+            '' => ['nullable', 'list', 'max:30'], '.*' => ['required', 'integer', 'distinct', Pictures::inLibrary()],
+        ]];
+    }
+
+    private static function money(string $label): array
+    {
+        return ['label' => $label, 'rules' => ['' => ['nullable', 'integer', 'min:0', 'max:4000000000']]];
+    }
+
+    private static function themeFeatures(): array
+    {
+        $names = ThemeFeature::query()->orderBy('name')->pluck('name', 'id')->all();
+
+        return ['label' => 'Bộ lọc Tính năng', 'options' => $names, 'rules' => [
+            '' => ['nullable', 'list', 'max:30'], '.*' => ['required', 'integer', 'distinct', 'in:'.implode(',', array_keys($names))],
+        ]];
     }
 
     private static function projectCategory(): array

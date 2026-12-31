@@ -10,6 +10,7 @@ use App\Models\ContentChange;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Template;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -129,7 +130,7 @@ final class PreviewChange
     /** @return array{linked_from?: array<int, string>} the articles that still lead to what is about to be hidden */
     private function linksLeftBehind(Model $record, bool $visibilityChanges): array
     {
-        if (! $visibilityChanges || ! $record->exists || $record->getAttribute('is_active') || ! ($record instanceof Project || $record instanceof Service)) {
+        if (! $visibilityChanges || ! $record->exists || $record->getAttribute('is_active') || ! ($record instanceof Project || $record instanceof Service || $record instanceof Template)) {
             return [];
         }
         $path = (string) parse_url($record->url, PHP_URL_PATH);

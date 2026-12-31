@@ -107,7 +107,9 @@ class TemplateManagementTest extends TestCase
         $template = Template::query()->active()->firstOrFail();
         $template->update(['is_active' => false]);
 
-        $this->get(route('themes.show', $template->slug))->assertNotFound();
+        // Whoever still has the address gets the list, as with a hidden project or service.
+        $this->get(route('themes.show', $template->slug))->assertRedirect('/kho-giao-dien');
+        $this->get(route('themes.demo', $template->slug))->assertNotFound();
         $this->get(route('themes.index'))->assertDontSee($template->url);
     }
 

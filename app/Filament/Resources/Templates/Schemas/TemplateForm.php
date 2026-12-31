@@ -48,7 +48,7 @@ class TemplateForm
                             ->afterStateUpdated(fn (Set $set) => $set('slug_manually_edited', true)),
                         Group::make([
                             TextInput::make('code')->label('Mã giao diện')->required()->maxLength(50)
-                                ->placeholder('WABN-013')->unique(ignoreRecord: true)
+                                ->default(fn (): string => Template::nextCode())->unique(ignoreRecord: true)
                                 ->helperText('Khách dùng mã này khi gửi yêu cầu tư vấn.'),
                             TextInput::make('badge')->label('Nhãn')->maxLength(50)->placeholder('Bán chạy, Mới, Nổi bật…'),
                         ])->columns(2),

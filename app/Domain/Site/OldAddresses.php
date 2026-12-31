@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Template;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
  * Addresses the site used before December 2026. Google still lists them, so each one is sent
  * to the page that took its place. Asked only when nothing answers at the address: a page that
  * exists always wins, and an old address without a new page stays "not found".
- * Hidden projects and services are sent to their list the same way.
+ * Hidden projects, services and designs are sent to their list the same way.
  */
 final class OldAddresses
 {
@@ -63,13 +64,17 @@ final class OldAddresses
             : $response;
     }
 
-    /** Articles may still link to a project or service that was hidden: their readers get the list instead of an error. */
+    /** Articles may still link to a project, service or design that was hidden: their readers get the list instead of an error. */
     private function listOfHidden(string $path): ?string
     {
-        if (preg_match('#^(du-an|dich-vu)/([a-z0-9-]+)$#', $path, $match) !== 1) {
+        if (preg_match('#^(du-an|dich-vu|kho-giao-dien)/([a-z0-9-]+)$#', $path, $match) !== 1) {
             return null;
         }
-        $known = $match[1] === 'du-an' ? Project::query() : Service::query();
+        $known = match ($match[1]) {
+            'du-an' => Project::query(),
+            'dich-vu' => Service::query(),
+            'kho-giao-dien' => Template::query(),
+        };
 
         return $known->where('slug', $match[2])->where('is_active', false)->exists() ? '/'.$match[1] : null;
     }

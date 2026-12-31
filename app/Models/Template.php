@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Content\ResolveUniqueSlug;
 use App\Domain\Media\Actions\BuildResponsiveImage;
 use App\Enums\LandingTemplate;
 use App\Enums\TemplateType;
@@ -51,6 +52,8 @@ class Template extends Model
         'is_featured',
         'order',
         'is_active',
+        'industry_name',
+        'feature_ids',
     ];
 
     protected $casts = [
@@ -68,7 +71,80 @@ class Template extends Model
         'year' => 'integer',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
+        'order' => 'integer',
     ];
+
+    /** The name of an industry, set but not saved yet. */
+    private ?string $industry = null;
+
+    /** @var array<int, int>|null set but not saved yet */
+    private ?array $filters = null;
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $template): void {
+            $template->saveIndustry();
+            // The admin form asks for both; whoever adds a design another way gets the next free ones.
+            $template->slug = $template->slug ?: app(ResolveUniqueSlug::class)->execute($template, (string) $template->name);
+            $template->code = $template->code ?: self::nextCode();
+        });
+        static::saved(fn (self $template) => $template->saveFilters());
+    }
+
+    /** "WABN-018" after "WABN-017"; the codes of another series, such as WABN-LP01, do not count. */
+    public static function nextCode(): string
+    {
+        $taken = self::query()->pluck('code')->map(fn (?string $code): int => preg_match('/^WABN-(\d+)$/', (string) $code, $match) === 1 ? (int) $match[1] : 0);
+
+        return sprintf('WABN-%03d', (int) $taken->max() + 1);
+    }
+
+    /** The industry by its name. A name nobody used yet becomes a new industry when the design is saved. */
+    protected function industryName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->industry ?? $this->category?->name,
+            set: function (string $name): array {
+                $this->industry = $name;
+
+                return [];
+            },
+        );
+    }
+
+    /** What visitors can filter the catalog by, as numbers; written when the design is saved. */
+    protected function featureIds(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): array => collect($this->filters ?? ($this->exists ? $this->features()->pluck('theme_features.id')->all() : []))
+                ->map(intval(...))->unique()->sort()->values()->all(),
+            set: function (?array $ids): array {
+                $this->filters = $ids ?? [];
+
+                return [];
+            },
+        );
+    }
+
+    private function saveIndustry(): void
+    {
+        if ($this->industry === null) {
+            return;
+        }
+        $category = TemplateCategory::findOrCreateByName($this->industry);
+        $this->template_category_id = $category->id;
+        $this->setRelation('category', $category);
+        $this->industry = null;
+    }
+
+    private function saveFilters(): void
+    {
+        if ($this->filters === null) {
+            return;
+        }
+        $this->features()->sync($this->feature_ids);
+        $this->filters = null;
+    }
 
     public function category(): BelongsTo
     {

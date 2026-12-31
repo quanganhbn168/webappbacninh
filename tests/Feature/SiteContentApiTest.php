@@ -9,6 +9,9 @@ use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\Service;
+use App\Models\Template;
+use App\Models\TemplateCategory;
+use App\Models\ThemeFeature;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -49,7 +52,7 @@ class SiteContentApiTest extends TestCase
         $hidden = $this->project(['is_active' => false, 'is_featured' => true, 'order' => 0]);
 
         $types = collect($this->getJson(self::API)->assertOk()->json('types'))->keyBy('type');
-        $this->assertSame(['project', 'service', 'price', 'page'], $types->keys()->all());
+        $this->assertSame(['project', 'service', 'price', 'template', 'page'], $types->keys()->all());
         $projects = collect($types['project']['items']);
         $this->assertSame((string) $first->id, $projects->first()['key']);
         $this->assertSame([$first->title, $first->url, true, true], array_values(array_intersect_key($projects->first(), array_flip(['title', 'url', 'is_active', 'is_featured']))));
@@ -351,7 +354,7 @@ class SiteContentApiTest extends TestCase
         $category = ProjectCategory::query()->firstOrFail();
 
         $types = collect($this->getJson(self::API)->json('types'));
-        $this->assertSame(['project', 'price'], $types->where('can_add', true)->pluck('type')->all());
+        $this->assertSame(['project', 'price', 'template'], $types->where('can_add', true)->pluck('type')->all());
         $form = $this->getJson(self::API.'/project/new')->assertOk();
         $this->assertSame(['title', 'excerpt', 'project_category_id'], $form->json('required'));
         $this->assertSame($category->name, collect($form->json('fields'))->firstWhere('field', 'project_category_id')['options'][$category->id]);
@@ -510,6 +513,76 @@ class SiteContentApiTest extends TestCase
         $this->apply($this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk()->json('review_code'))->assertOk();
         $plan = PricingPlan::query()->findOrFail($plan->id);
         $this->assertSame([$also, $answers], [$plan->also_service_ids, $plan->comparison_answers]);
+    }
+
+    public function test_a_new_design_stands_in_the_catalog_after_one_yes_with_its_code_address_industry_and_pictures(): void
+    {
+        $screen = $this->picture('mau-may-tinh');
+        $phone = $this->picture('mau-dien-thoai');
+        $feature = ThemeFeature::query()->firstOrFail();
+        Template::query()->create(['code' => 'WABN-899', 'slug' => 'mau-dung-truoc', 'name' => 'Mẫu đứng trước', 'type' => 'dich-vu', 'description' => 'Mô tả.']);
+        $industries = TemplateCategory::query()->count();
+
+        $form = $this->getJson(self::API.'/template/new')->assertOk()->assertJsonPath('required', ['name', 'type', 'industry_name', 'description']);
+        $fields = collect($form->json('fields'))->keyBy('field');
+        $this->assertSame($feature->name, $fields['feature_ids']['options'][$feature->id]);
+        $this->assertContains(TemplateCategory::query()->value('name'), $fields['industry_name']['options']);
+
+        $shown = $this->preview([['type' => 'template', 'key' => 'new', 'fields' => [
+            'name' => 'Showroom của lần thử', 'type' => 'ban-hang', 'industry_name' => 'Ngành của lần thử', 'description' => 'Mô tả của mẫu thử.',
+            'demo_url' => 'https://mau-thu.webappbacninh.vn', 'image_id' => $screen['media_id'], 'gallery' => [$screen['media_id'], $phone['media_id']],
+            'feature_ids' => [$feature->id], 'pages' => ['Trang chủ', 'Bảng giá xe'], 'is_featured' => true,
+        ]]])->assertOk();
+        $this->assertSame([null, [$screen, $phone]], [$shown->json('changes.0.url'), $shown->json('changes.0.pictures')]);
+        // Looking changes nothing: no design, and no industry left behind by a "no".
+        $this->assertSame([$industries, 0], [TemplateCategory::query()->count(), Template::query()->where('name', 'Showroom của lần thử')->count()]);
+
+        $done = $this->apply($shown->json('review_code'))->assertOk();
+        $design = Template::query()->where('name', 'Showroom của lần thử')->sole();
+        $this->assertSame(['WABN-900', 'showroom-cua-lan-thu', [$design->url]], [$design->code, $design->slug, $done->json('urls')]);
+        $this->assertSame(['Ngành của lần thử', [$feature->slug]], [$design->category->name, $design->feature_keys]);
+        $this->get('/kho-giao-dien')->assertOk()->assertSee('Showroom của lần thử');
+        $this->get($design->url)->assertOk()->assertSeeInOrder(['mau-may-tinh', 'mau-dien-thoai'])->assertSee('Bảng giá xe')->assertSee('WABN-900');
+        $this->get($design->category->url)->assertOk()->assertSee('Showroom của lần thử');
+        $this->assertSame('https://mau-thu.webappbacninh.vn', $design->demo_source);
+
+        // The same industry again is used, not made twice; the same design is refused.
+        $second = ['name' => 'Showroom thứ hai', 'type' => 'ban-hang', 'industry_name' => 'Ngành của lần thử', 'description' => 'Mô tả.'];
+        $this->apply($this->preview([['type' => 'template', 'key' => 'new', 'fields' => $second]])->assertOk()->json('review_code'))->assertOk();
+        $this->assertSame($industries + 1, TemplateCategory::query()->count());
+        $this->preview([['type' => 'template', 'key' => 'new', 'fields' => $second]])->assertJsonValidationErrors('changes.0.name');
+
+        // Taking it back hides it, and whoever still has the address gets the list.
+        $back = $this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $done->json('id')])->assertOk();
+        $this->apply($back->json('review_code'))->assertOk();
+        $this->get($design->url)->assertRedirect('/kho-giao-dien');
+        $this->get('/kho-giao-dien/khong-co-mau-nay')->assertNotFound();
+    }
+
+    public function test_a_design_already_in_the_catalog_changes_and_comes_back(): void
+    {
+        [$one, $two] = ThemeFeature::query()->orderBy('id')->limit(2)->pluck('id')->all();
+        $design = Template::query()->create(['code' => 'WABN-899', 'slug' => 'mau-thu', 'name' => 'Mẫu thử', 'type' => 'dich-vu', 'description' => 'Mô tả.', 'price' => 6000000, 'industry_name' => 'Ngành cũ', 'feature_ids' => [$one]]);
+
+        $this->preview([['type' => 'template', 'key' => (string) $design->id, 'fields' => ['type' => 'dich-vu']]])->assertConflict();
+        $shown = $this->preview([['type' => 'template', 'key' => (string) $design->id, 'fields' => ['type' => 'ban-hang', 'price' => 7000000, 'industry_name' => 'Ngành mới', 'feature_ids' => [$two]]]])->assertOk();
+        $this->assertSame(['type', 'price', 'industry_name', 'feature_ids'], array_column($shown->json('changes.0.fields'), 'field'));
+        $this->assertSame(['dich-vu', 'ban-hang', 'Ngành cũ', 'Ngành mới'], [
+            $shown->json('changes.0.fields.0.before'), $shown->json('changes.0.fields.0.after'), $shown->json('changes.0.fields.2.before'), $shown->json('changes.0.fields.2.after'),
+        ]);
+
+        // The kind of website is an enum on this side and a word in the waiting change: the same thing when it is written.
+        $id = $this->apply($shown->json('review_code'))->assertOk()->json('id');
+        $now = fn (): array => [($fresh = Template::query()->findOrFail($design->id))->type->value, $fresh->price, $fresh->category->name, $fresh->feature_ids, $fresh->code, $fresh->slug];
+        $this->assertSame(['ban-hang', 7000000, 'Ngành mới', [$two], 'WABN-899', 'mau-thu'], $now());
+
+        $this->apply($this->postJson(self::API.'/preview', ['agent' => 'claude', 'undo' => $id])->assertOk()->json('review_code'))->assertOk();
+        $this->assertSame(['dich-vu', 6000000, 'Ngành cũ', [$one], 'WABN-899', 'mau-thu'], $now());
+
+        $this->preview([['type' => 'template', 'key' => (string) $design->id, 'fields' => ['type' => 'phan-mem', 'demo_url' => 'javascript:alert(1)', 'feature_ids' => [99999999], 'code' => 'X', 'name' => '']]])
+            ->assertJsonValidationErrors(['changes.0.code']);
+        $this->preview([['type' => 'template', 'key' => (string) $design->id, 'fields' => ['type' => 'phan-mem', 'demo_url' => 'javascript:alert(1)', 'feature_ids' => [99999999], 'name' => '']]])
+            ->assertJsonValidationErrors(['changes.0.type', 'changes.0.demo_url', 'changes.0.feature_ids.0', 'changes.0.name']);
     }
 
     /** @return array<string, mixed> the picture as the site tells of it, sent the way SEO Factory sends it */

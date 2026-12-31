@@ -2,6 +2,8 @@
 
 namespace App\Domain\SiteContent;
 
+use BackedEnum;
+
 /** Compares values of the site's content, whatever way the database wrote them down. */
 final class Values
 {
@@ -23,6 +25,7 @@ final class Values
         }
 
         return match (true) {
+            $value instanceof BackedEnum => (string) $value->value,
             is_bool($value) => $value ? '1' : '0',
             $value === null, $value === '' => null,
             default => (string) $value,
